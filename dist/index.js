@@ -10755,6 +10755,10 @@ function splitStatements(sql) {
 			current += ch;
 			continue;
 		}
+		if (!inSingle && ch === "-" && sql[i + 1] === "-") {
+			while (i < sql.length && sql[i] !== "\n") i++;
+			continue;
+		}
 		if (ch === ";" && !inSingle) {
 			const trimmed = current.trim();
 			if (trimmed.length > 0) out.push(trimmed);
@@ -11125,15 +11129,20 @@ function getAllPromptTraces() {
 function mergeAbort(signal, timeoutMs) {
 	const controller = new AbortController();
 	let timer;
+	let onAbort;
 	if (timeoutMs > 0) timer = setTimeout(() => controller.abort(new DOMException("AI call timeout", "AbortError")), timeoutMs);
 	if (signal) {
 		if (signal.aborted) controller.abort(signal.reason);
-		else signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true });
+		else {
+			onAbort = () => controller.abort(signal.reason);
+			signal.addEventListener("abort", onAbort, { once: true });
+		}
 	}
 	return {
 		signal: controller.signal,
 		cleanup: () => {
 			if (timer) clearTimeout(timer);
+			if (signal && onAbort) signal.removeEventListener("abort", onAbort);
 		}
 	};
 }
@@ -12566,11 +12575,468 @@ function dayDifference(a, b) {
 	return Math.round((da - db) / msPerDay);
 }
 //#endregion
+//#region src/shared/constants/events.ts
+var EVENT_CHAT_CHANGED = "chat_id_changed";
+var EVENT_CHAT_LOADED = "chatLoaded";
+var EVENT_CHAT_RENAMED = "chat_renamed";
+var EVENT_GENERATE_AFTER_COMBINE_PROMPTS = "generate_after_combine_prompts";
+var EVENT_GENERATION_ENDED = "generation_ended";
+var EVENT_GENERATION_AFTER_COMMANDS = "GENERATION_AFTER_COMMANDS";
+var EVENT_GENERATION_STARTED = "generation_started";
+var EVENT_GENERATION_STOPPED = "generation_stopped";
+var EVENT_USER_MESSAGE_RENDERED = "user_message_rendered";
+var EVENT_MESSAGE_DELETED = "message_deleted";
+var EVENT_MESSAGE_SWIPED = "message_swiped";
+var EVENT_MESSAGE_SENT = "message_sent";
+var EVENT_MESSAGE_EDITED = "message_edited";
+var EVENT_MESSAGE_UPDATED = "message_updated";
+var EVENT_MORE_MESSAGES_LOADED = "more_messages_loaded";
+var EVENT_WORLDINFO_UPDATED = "worldinfo_updated";
+var EVENT_WORLDINFO_ENTRIES_LOADED = "worldinfo_entries_loaded";
+//#endregion
+//#region src/shared/fingerprint.ts
+function fnv1aHash$1(input) {
+	let hash = 2166136261;
+	for (let i = 0; i < input.length; i++) {
+		hash ^= input.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
+	}
+	return (hash >>> 0).toString(16);
+}
+//#endregion
+//#region src/core/keyword-cache.ts
+function keywordsFieldName(tableName) {
+	return KEYWORDS_FIELD_PREFIX + tableName;
+}
+function computeTableFingerprint(def, columns) {
+	const exportCfg = def?.exportConfig;
+	const promptText = (exportCfg?.keywordAiPrompt ?? []).map((s) => `${s.role}:${s.content}`).join("\n");
+	return fnv1aHash$1(JSON.stringify({
+		columns,
+		keywordMode: exportCfg?.keywordMode ?? "",
+		keywordColumn: exportCfg?.keywordColumn ?? "",
+		promptText
+	}));
+}
+function computeRowFingerprint(row) {
+	const parts = [];
+	for (const key of Object.keys(row)) {
+		if (key === "__rowid__") continue;
+		parts.push(`${key}=${String(row[key] ?? "")}`);
+	}
+	parts.sort();
+	return fnv1aHash$1(parts.join("|"));
+}
+function computeRowIdentity(def, row) {
+	const columns = def?.columns ?? [];
+	const pk = columns.find((c) => c.constraints?.primaryKey);
+	if (pk) {
+		const v = row[pk.name];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+	const first = columns[0];
+	if (first) {
+		const v = row[first.name];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+}
+function entryMatches(cache, def, row) {
+	const entry = cache.rows[String(row.__rowid__)];
+	if (!entry) return false;
+	const id = computeRowIdentity(def, row);
+	if (id != null && id.length > 0 && entry.id != null && entry.id.length > 0) return entry.id === id;
+	return entry.f === computeRowFingerprint(row);
+}
+function entryKeywords(cache, row) {
+	const entry = cache.rows[String(row.__rowid__)];
+	return entry ? entry.k : [];
+}
+function readKeywordsCache(session, tableName) {
+	const chat = session.chat.getChat();
+	const field = keywordsFieldName(tableName);
+	for (let i = chat.length - 1; i >= 0; i--) {
+		const extra = chat[i]?.extra;
+		if (!extra) continue;
+		const raw = extra[field];
+		if (typeof raw !== "string" || raw.length === 0) continue;
+		try {
+			const cache = JSON.parse(raw);
+			if (!cache || cache.v !== 1 || typeof cache.tf !== "string" || !cache.rows || typeof cache.rows !== "object") return null;
+			return cache;
+		} catch {
+			return null;
+		}
+	}
+	return null;
+}
+function writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp) {
+	if (!rowKeysList.some((keys) => keys.length > 0)) return;
+	const rowsMap = {};
+	const def = session.getTableDef(tableName);
+	for (let i = 0; i < rows.length; i++) {
+		const row = rows[i];
+		if (!row) continue;
+		const rowid = row.__rowid__;
+		if (rowid == null) continue;
+		rowsMap[String(rowid)] = {
+			k: rowKeysList[i] ?? [],
+			f: computeRowFingerprint(row),
+			id: computeRowIdentity(def, row)
+		};
+	}
+	const cache = {
+		v: 1,
+		tf: tableFp,
+		rows: rowsMap
+	};
+	const chat = session.chat.getChat();
+	const targetId = createFrameRepo(session.chat).findLatestFrameMessageId() ?? chat.length - 1;
+	if (targetId < 0 || targetId >= chat.length) return;
+	session.chat.writeMessageExtra(targetId, keywordsFieldName(tableName), JSON.stringify(cache));
+}
+//#endregion
+//#region src/core/worldbook/runtime-worldbook.ts
+var CN_RUNTIME_WORLD = "CN_RUNTIME";
+var CN_ENTRY_UID_BASE = 1e6;
+var CN_ENTRY_COMMENT = "CN_auto_generated";
+function positionToRole(position) {
+	if (position === "at_depth_as_user") return 1;
+	if (position === "at_depth_as_assistant") return 2;
+	return 0;
+}
+function composeTableEntries(source, rowKeysList, startUid, isChronicle, refTime, chatToken) {
+	const { tableName, columns, rows } = source;
+	const entries = [];
+	let uidCursor = startUid;
+	if (isChronicle) {
+		const placement = CHRONICLE_ENTRY_PLACEMENT;
+		const chronicleKeyCol = CHRONICLE_COLUMNS.key;
+		const chronicleSummaryCols = [CHRONICLE_COLUMNS.summary, CHRONICLE_COLUMNS.importantWord];
+		for (let i = 0; i < rows.length; i++) {
+			const row = rows[i];
+			const keyCol = findKeyColumn(columns, tableName, row, chronicleKeyCol);
+			const summaryCol = findSummaryColumn(columns, tableName, row, chronicleSummaryCols);
+			const uid = uidCursor++;
+			entries.push({
+				uid,
+				key: [String(keyCol)],
+				content: buildChronicleContent(columns, row, refTime, chatToken),
+				comment: CN_ENTRY_COMMENT,
+				constant: false,
+				selective: true,
+				position: normalizeWiPosition(placement.position),
+				role: positionToRole(placement.position),
+				depth: placement.depth,
+				order: placement.order + i,
+				displayIndex: uid,
+				disable: false,
+				keysecondary: [summaryCol].filter((s) => s.length > 0)
+			});
+		}
+		return entries;
+	}
+	const placement = source.def?.exportConfig?.entryPlacement ?? DEFAULT_ENTRY_PLACEMENT;
+	if (rowKeysList === null) {
+		const fallbackMarkdown = buildTableMarkdown(tableName, columns, rows);
+		if (!fallbackMarkdown) return entries;
+		const uid = uidCursor++;
+		entries.push({
+			uid,
+			key: [tableName],
+			content: fallbackMarkdown,
+			comment: CN_ENTRY_COMMENT,
+			constant: true,
+			selective: false,
+			position: normalizeWiPosition(placement.position),
+			role: positionToRole(placement.position),
+			depth: placement.depth,
+			order: placement.order,
+			displayIndex: uid,
+			disable: false
+		});
+		return entries;
+	}
+	for (let i = 0; i < rows.length; i++) {
+		const keys = rowKeysList[i] ?? [];
+		if (keys.length === 0) continue;
+		const rowMarkdown = buildRowMarkdown(tableName, columns, rows[i]);
+		if (!rowMarkdown) continue;
+		const uid = uidCursor++;
+		entries.push({
+			uid,
+			key: keys,
+			content: rowMarkdown,
+			comment: CN_ENTRY_COMMENT,
+			constant: false,
+			selective: true,
+			position: normalizeWiPosition(placement.position),
+			role: positionToRole(placement.position),
+			depth: placement.depth,
+			order: placement.order + i,
+			displayIndex: uid,
+			disable: false
+		});
+	}
+	return entries;
+}
+async function computeRowKeysList(session, tableName, def, columns, rows, signal) {
+	const exportCfg = def?.exportConfig;
+	if (exportCfg?.keywordMode === "ai_prompt") {
+		const cache = readKeywordsCache(session, tableName);
+		const tableFp = computeTableFingerprint(def, columns);
+		const validCache = cache !== null && cache.tf === tableFp ? cache : null;
+		if (validCache === null || rows.some((row) => !entryMatches(validCache, def, row))) {
+			const tokenAtStart = session.getChatToken();
+			try {
+				const generated = await session.generateKeywordsForRows(tableName, signal);
+				const rowKeysList = generated.some((keys) => keys.length > 0) ? generated : null;
+				if (rowKeysList !== null && session.getChatToken() === tokenAtStart) writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp);
+				return rowKeysList;
+			} catch (e) {
+				pushLog("warn", "worldbook", `AI 生成行关键词失败 ${tableName}: ${e instanceof Error ? e.message : String(e)}`);
+				const fromCache = validCache !== null ? rows.map((row) => entryMatches(validCache, def, row) ? entryKeywords(validCache, row) : []) : null;
+				return fromCache !== null && !fromCache.some((keys) => keys.length > 0) ? null : fromCache;
+			}
+		}
+		const rowKeysList = rows.map((row) => entryKeywords(validCache, row));
+		if (!rowKeysList.some((keys) => keys.length > 0)) return null;
+		return rowKeysList;
+	}
+	const keywordCol = exportCfg?.keywordColumn;
+	return rows.map((row) => {
+		const val = keywordCol ? String(row[keywordCol] ?? "").trim() : "";
+		return val ? val.split(/[,，]/).map((k) => k.trim()).filter(Boolean) : [];
+	});
+}
+function computeRuntimeFingerprint(session) {
+	const parts = [];
+	for (const tableName of session.listTables()) {
+		const def = session.getTableDef(tableName);
+		const results = session.getTableRowsWithRowid(tableName);
+		const columns = results[0]?.columns ?? [];
+		const rows = results[0]?.rows ?? [];
+		const exportCfg = def?.exportConfig;
+		if (!(tableName === "cn_chronicle") && (!exportCfg || !exportCfg.enabled)) continue;
+		parts.push(`${tableName}|${computeTableFingerprint(def, columns)}`);
+		for (const row of rows) parts.push(computeRowFingerprint(row));
+	}
+	return fnv1aHash$1(parts.join("|"));
+}
+function createRuntimeWorldbookController() {
+	let registered = false;
+	let boundSession = null;
+	let cachedFp = null;
+	let cachedEntries = [];
+	let building = null;
+	async function doBuild(target) {
+		const fp = computeRuntimeFingerprint(target);
+		if (fp === cachedFp) return cachedEntries;
+		const entries = [];
+		let uidCursor = CN_ENTRY_UID_BASE;
+		for (const tableName of target.listTables()) {
+			const result = target.getTableRowsWithRowid(tableName)[0];
+			if (!result) continue;
+			const rows = result.rows;
+			if (rows.length === 0) continue;
+			const isChronicle = tableName === CHRONICLE_TABLE_NAME;
+			if (isChronicle && !target.getConfig().recallEnabled) continue;
+			const def = target.getTableDef(tableName);
+			let rowKeysList = null;
+			if (!isChronicle) {
+				const exportCfg = def?.exportConfig;
+				if (exportCfg && !exportCfg.enabled) continue;
+				if (exportCfg && exportCfg.entryType === "keyword") {
+					rowKeysList = await computeRowKeysList(target, tableName, def, result.columns, rows, target.getTaskAbortSignal());
+					if (rowKeysList === null && buildTableMarkdown(tableName, result.columns, rows)) pushLog("warn", "worldbook", `表 ${tableName} 无可用行关键词，整表降级为常量条目`);
+				}
+			}
+			let chronicleRefTime;
+			if (isChronicle) chronicleRefTime = resolveStoryNowTime(rows.map((r) => ({
+				key: String(r[CHRONICLE_COLUMNS.key] ?? ""),
+				timeStart: r[CHRONICLE_COLUMNS.timeStart] != null ? String(r[CHRONICLE_COLUMNS.timeStart]) : void 0,
+				timeEnd: r[CHRONICLE_COLUMNS.timeEnd] != null ? String(r[CHRONICLE_COLUMNS.timeEnd]) : void 0,
+				content: {}
+			}))) ?? (/* @__PURE__ */ new Date()).toISOString();
+			const composed = composeTableEntries({
+				tableName,
+				columns: result.columns,
+				rows,
+				def
+			}, rowKeysList, uidCursor, isChronicle, chronicleRefTime, target.getChatToken());
+			for (const e of composed) if (e.uid >= uidCursor) uidCursor = e.uid + 1;
+			entries.push(...composed);
+		}
+		cachedFp = fp;
+		cachedEntries = entries;
+		return entries;
+	}
+	async function build(target) {
+		if (building) return building;
+		building = doBuild(target).finally(() => {
+			building = null;
+		});
+		return building;
+	}
+	async function handler(...args) {
+		if (!boundSession) return;
+		const payload = args[0];
+		try {
+			if (!boundSession.isChatActive()) return;
+			const entries = await build(boundSession);
+			if (entries.length === 0) return;
+			const globalLore = payload?.globalLore;
+			if (!Array.isArray(globalLore)) return;
+			for (const e of entries) globalLore.push({
+				...e,
+				world: CN_RUNTIME_WORLD,
+				vectorized: false
+			});
+		} catch (e) {
+			pushLog("error", "worldbook", `运行时世界书注入失败: ${e instanceof Error ? e.message : String(e)}`);
+		}
+	}
+	return {
+		register(target) {
+			if (registered) {
+				pushLog("warn", "worldbook", "运行时世界书注入已注册，忽略重复注册");
+				return;
+			}
+			boundSession = target;
+			registered = true;
+			target.event.on(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
+			pushLog("info", "worldbook", "运行时世界书注入已注册");
+		},
+		unregister() {
+			if (!registered) return;
+			if (boundSession) boundSession.event.off(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
+			registered = false;
+			boundSession = null;
+			cachedFp = null;
+			cachedEntries = [];
+			building = null;
+		},
+		build,
+		getEntries() {
+			return cachedEntries;
+		},
+		getFingerprint() {
+			return cachedFp;
+		},
+		isRegistered() {
+			return registered;
+		}
+	};
+}
+var singleton = null;
+function getRuntimeWorldbookController() {
+	if (!singleton) singleton = createRuntimeWorldbookController();
+	return singleton;
+}
+function registerRuntimeWorldbookInjection(session) {
+	getRuntimeWorldbookController().register(session);
+}
+function unregisterRuntimeWorldbookInjection() {
+	getRuntimeWorldbookController().unregister();
+}
+async function refreshRuntimeWorldbook(session) {
+	const count = (await getRuntimeWorldbookController().build(session)).length;
+	pushLog("info", "worldbook", `运行时世界书已刷新，条目数 ${count}`);
+	return count;
+}
+async function getRuntimeWorldbookEntries(session) {
+	return getRuntimeWorldbookController().build(session);
+}
+function findKeyColumn(columns, tableName, row, chronicleKeyCol) {
+	const priorityCols = tableName === "cn_chronicle" ? [chronicleKeyCol, "key"].filter((v) => typeof v === "string" && v.length > 0) : [
+		"key",
+		"id",
+		"row_id",
+		columns[0] ?? ""
+	];
+	for (const col of priorityCols) {
+		const v = row[col];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+	return String(row.__rowid__ ?? "unknown");
+}
+function findSummaryColumn(columns, tableName, row, chronicleSummaryCols) {
+	const summaryCols = tableName === "cn_chronicle" ? [
+		...chronicleSummaryCols ?? [],
+		"chronicle_text",
+		"important_word"
+	] : [
+		"summary",
+		"desc",
+		"description",
+		"note",
+		columns[1] ?? ""
+	];
+	for (const col of summaryCols) {
+		const v = row[col];
+		if (v != null && String(v).trim().length > 0) {
+			const text = String(v);
+			return text.length > 80 ? text.slice(0, 80) + "..." : text;
+		}
+	}
+	return "";
+}
+function buildChronicleContent(columns, row, refTime, chatToken) {
+	const filtered = columns.filter((c) => c !== "__rowid__");
+	const obj = {};
+	for (const col of filtered) obj[col] = row[col];
+	if (refTime && chatToken) {
+		const delta = computeTimeDelta(chatToken, {
+			key: String(row[CHRONICLE_COLUMNS.key] ?? ""),
+			timeStart: row[CHRONICLE_COLUMNS.timeStart] != null ? String(row[CHRONICLE_COLUMNS.timeStart]) : void 0,
+			timeEnd: row[CHRONICLE_COLUMNS.timeEnd] != null ? String(row[CHRONICLE_COLUMNS.timeEnd]) : void 0,
+			content: {}
+		}, refTime);
+		if (delta !== "时间不明") obj.relative_time = delta;
+	}
+	return JSON.stringify(obj);
+}
+function buildTableMarkdown(tableName, columns, rows) {
+	const filteredCols = columns.filter((c) => c !== "__rowid__");
+	if (filteredCols.length === 0) return "";
+	let md = `# ${tableName}\n\n`;
+	md += `| ${filteredCols.join(" | ")} |\n`;
+	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
+	for (const row of rows) {
+		const cells = filteredCols.map((c) => String(row[c] ?? ""));
+		md += `| ${cells.join(" | ")} |\n`;
+	}
+	return md;
+}
+function buildRowMarkdown(tableName, columns, row) {
+	const filteredCols = columns.filter((c) => c !== "__rowid__");
+	if (filteredCols.length === 0) return "";
+	let md = `# ${tableName}\n\n`;
+	md += `| ${filteredCols.join(" | ")} |\n`;
+	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
+	const cells = filteredCols.map((c) => String(row[c] ?? ""));
+	md += `| ${cells.join(" | ")} |\n`;
+	return md;
+}
+//#endregion
 //#region src/core/worldbook-sync.ts
+async function hasCnFingerprint(session, name) {
+	try {
+		const data = await session.worldbook.loadLorebook(name);
+		for (const entry of Object.values(data.entries)) if (entry.comment === "CN_auto_generated") return true;
+		return false;
+	} catch (e) {
+		pushLog("warn", "worldbook", `读取世界书 ${name} 失败，跳过清理: ${e instanceof Error ? e.message : String(e)}`);
+		return false;
+	}
+}
 async function cleanupLegacyWorldbooks(session) {
 	const wb = session.worldbook;
 	for (const name of wb.listWorldbookNames()) {
 		if (name !== "CranialNerve_WorldBook" && !name.startsWith("CN_Data_")) continue;
+		if (!await hasCnFingerprint(session, name)) {
+			pushLog("info", "worldbook", `旧世界书 ${name} 无 CN 指纹，保留`);
+			continue;
+		}
 		try {
 			await wb.deleteWorldbook(name);
 			pushLog("info", "worldbook", `已清理旧世界书 ${name}`);
@@ -12582,6 +13048,10 @@ async function cleanupLegacyWorldbooks(session) {
 async function cleanupDebugWorldbook(session) {
 	const wb = session.worldbook;
 	if (!wb.listWorldbookNames().includes("CranialNerve_Debug")) return;
+	if (!await hasCnFingerprint(session, "CranialNerve_Debug")) {
+		pushLog("info", "worldbook", `调试显形世界书 ${CN_DEBUG_BOOK_NAME} 无 CN 指纹，保留`);
+		return;
+	}
 	try {
 		await wb.deleteWorldbook(CN_DEBUG_BOOK_NAME);
 		pushLog("info", "worldbook", `已清理调试显形世界书 ${CN_DEBUG_BOOK_NAME}`);
@@ -12641,186 +13111,11 @@ async function clearChatData(session) {
 	await flushChatSave(session);
 }
 //#endregion
-//#region src/core/table/chronicle-keymap.ts
-/**
-* 楼层 → 纪要 CN 序号 映射表。
-*
-* 纪要 key（CNxxxx）必须与 AI 楼层一一绑定：首次填某楼层按出现顺序分配递增序号，
-* 重填同楼层复用同序号（由 fill-orchestrator 的 SQL 改写 + REPLACE 覆盖实现）。
-* 序号池单调递增、不回收，保证 key 唯一且稳定。
-*
-* 持久化于聊天元数据 CN_CHRONICLE_KEYMAP（{ [floorIndex]: seq }）；
-* 历史数据可经 migrateChronicleKeymap 从帧记录扫描重建。
-*/
-var KEYMAP_META = "CN_CHRONICLE_KEYMAP";
-/** 从一段 SQL 中提取纪要 CN 序号（CNxxxx），失败返回 null。 */
-function extractChronicleSeq(sql) {
-	const m = /\bCN(\d{4,})\b/i.exec(sql);
-	if (!m) return null;
-	const n = Number.parseInt(m[1], 10);
-	return Number.isFinite(n) ? n : null;
-}
-/** 把序号格式化为纪要 key，如 5 → CN0005。 */
-function formatChronicleKey(seq) {
-	return `CN${String(seq).padStart(4, "0")}`;
-}
-/** 读取当前聊天映射表（无则返回空对象）。 */
-function readKeymap(session) {
-	const raw = session.chat.readChatMetadata(KEYMAP_META);
-	if (!raw || typeof raw !== "object") return {};
-	const map = {};
-	for (const [k, v] of Object.entries(raw)) {
-		const idx = Number(k);
-		if (Number.isFinite(idx) && typeof v === "number") map[idx] = v;
-	}
-	return map;
-}
-/** 写回映射表（空表则清除元数据）。 */
-function writeKeymap(session, map) {
-	const keys = Object.keys(map);
-	session.chat.writeChatMetadata(KEYMAP_META, keys.length > 0 ? map : void 0);
-}
-/** 从该楼层帧记录里提取已落帧的纪要 CN 序号（历史/兜底来源）。 */
-function extractSeqFromFrame(session, floorIndex) {
-	const repo = session.getSyncBridgeRepo();
-	if (!repo) return null;
-	const frame = repo.loadFrame(floorIndex);
-	if (!frame) return null;
-	for (const entry of frame.logEntries) for (const op of entry.operations) {
-		if (op.kind !== "sql_batch" || op.reason !== "ai_fill_chronicle") continue;
-		for (const sql of op.statements ?? []) {
-			const seq = extractChronicleSeq(sql);
-			if (seq != null) return seq;
-		}
-	}
-	return null;
-}
-/** 本楼层无帧时，紧邻下一楼（末批 user 楼层承载的帧）兜底读取。
-*  after-send 末批 SQL 帧锚定在刚发 user 楼层（userMsgId），其前一 AI 楼层在此找回同 seq。 */
-function extractSeqFromFrameWithFallback(session, floorIndex) {
-	const direct = extractSeqFromFrame(session, floorIndex);
-	if (direct != null) return direct;
-	const chat = session.chat.getChat();
-	const next = floorIndex + 1;
-	if (next < chat.length && chat[next] && chat[next].is_user && !chat[next].is_system) return extractSeqFromFrame(session, next);
-	return null;
-}
-/** 全局最大序号 = 映射表与全部楼层帧中纪要大序号的较大者，避免新分配与既有纪要冲突。 */
-function findGlobalMaxSeq(session, map) {
-	let max = 0;
-	for (const v of Object.values(map)) if (v > max) max = v;
-	const repo = session.getSyncBridgeRepo();
-	if (!repo) return max;
-	const chat = session.chat.getChat();
-	for (let i = 0; i < chat.length; i++) {
-		const msg = chat[i];
-		if (!msg || msg.is_system) continue;
-		const frame = repo.loadFrame(i);
-		if (!frame) continue;
-		for (const entry of frame.logEntries) for (const op of entry.operations) {
-			if (op.kind !== "sql_batch" || op.reason !== "ai_fill_chronicle") continue;
-			for (const sql of op.statements ?? []) {
-				const seq = extractChronicleSeq(sql);
-				if (seq != null && seq > max) max = seq;
-			}
-		}
-		const snapTable = frame.checkpoint?.data?.tables?.find((t) => t.name === CHRONICLE_TABLE_NAME);
-		if (snapTable) for (const row of snapTable.rows ?? []) {
-			const v = row["key"];
-			if (typeof v === "string") {
-				const seq = extractChronicleSeq(v);
-				if (seq != null && seq > max) max = seq;
-			}
-		}
-	}
-	return max;
-}
-/**
-* 只查该楼层当前已知的 CN 序号（映射优先，其次帧推导），不分配、不写回。
-* 用于兜底判断「该层旧纪要 key」；无历史（映射与帧均无）返回 null。
-*/
-function lookupFloorSeq(session, floorIndex) {
-	const map = readKeymap(session);
-	if (map[floorIndex] != null) return map[floorIndex];
-	return extractSeqFromFrameWithFallback(session, floorIndex);
-}
-/** 把该层已确认的 CN 序号写入映射（key 漂移后更新，使下次重填复用新 key）。 */
-function recordFloorSeq(session, floorIndex, seq) {
-	const map = readKeymap(session);
-	if (map[floorIndex] === seq) return;
-	map[floorIndex] = seq;
-	writeKeymap(session, map);
-}
-/**
-* 解析该楼层应有的 CN 序号并保证映射持久化：
-* 映射命中 → 复用；否则从帧推导 → 写回；否则分配（全局最大+1）→ 写回。
-* 分配即占用（SQL 失败也不回退），保证重填同层永远复用同序号。
-*/
-function resolveFloorSeq(session, floorIndex) {
-	const map = readKeymap(session);
-	const existing = map[floorIndex];
-	if (existing != null) return existing;
-	const fromFrame = extractSeqFromFrameWithFallback(session, floorIndex);
-	if (fromFrame != null) {
-		map[floorIndex] = fromFrame;
-		writeKeymap(session, map);
-		return fromFrame;
-	}
-	const next = findGlobalMaxSeq(session, map) + 1;
-	map[floorIndex] = next;
-	writeKeymap(session, map);
-	return next;
-}
-/** 扫描全部楼层帧，为已有纪要的楼层建立映射（历史数据无缝迁移，幂等）。 */
-function migrateChronicleKeymap(session) {
-	try {
-		const map = readKeymap(session);
-		const chat = session.chat.getChat();
-		let changed = false;
-		for (let i = 0; i < chat.length; i++) {
-			const msg = chat[i];
-			if (!msg || msg.is_user || msg.is_system) continue;
-			if (map[i] != null) continue;
-			const seq = extractSeqFromFrame(session, i);
-			if (seq != null) {
-				map[i] = seq;
-				changed = true;
-			}
-		}
-		if (changed) writeKeymap(session, map);
-	} catch {
-		pushLog("warn", "fill", "迁移纪要 CN 映射失败，将按需惰性建立");
-	}
-}
-//#endregion
-//#region src/shared/constants/events.ts
-var EVENT_CHAT_CHANGED = "chat_id_changed";
-var EVENT_CHAT_LOADED = "chatLoaded";
-var EVENT_CHAT_RENAMED = "chat_renamed";
-var EVENT_GENERATE_AFTER_COMBINE_PROMPTS = "generate_after_combine_prompts";
-var EVENT_GENERATION_ENDED = "generation_ended";
-var EVENT_GENERATION_AFTER_COMMANDS = "GENERATION_AFTER_COMMANDS";
-var EVENT_GENERATION_STARTED = "generation_started";
-var EVENT_GENERATION_STOPPED = "generation_stopped";
-var EVENT_USER_MESSAGE_RENDERED = "user_message_rendered";
-var EVENT_MESSAGE_DELETED = "message_deleted";
-var EVENT_MESSAGE_SWIPED = "message_swiped";
-var EVENT_MESSAGE_SENT = "message_sent";
-var EVENT_MESSAGE_EDITED = "message_edited";
-var EVENT_MESSAGE_UPDATED = "message_updated";
-var EVENT_MORE_MESSAGES_LOADED = "more_messages_loaded";
-var EVENT_WORLDINFO_UPDATED = "worldinfo_updated";
-var EVENT_WORLDINFO_ENTRIES_LOADED = "worldinfo_entries_loaded";
-//#endregion
 //#region src/core/table/sql-executor.ts
 var ALLOWED_SQL_START = /^\s*(INSERT\b|UPDATE\b|DELETE\b|REPLACE\b)/i;
 function isAllowedSql(sql) {
 	return ALLOWED_SQL_START.test(sql);
 }
-/**
-* 按顶层逗号切分 VALUES 值列表（引号/转义/括号感知，可跨行）。
-* 值内部单引号转义（'' 与 \'）与括号均不参与切分。
-*/
 function hasMultiRowValues(valuesStr) {
 	let inSingle = false;
 	let escape = false;
@@ -12888,29 +13183,45 @@ function splitValues(valuesStr) {
 	out.push(current.trim());
 	return out;
 }
-/**
-* 把 AI 生成的纪要 INSERT 改写为「楼层绑定 key + REPLACE INTO」：
-* 解析列名与 VALUES，把 key 列的值强制替换为 formatChronicleKey(targetSeq)，
-* 语句转为 REPLACE INTO（覆盖同 key 旧行）。重填同楼层即覆盖、绝不堆积。
-*
-* 只处理 cn_chronicle 表的 INSERT/REPLACE；其余语句原样保留。
-* 无法可靠解析（缺列名/key 列/值数不匹配等）返回 null，调用方走删旧行兜底。
-*/
+function parseChronicleInsert(sql) {
+	const m = /^\s*(?:INSERT|REPLACE)\s+(?:OR\s+(?:REPLACE|IGNORE)\s+)?INTO\s+["`]?cn_chronicle["`]?\s*\(([^)]*)\)\s*VALUES\s*\((.*)\)\s*;?\s*$/is.exec(sql);
+	if (!m) return null;
+	if (hasMultiRowValues(m[2])) return null;
+	const cols = m[1].split(",").map((c) => c.trim().replace(/^["`\[]+|["`\]]+$/g, "")).map((c) => c.toLowerCase());
+	const vals = splitValues(m[2]);
+	if (vals.length !== cols.length) return null;
+	return {
+		rawCols: m[1],
+		cols,
+		vals
+	};
+}
+function extractChronicleKeySeq(sql) {
+	for (const stmt of splitStatements(sql)) {
+		const parsed = parseChronicleInsert(stmt);
+		if (!parsed) continue;
+		const keyIdx = parsed.cols.indexOf("key");
+		if (keyIdx < 0) continue;
+		const m = /^'?(CN(\d{4,}))'?$/i.exec(parsed.vals[keyIdx].trim());
+		if (m) {
+			const n = Number.parseInt(m[2], 10);
+			if (Number.isFinite(n)) return n;
+		}
+	}
+	return null;
+}
 function rewriteChronicleInsert(sql, targetSeq) {
 	const targetKey = formatChronicleKey(targetSeq);
 	const statements = splitStatements(sql);
 	let changed = false;
 	const out = statements.map((stmt) => {
-		const m = /^\s*(?:INSERT|REPLACE)\s+(?:OR\s+REPLACE\s+)?INTO\s+["`]?cn_chronicle["`]?\s*\(([^)]*)\)\s*VALUES\s*\((.*)\)\s*;?\s*$/is.exec(stmt);
-		if (!m) return stmt;
-		if (hasMultiRowValues(m[2])) return stmt;
-		const keyIdx = m[1].split(",").map((c) => c.trim().replace(/^["`\[]+|["`\]]+$/g, "")).map((c) => c.toLowerCase()).indexOf("key");
+		const parsed = parseChronicleInsert(stmt);
+		if (!parsed) return stmt;
+		const keyIdx = parsed.cols.indexOf("key");
 		if (keyIdx < 0) return stmt;
-		const vals = splitValues(m[2]);
-		if (keyIdx >= vals.length) return stmt;
-		vals[keyIdx] = `'${targetKey}'`;
+		parsed.vals[keyIdx] = `'${targetKey}'`;
 		changed = true;
-		return `REPLACE INTO cn_chronicle (${m[1]}) VALUES (${vals.join(", ")})`;
+		return `REPLACE INTO cn_chronicle (${parsed.rawCols}) VALUES (${parsed.vals.join(", ")})`;
 	});
 	if (!changed) return null;
 	return out.join("; ");
@@ -12965,6 +13276,126 @@ function executeTableEditSql(core, edits, persist) {
 			error: e instanceof Error ? e.message : String(e),
 			errorCategory: "model"
 		};
+	}
+}
+//#endregion
+//#region src/core/table/chronicle-keymap.ts
+var KEYMAP_META = "CN_CHRONICLE_KEYMAP";
+function formatChronicleKey(seq) {
+	return `CN${String(seq).padStart(4, "0")}`;
+}
+function readKeymap(session) {
+	const raw = session.chat.readChatMetadata(KEYMAP_META);
+	if (!raw || typeof raw !== "object") return {};
+	const map = {};
+	for (const [k, v] of Object.entries(raw)) {
+		const idx = Number(k);
+		if (Number.isFinite(idx) && typeof v === "number") map[idx] = v;
+	}
+	return map;
+}
+function writeKeymap(session, map) {
+	const keys = Object.keys(map);
+	session.chat.writeChatMetadata(KEYMAP_META, keys.length > 0 ? map : void 0);
+}
+function extractSeqFromFrame(session, floorIndex) {
+	const repo = session.getSyncBridgeRepo();
+	if (!repo) return null;
+	const frame = repo.loadFrame(floorIndex);
+	if (!frame) return null;
+	for (const entry of frame.logEntries) for (const op of entry.operations) {
+		if (op.kind !== "sql_batch" || op.reason !== "ai_fill_chronicle") continue;
+		for (const sql of op.statements ?? []) {
+			const seq = extractChronicleKeySeq(sql);
+			if (seq != null) return seq;
+		}
+	}
+	return null;
+}
+function extractSeqFromFrameWithFallback(session, floorIndex) {
+	const direct = extractSeqFromFrame(session, floorIndex);
+	if (direct != null) return direct;
+	const chat = session.chat.getChat();
+	const next = floorIndex + 1;
+	if (next < chat.length && chat[next] && chat[next].is_user && !chat[next].is_system) return extractSeqFromFrame(session, next);
+	return null;
+}
+function findGlobalMaxSeq(session, map) {
+	let max = 0;
+	for (const v of Object.values(map)) if (v > max) max = v;
+	const repo = session.getSyncBridgeRepo();
+	if (!repo) return max;
+	const chat = session.chat.getChat();
+	for (let i = 0; i < chat.length; i++) {
+		const msg = chat[i];
+		if (!msg || msg.is_system) continue;
+		const frame = repo.loadFrame(i);
+		if (!frame) continue;
+		for (const entry of frame.logEntries) for (const op of entry.operations) {
+			if (op.kind !== "sql_batch" || op.reason !== "ai_fill_chronicle") continue;
+			for (const sql of op.statements ?? []) {
+				const seq = extractChronicleKeySeq(sql);
+				if (seq != null && seq > max) max = seq;
+			}
+		}
+		const snapTable = frame.checkpoint?.data?.tables?.find((t) => t.name === CHRONICLE_TABLE_NAME);
+		if (snapTable) for (const row of snapTable.rows ?? []) {
+			const v = row["key"];
+			if (typeof v === "string") {
+				const m = /^CN(\d{4,})$/i.exec(v);
+				if (m) {
+					const seq = Number.parseInt(m[1], 10);
+					if (Number.isFinite(seq) && seq > max) max = seq;
+				}
+			}
+		}
+	}
+	return max;
+}
+function lookupFloorSeq(session, floorIndex) {
+	const map = readKeymap(session);
+	if (map[floorIndex] != null) return map[floorIndex];
+	return extractSeqFromFrameWithFallback(session, floorIndex);
+}
+function recordFloorSeq(session, floorIndex, seq) {
+	const map = readKeymap(session);
+	if (map[floorIndex] === seq) return;
+	map[floorIndex] = seq;
+	writeKeymap(session, map);
+}
+function resolveFloorSeq(session, floorIndex) {
+	const map = readKeymap(session);
+	const existing = map[floorIndex];
+	if (existing != null) return existing;
+	const fromFrame = extractSeqFromFrameWithFallback(session, floorIndex);
+	if (fromFrame != null) {
+		map[floorIndex] = fromFrame;
+		writeKeymap(session, map);
+		return fromFrame;
+	}
+	const next = findGlobalMaxSeq(session, map) + 1;
+	map[floorIndex] = next;
+	writeKeymap(session, map);
+	return next;
+}
+function migrateChronicleKeymap(session) {
+	try {
+		const map = readKeymap(session);
+		const chat = session.chat.getChat();
+		let changed = false;
+		for (let i = 0; i < chat.length; i++) {
+			const msg = chat[i];
+			if (!msg || msg.is_user || msg.is_system) continue;
+			if (map[i] != null) continue;
+			const seq = extractSeqFromFrame(session, i);
+			if (seq != null) {
+				map[i] = seq;
+				changed = true;
+			}
+		}
+		if (changed) writeKeymap(session, map);
+	} catch {
+		pushLog("warn", "fill", "迁移纪要 CN 映射失败，将按需惰性建立");
 	}
 }
 //#endregion
@@ -13196,10 +13627,28 @@ function buildMergedPrompt(core, options) {
 //#region src/core/table/sql-mentions.ts
 function sqlMentionsTable(sql, tableName) {
 	const escaped = tableName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	return new RegExp(`\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM|REPLACE\\s+INTO)\\s+["'\`]?${escaped}(?![A-Za-z0-9_])`, "i").test(sql);
+	return new RegExp(`\\b(?:INSERT\\s+(?:OR\\s+(?:REPLACE|IGNORE)\\s+)?INTO|UPDATE|DELETE\\s+FROM|REPLACE\\s+INTO)\\s+["'\`]?${escaped}(?![A-Za-z0-9_])`, "i").test(sql);
 }
 //#endregion
 //#region src/core/table/retry-loop.ts
+async function waitBeforeRetry(ms, signal) {
+	if (signal?.aborted) return false;
+	if (!signal) {
+		await new Promise((resolve) => setTimeout(resolve, ms));
+		return true;
+	}
+	return await new Promise((resolve) => {
+		const onAbort = () => {
+			clearTimeout(timer);
+			resolve(false);
+		};
+		const timer = setTimeout(() => {
+			signal.removeEventListener("abort", onAbort);
+			resolve(true);
+		}, ms);
+		signal.addEventListener("abort", onAbort, { once: true });
+	});
+}
 var TableEditor = class {
 	core;
 	ai;
@@ -13250,14 +13699,28 @@ var TableEditor = class {
 				attempt,
 				maxRetries: options.maxRetries
 			});
-			const parsed = parseTableEditSql(raw, options.expectedSqlObjects);
+			const parsed = parseTableEditSql(raw, options.expectedSqlObjects, options.runMode);
 			if (parsed.ok) {
 				if (options.requireChronicleInsert) {
 					const missingIdx = parsed.objects.map((o, i) => sqlMentionsTable(o.sql, "cn_chronicle") ? -1 : i).filter((i) => i >= 0);
 					if (missingIdx.length > 0) {
-						lastError = `第 ${missingIdx.map((i) => i + 1).join("、")} 个元素缺少对 ${CHRONICLE_TABLE_NAME} 表的 INSERT（每轮必写）`;
+						const mergedHint = options.runMode === "merged" ? "；merged 模式下纪要 INSERT 必须与对应楼层的表格变更写在同一元素内，禁止拆成单独元素" : "";
+						lastError = `第 ${missingIdx.map((i) => i + 1).join("、")} 个元素缺少对 ${CHRONICLE_TABLE_NAME} 表的 INSERT（每轮必写）${mergedHint}`;
 						lastCategory = "model";
-						if (attempt < options.maxRetries) await new Promise((resolve) => setTimeout(resolve, 5e3));
+						if (attempt < options.maxRetries) {
+							if (!await waitBeforeRetry(5e3, options.signal)) {
+								options.onProgress?.("error", {
+									maxRetries: options.maxRetries,
+									error: "aborted"
+								});
+								return {
+									ok: false,
+									attempts: attempt,
+									error: "aborted",
+									errorCategory: "infrastructure"
+								};
+							}
+						}
 						continue;
 					}
 				}
@@ -13297,7 +13760,20 @@ var TableEditor = class {
 				lastError = parsed.reason;
 				lastCategory = "model";
 			}
-			if (attempt < options.maxRetries && lastCategory === "model") await new Promise((resolve) => setTimeout(resolve, 5e3));
+			if (attempt < options.maxRetries && lastCategory === "model") {
+				if (!await waitBeforeRetry(5e3, options.signal)) {
+					options.onProgress?.("error", {
+						maxRetries: options.maxRetries,
+						error: "aborted"
+					});
+					return {
+						ok: false,
+						attempts: attempt,
+						error: "aborted",
+						errorCategory: "infrastructure"
+					};
+				}
+			}
 		}
 		options.onProgress?.("error", {
 			maxRetries: options.maxRetries,
@@ -13311,7 +13787,7 @@ var TableEditor = class {
 		};
 	}
 };
-function parseTableEditSql(raw, expectedCount) {
+function parseTableEditSql(raw, expectedCount, runMode) {
 	const jsonStrs = extractJsons(raw.replace(/<thought>[\s\S]*?<\/thought>/gi, ""));
 	if (jsonStrs.length === 0) return {
 		ok: false,
@@ -13342,10 +13818,13 @@ function parseTableEditSql(raw, expectedCount) {
 		ok: false,
 		reason: `存在无效的 JSON 对象或 format 不是 ${SQL_EDIT_FORMAT}`
 	};
-	if (expectedCount != null && objects.length !== expectedCount) return {
-		ok: false,
-		reason: `需要 ${expectedCount} 个 JSON 对象（每轮正文一个），实际解析到 ${objects.length} 个`
-	};
+	if (expectedCount != null && objects.length !== expectedCount) {
+		const mergedHint = runMode === "merged" ? "（merged 模式下元素必须一一对应楼层，纪要 INSERT 不得独立成元素）" : "";
+		return {
+			ok: false,
+			reason: `需要 ${expectedCount} 个 JSON 对象（每轮正文一个），实际解析到 ${objects.length} 个${mergedHint}`
+		};
+	}
 	return {
 		ok: true,
 		objects
@@ -13828,426 +14307,6 @@ function createWriteQueue() {
 	};
 }
 //#endregion
-//#region src/shared/fingerprint.ts
-function fnv1aHash$1(input) {
-	let hash = 2166136261;
-	for (let i = 0; i < input.length; i++) {
-		hash ^= input.charCodeAt(i);
-		hash = Math.imul(hash, 16777619);
-	}
-	return (hash >>> 0).toString(16);
-}
-//#endregion
-//#region src/core/keyword-cache.ts
-function keywordsFieldName(tableName) {
-	return KEYWORDS_FIELD_PREFIX + tableName;
-}
-function computeTableFingerprint(def, columns) {
-	const exportCfg = def?.exportConfig;
-	const promptText = (exportCfg?.keywordAiPrompt ?? []).map((s) => `${s.role}:${s.content}`).join("\n");
-	return fnv1aHash$1(JSON.stringify({
-		columns,
-		keywordMode: exportCfg?.keywordMode ?? "",
-		keywordColumn: exportCfg?.keywordColumn ?? "",
-		promptText
-	}));
-}
-function computeRowFingerprint(row) {
-	const parts = [];
-	for (const key of Object.keys(row)) {
-		if (key === "__rowid__") continue;
-		parts.push(`${key}=${String(row[key] ?? "")}`);
-	}
-	parts.sort();
-	return fnv1aHash$1(parts.join("|"));
-}
-function computeRowIdentity(def, row) {
-	const columns = def?.columns ?? [];
-	const pk = columns.find((c) => c.constraints?.primaryKey);
-	if (pk) {
-		const v = row[pk.name];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-	const first = columns[0];
-	if (first) {
-		const v = row[first.name];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-}
-function entryMatches(cache, def, row) {
-	const entry = cache.rows[String(row.__rowid__)];
-	if (!entry) return false;
-	const id = computeRowIdentity(def, row);
-	if (id != null && id.length > 0 && entry.id != null && entry.id.length > 0) return entry.id === id;
-	return entry.f === computeRowFingerprint(row);
-}
-function entryKeywords(cache, row) {
-	const entry = cache.rows[String(row.__rowid__)];
-	return entry ? entry.k : [];
-}
-function readKeywordsCache(session, tableName) {
-	const chat = session.chat.getChat();
-	const field = keywordsFieldName(tableName);
-	for (let i = chat.length - 1; i >= 0; i--) {
-		const extra = chat[i]?.extra;
-		if (!extra) continue;
-		const raw = extra[field];
-		if (typeof raw !== "string" || raw.length === 0) continue;
-		try {
-			const cache = JSON.parse(raw);
-			if (!cache || cache.v !== 1 || typeof cache.tf !== "string" || !cache.rows || typeof cache.rows !== "object") return null;
-			return cache;
-		} catch {
-			return null;
-		}
-	}
-	return null;
-}
-function writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp) {
-	if (!rowKeysList.some((keys) => keys.length > 0)) return;
-	const rowsMap = {};
-	const def = session.getTableDef(tableName);
-	for (let i = 0; i < rows.length; i++) {
-		const row = rows[i];
-		if (!row) continue;
-		const rowid = row.__rowid__;
-		if (rowid == null) continue;
-		rowsMap[String(rowid)] = {
-			k: rowKeysList[i] ?? [],
-			f: computeRowFingerprint(row),
-			id: computeRowIdentity(def, row)
-		};
-	}
-	const cache = {
-		v: 1,
-		tf: tableFp,
-		rows: rowsMap
-	};
-	const chat = session.chat.getChat();
-	const targetId = createFrameRepo(session.chat).findLatestFrameMessageId() ?? chat.length - 1;
-	if (targetId < 0 || targetId >= chat.length) return;
-	session.chat.writeMessageExtra(targetId, keywordsFieldName(tableName), JSON.stringify(cache));
-}
-//#endregion
-//#region src/core/worldbook/runtime-worldbook.ts
-var CN_RUNTIME_WORLD = "CN_RUNTIME";
-var CN_ENTRY_UID_BASE = 1e6;
-var CN_ENTRY_COMMENT = "CN_auto_generated";
-function positionToRole(position) {
-	if (position === "at_depth_as_user") return 1;
-	if (position === "at_depth_as_assistant") return 2;
-	return 0;
-}
-function composeTableEntries(source, rowKeysList, startUid, isChronicle, refTime, chatToken) {
-	const { tableName, columns, rows } = source;
-	const entries = [];
-	let uidCursor = startUid;
-	if (isChronicle) {
-		const placement = CHRONICLE_ENTRY_PLACEMENT;
-		const chronicleKeyCol = CHRONICLE_COLUMNS.key;
-		const chronicleSummaryCols = [CHRONICLE_COLUMNS.summary, CHRONICLE_COLUMNS.importantWord];
-		for (let i = 0; i < rows.length; i++) {
-			const row = rows[i];
-			const keyCol = findKeyColumn(columns, tableName, row, chronicleKeyCol);
-			const summaryCol = findSummaryColumn(columns, tableName, row, chronicleSummaryCols);
-			const uid = uidCursor++;
-			entries.push({
-				uid,
-				key: [String(keyCol)],
-				content: buildChronicleContent(columns, row, refTime, chatToken),
-				comment: CN_ENTRY_COMMENT,
-				constant: false,
-				selective: true,
-				position: normalizeWiPosition(placement.position),
-				role: positionToRole(placement.position),
-				depth: placement.depth,
-				order: placement.order + i,
-				displayIndex: uid,
-				disable: false,
-				keysecondary: [summaryCol].filter((s) => s.length > 0)
-			});
-		}
-		return entries;
-	}
-	const placement = source.def?.exportConfig?.entryPlacement ?? DEFAULT_ENTRY_PLACEMENT;
-	if (rowKeysList === null) {
-		const fallbackMarkdown = buildTableMarkdown(tableName, columns, rows);
-		if (!fallbackMarkdown) return entries;
-		const uid = uidCursor++;
-		entries.push({
-			uid,
-			key: [tableName],
-			content: fallbackMarkdown,
-			comment: CN_ENTRY_COMMENT,
-			constant: true,
-			selective: false,
-			position: normalizeWiPosition(placement.position),
-			role: positionToRole(placement.position),
-			depth: placement.depth,
-			order: placement.order,
-			displayIndex: uid,
-			disable: false
-		});
-		return entries;
-	}
-	for (let i = 0; i < rows.length; i++) {
-		const keys = rowKeysList[i] ?? [];
-		if (keys.length === 0) continue;
-		const rowMarkdown = buildRowMarkdown(tableName, columns, rows[i]);
-		if (!rowMarkdown) continue;
-		const uid = uidCursor++;
-		entries.push({
-			uid,
-			key: keys,
-			content: rowMarkdown,
-			comment: CN_ENTRY_COMMENT,
-			constant: false,
-			selective: true,
-			position: normalizeWiPosition(placement.position),
-			role: positionToRole(placement.position),
-			depth: placement.depth,
-			order: placement.order + i,
-			displayIndex: uid,
-			disable: false
-		});
-	}
-	return entries;
-}
-async function computeRowKeysList(session, tableName, def, columns, rows) {
-	const exportCfg = def?.exportConfig;
-	if (exportCfg?.keywordMode === "ai_prompt") {
-		const cache = readKeywordsCache(session, tableName);
-		const tableFp = computeTableFingerprint(def, columns);
-		const validCache = cache !== null && cache.tf === tableFp ? cache : null;
-		if (validCache === null || rows.some((row) => !entryMatches(validCache, def, row))) try {
-			const generated = await session.generateKeywordsForRows(tableName);
-			const rowKeysList = generated.some((keys) => keys.length > 0) ? generated : null;
-			if (rowKeysList !== null) writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp);
-			return rowKeysList;
-		} catch (e) {
-			pushLog("warn", "worldbook", `AI 生成行关键词失败 ${tableName}: ${e instanceof Error ? e.message : String(e)}`);
-			const fromCache = validCache !== null ? rows.map((row) => entryMatches(validCache, def, row) ? entryKeywords(validCache, row) : []) : null;
-			return fromCache !== null && !fromCache.some((keys) => keys.length > 0) ? null : fromCache;
-		}
-		const rowKeysList = rows.map((row) => entryKeywords(validCache, row));
-		if (!rowKeysList.some((keys) => keys.length > 0)) return null;
-		return rowKeysList;
-	}
-	const keywordCol = exportCfg?.keywordColumn;
-	return rows.map((row) => {
-		const val = keywordCol ? String(row[keywordCol] ?? "").trim() : "";
-		return val ? val.split(/[,，]/).map((k) => k.trim()).filter(Boolean) : [];
-	});
-}
-function computeRuntimeFingerprint(session) {
-	const parts = [];
-	for (const tableName of session.listTables()) {
-		const def = session.getTableDef(tableName);
-		const results = session.getTableRowsWithRowid(tableName);
-		const columns = results[0]?.columns ?? [];
-		const rows = results[0]?.rows ?? [];
-		const exportCfg = def?.exportConfig;
-		if (!(tableName === "cn_chronicle") && (!exportCfg || !exportCfg.enabled)) continue;
-		parts.push(`${tableName}|${computeTableFingerprint(def, columns)}`);
-		for (const row of rows) parts.push(computeRowFingerprint(row));
-	}
-	return fnv1aHash$1(parts.join("|"));
-}
-function createRuntimeWorldbookController() {
-	let registered = false;
-	let boundSession = null;
-	let cachedFp = null;
-	let cachedEntries = [];
-	let building = null;
-	async function doBuild(target) {
-		const fp = computeRuntimeFingerprint(target);
-		if (fp === cachedFp) return cachedEntries;
-		const entries = [];
-		let uidCursor = CN_ENTRY_UID_BASE;
-		for (const tableName of target.listTables()) {
-			const result = target.getTableRowsWithRowid(tableName)[0];
-			if (!result) continue;
-			const rows = result.rows;
-			if (rows.length === 0) continue;
-			const isChronicle = tableName === CHRONICLE_TABLE_NAME;
-			const def = target.getTableDef(tableName);
-			let rowKeysList = null;
-			if (!isChronicle) {
-				const exportCfg = def?.exportConfig;
-				if (exportCfg && !exportCfg.enabled) continue;
-				if (exportCfg && exportCfg.entryType === "keyword") {
-					rowKeysList = await computeRowKeysList(target, tableName, def, result.columns, rows);
-					if (rowKeysList === null && buildTableMarkdown(tableName, result.columns, rows)) pushLog("warn", "worldbook", `表 ${tableName} 无可用行关键词，整表降级为常量条目`);
-				}
-			}
-			let chronicleRefTime;
-			if (isChronicle) chronicleRefTime = resolveStoryNowTime(rows.map((r) => ({
-				key: String(r[CHRONICLE_COLUMNS.key] ?? ""),
-				timeStart: r[CHRONICLE_COLUMNS.timeStart] != null ? String(r[CHRONICLE_COLUMNS.timeStart]) : void 0,
-				timeEnd: r[CHRONICLE_COLUMNS.timeEnd] != null ? String(r[CHRONICLE_COLUMNS.timeEnd]) : void 0,
-				content: {}
-			}))) ?? (/* @__PURE__ */ new Date()).toISOString();
-			const composed = composeTableEntries({
-				tableName,
-				columns: result.columns,
-				rows,
-				def
-			}, rowKeysList, uidCursor, isChronicle, chronicleRefTime, target.getChatToken());
-			for (const e of composed) if (e.uid >= uidCursor) uidCursor = e.uid + 1;
-			entries.push(...composed);
-		}
-		cachedFp = fp;
-		cachedEntries = entries;
-		return entries;
-	}
-	async function build(target) {
-		if (building) return building;
-		building = doBuild(target).finally(() => {
-			building = null;
-		});
-		return building;
-	}
-	async function handler(...args) {
-		if (!boundSession) return;
-		const payload = args[0];
-		try {
-			if (!boundSession.isChatActive()) return;
-			const entries = await build(boundSession);
-			if (entries.length === 0) return;
-			const globalLore = payload?.globalLore;
-			if (!Array.isArray(globalLore)) return;
-			for (const e of entries) globalLore.push({
-				...e,
-				world: CN_RUNTIME_WORLD,
-				vectorized: false
-			});
-		} catch (e) {
-			pushLog("error", "worldbook", `运行时世界书注入失败: ${e instanceof Error ? e.message : String(e)}`);
-		}
-	}
-	return {
-		register(target) {
-			if (registered) {
-				pushLog("warn", "worldbook", "运行时世界书注入已注册，忽略重复注册");
-				return;
-			}
-			boundSession = target;
-			registered = true;
-			target.event.on(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
-			pushLog("info", "worldbook", "运行时世界书注入已注册");
-		},
-		unregister() {
-			if (!registered) return;
-			if (boundSession) boundSession.event.off(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
-			registered = false;
-			boundSession = null;
-			cachedFp = null;
-			cachedEntries = [];
-			building = null;
-		},
-		build,
-		getEntries() {
-			return cachedEntries;
-		},
-		getFingerprint() {
-			return cachedFp;
-		},
-		isRegistered() {
-			return registered;
-		}
-	};
-}
-var singleton = null;
-function getRuntimeWorldbookController() {
-	if (!singleton) singleton = createRuntimeWorldbookController();
-	return singleton;
-}
-function registerRuntimeWorldbookInjection(session) {
-	getRuntimeWorldbookController().register(session);
-}
-function unregisterRuntimeWorldbookInjection() {
-	getRuntimeWorldbookController().unregister();
-}
-async function refreshRuntimeWorldbook(session) {
-	const count = (await getRuntimeWorldbookController().build(session)).length;
-	pushLog("info", "worldbook", `运行时世界书已刷新，条目数 ${count}`);
-	return count;
-}
-async function getRuntimeWorldbookEntries(session) {
-	return getRuntimeWorldbookController().build(session);
-}
-function findKeyColumn(columns, tableName, row, chronicleKeyCol) {
-	const priorityCols = tableName === "cn_chronicle" ? [chronicleKeyCol, "key"].filter((v) => typeof v === "string" && v.length > 0) : [
-		"key",
-		"id",
-		"row_id",
-		columns[0] ?? ""
-	];
-	for (const col of priorityCols) {
-		const v = row[col];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-	return String(row.__rowid__ ?? "unknown");
-}
-function findSummaryColumn(columns, tableName, row, chronicleSummaryCols) {
-	const summaryCols = tableName === "cn_chronicle" ? [
-		...chronicleSummaryCols ?? [],
-		"chronicle_text",
-		"important_word"
-	] : [
-		"summary",
-		"desc",
-		"description",
-		"note",
-		columns[1] ?? ""
-	];
-	for (const col of summaryCols) {
-		const v = row[col];
-		if (v != null && String(v).trim().length > 0) {
-			const text = String(v);
-			return text.length > 80 ? text.slice(0, 80) + "..." : text;
-		}
-	}
-	return "";
-}
-function buildChronicleContent(columns, row, refTime, chatToken) {
-	const filtered = columns.filter((c) => c !== "__rowid__");
-	const obj = {};
-	for (const col of filtered) obj[col] = row[col];
-	if (refTime && chatToken) {
-		const delta = computeTimeDelta(chatToken, {
-			key: String(row[CHRONICLE_COLUMNS.key] ?? ""),
-			timeStart: row[CHRONICLE_COLUMNS.timeStart] != null ? String(row[CHRONICLE_COLUMNS.timeStart]) : void 0,
-			timeEnd: row[CHRONICLE_COLUMNS.timeEnd] != null ? String(row[CHRONICLE_COLUMNS.timeEnd]) : void 0,
-			content: {}
-		}, refTime);
-		if (delta !== "时间不明") obj.relative_time = delta;
-	}
-	return JSON.stringify(obj);
-}
-function buildTableMarkdown(tableName, columns, rows) {
-	const filteredCols = columns.filter((c) => c !== "__rowid__");
-	if (filteredCols.length === 0) return "";
-	let md = `# ${tableName}\n\n`;
-	md += `| ${filteredCols.join(" | ")} |\n`;
-	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
-	for (const row of rows) {
-		const cells = filteredCols.map((c) => String(row[c] ?? ""));
-		md += `| ${cells.join(" | ")} |\n`;
-	}
-	return md;
-}
-function buildRowMarkdown(tableName, columns, row) {
-	const filteredCols = columns.filter((c) => c !== "__rowid__");
-	if (filteredCols.length === 0) return "";
-	let md = `# ${tableName}\n\n`;
-	md += `| ${filteredCols.join(" | ")} |\n`;
-	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
-	const cells = filteredCols.map((c) => String(row[c] ?? ""));
-	md += `| ${cells.join(" | ")} |\n`;
-	return md;
-}
-//#endregion
 //#region src/shared/types/worldbook-scanner.ts
 var WORLD_INFO_LOGIC = {
 	AND_ANY: 0,
@@ -14594,15 +14653,31 @@ function isAbortError$1(e, signal) {
 }
 function combineSignals(...signals) {
 	const valid = signals.filter((s) => !!s);
-	if (valid.length === 0) return void 0;
-	if (valid.length === 1) return valid[0];
+	if (valid.length === 0) return { dispose: () => {} };
+	if (valid.length === 1) return {
+		signal: valid[0],
+		dispose: () => {}
+	};
 	const ctrl = new AbortController();
 	for (const s of valid) if (s.aborted) {
 		ctrl.abort(s.reason);
-		return ctrl.signal;
+		return {
+			signal: ctrl.signal,
+			dispose: () => {}
+		};
 	}
-	for (const s of valid) s.addEventListener("abort", () => ctrl.abort(s.reason), { once: true });
-	return ctrl.signal;
+	const handlers = [];
+	for (const s of valid) {
+		const handler = () => ctrl.abort(s.reason);
+		handlers.push([s, handler]);
+		s.addEventListener("abort", handler, { once: true });
+	}
+	return {
+		signal: ctrl.signal,
+		dispose: () => {
+			for (const [s, h] of handlers) s.removeEventListener("abort", h);
+		}
+	};
 }
 var ESTIMATED_TOKENS_PER_FLOOR = 400;
 async function executeFill(session, opts) {
@@ -14717,6 +14792,7 @@ async function executeFillNow(session, opts) {
 	const clearTables = opts?.clearTables ?? [];
 	const refillSnapshot = clearBeforeFill && clearTables.length > 0 ? buildSnapshotFromCore(session.core) : null;
 	const progress = (opts?.suppressProgressNotifier ? void 0 : session.getProgressNotifier())?.(clearBeforeFill ? "正在重填选中表..." : runMode === "chronicle" ? "正在生成纪要..." : runMode === "merged" ? "正在更新表格与生成纪要..." : "正在更新表格...");
+	const fillAbort = combineSignals(session.getTaskAbortSignal(), opts?.signal ?? progress?.abortSignal);
 	fillInProgress = true;
 	fillRunMode = runMode;
 	fillProgressState = null;
@@ -14847,7 +14923,7 @@ async function executeFillNow(session, opts) {
 				const floorSeqs = runMode === "chronicle" || runMode === "merged" ? bucketAiFloors.map((fi) => resolveFloorSeq(session, fi)) : void 0;
 				const r = await editor.run(promptCtx, {
 					maxRetries: fillCfg.maxRetries,
-					signal: combineSignals(session.getTaskAbortSignal(), opts?.signal ?? progress?.abortSignal),
+					signal: fillAbort.signal,
 					onProgress: opts?.onProgress ? (p, d) => opts.onProgress(p, {
 						...d,
 						currentBucket: b + 1,
@@ -14882,7 +14958,7 @@ async function executeFillNow(session, opts) {
 					const floorId = bucketAiFloors[k];
 					if (floorId == null || floorId < 0) continue;
 					if (sqlMentionsTable(sql, "cn_chronicle")) {
-						const newSeq = extractChronicleSeq(sql);
+						const newSeq = extractChronicleKeySeq(sql);
 						const oldSeq = lookupFloorSeq(session, floorId);
 						if (oldSeq != null && oldSeq !== newSeq) try {
 							session.core.run(`DELETE FROM ${quoteIdent(CHRONICLE_TABLE_NAME)} WHERE key = '${formatChronicleKey(oldSeq)}'`);
@@ -14980,6 +15056,7 @@ async function executeFillNow(session, opts) {
 			error: errMsg
 		};
 	} finally {
+		fillAbort.dispose();
 		fillInProgress = false;
 		fillRunMode = null;
 		fillProgressState = null;
@@ -15021,6 +15098,10 @@ async function onGenerationEnded(session, opts) {
 		return;
 	}
 	resetGenerationStopped();
+	if (!force) {
+		if (tableActive) tableCountSinceLastFill++;
+		if (chronicleActive) chronicleCountSinceLastFill++;
+	}
 	const minLen = Math.max(0, config.pending.minSummaryLength ?? 0);
 	if (minLen > 0) {
 		const chat = session.chat.getChat();
@@ -15036,10 +15117,6 @@ async function onGenerationEnded(session, opts) {
 			pushLog("info", "fill", `AI回复字数 ${lastAiLen} < ${minLen}，跳过本轮`);
 			return;
 		}
-	}
-	if (!force) {
-		if (tableActive) tableCountSinceLastFill++;
-		if (chronicleActive) chronicleCountSinceLastFill++;
 	}
 	const tableReady = force ? tableRegen : tableActive && tableCountSinceLastFill >= tableFreq;
 	const chronicleReady = force ? chronicleRegen : chronicleActive && chronicleCountSinceLastFill >= chronicleFreq;
@@ -15218,13 +15295,22 @@ function detectLastSummarizedAiFloor(session, scene = "table") {
 	let scanFloor = null;
 	if (repo) for (let i = chat.length - 1; i >= 0; i--) {
 		const msg = chat[i];
-		if (!msg || msg.is_user || msg.is_system) continue;
+		if (!msg || msg.is_system) continue;
 		const frame = repo.loadFrame(i);
 		if (!frame) continue;
-		if (frame.logEntries.some((entry) => entry.operations.some((op) => op.kind === "sql_batch" && op.reason === targetReason)) || (frame.summarizedReasons ?? []).includes(targetReason)) {
+		if (!(frame.logEntries.some((entry) => entry.operations.some((op) => op.kind === "sql_batch" && op.reason === targetReason)) || (frame.summarizedReasons ?? []).includes(targetReason))) continue;
+		if (!msg.is_user) {
 			scanFloor = i;
 			break;
 		}
+		for (let j = i - 1; j >= 0; j--) {
+			const prev = chat[j];
+			if (prev && !prev.is_user && !prev.is_system) {
+				scanFloor = j;
+				break;
+			}
+		}
+		break;
 	}
 	const progress = readFillProgress(session);
 	const progressFloor = scene === "chronicle" ? progress?.chronicleFloor : progress?.tableFloor;
@@ -15518,6 +15604,7 @@ async function onPromptReady(session, targetUserIdx) {
 	const conversationText = chat.slice(Math.max(0, lastUserIdx - contextDepth), lastUserIdx).map((m) => `${m.is_user ? userName : "Assistant"}: ${m.mes}`).join("\n");
 	const recallSegments = session.getActiveSegments("chronicleRecall");
 	const progress = session.getProgressNotifier()?.("正在召回数据...");
+	const recallAbort = combineSignals(session.getTaskAbortSignal(), progress?.abortSignal);
 	const recallCtx = {
 		clientConfig: {
 			baseURL: preset.baseURL,
@@ -15549,7 +15636,7 @@ async function onPromptReady(session, targetUserIdx) {
 		recallCandidateCount: config.recallCandidateCount,
 		recallRecentFixedInjectCount: config.recallRecentFixedInjectCount,
 		recallMinScore: config.recallMinScore,
-		signal: combineSignals(session.getTaskAbortSignal(), progress?.abortSignal),
+		signal: recallAbort.signal,
 		callOptions: {
 			timeoutMs: config.pending.aiCallTimeoutMs,
 			timeoutRetries: config.pending.aiTimeoutRetries,
@@ -15592,6 +15679,8 @@ async function onPromptReady(session, targetUserIdx) {
 		progress?.fail(e instanceof Error ? e.message : String(e));
 		pushLog("error", "recall", `召回失败: ${e instanceof Error ? e.message : String(e)}`);
 		return true;
+	} finally {
+		recallAbort.dispose();
 	}
 }
 //#endregion
@@ -15938,9 +16027,7 @@ var CranialNerveSession = class {
 		this.event.on(EVENT_MESSAGE_DELETED, (...args) => {
 			pushLog("info", "session", "消息删除，重建内存库以回退数据");
 			if (this.syncBridge) {
-				const newLength = typeof args[0] === "number" ? args[0] : this.chat.getChat().length;
-				if (newLength <= 0) this.syncBridge.getRepo().removeAllFrames();
-				else if (this.dbLoadOk && this.syncBridge.countSnapshots() === 0) this.syncBridge.writeCheckpoint(newLength - 1, "migration", this.currentTemplateId ?? void 0);
+				if ((typeof args[0] === "number" ? args[0] : this.chat.getChat().length) <= 0) this.syncBridge.getRepo().removeAllFrames();
 			}
 			this.reloadForChatChange().catch((e) => {
 				pushLog("error", "session", `删除消息后重建失败: ${e instanceof Error ? e.message : String(e)}`);
@@ -16014,7 +16101,7 @@ var CranialNerveSession = class {
 		if (idx < 0) return "";
 		return chat[idx]?.mes ?? "";
 	}
-	async generateKeywordsForRows(tableName) {
+	async generateKeywordsForRows(tableName, signal) {
 		const cfg = this.getConfig();
 		const preset = this.getAiPresetForScene(cfg.tableFillPresetId);
 		if (!preset) throw new Error("未配置 AI 预设，请先在 API 配置中设置");
@@ -16045,7 +16132,7 @@ var CranialNerveSession = class {
 			presence_penalty: preset.presencePenalty,
 			seed: preset.seed ?? void 0,
 			stream: preset.stream
-		}, void 0, {
+		}, signal, {
 			timeoutMs: cfg.pending.aiCallTimeoutMs,
 			timeoutRetries: cfg.pending.aiTimeoutRetries,
 			scene: "keyword-gen"
@@ -16358,7 +16445,7 @@ var CranialNerveSession = class {
 	exportSnapshot() {
 		return exportCheckpoint(this);
 	}
-	importSnapshot(file) {
+	async importSnapshot(file) {
 		const valid = validateCheckpointFile(file);
 		if (!valid.ok) return valid;
 		if (!this.getSyncBridgeRepo() || !this.syncBridge) return {
@@ -16379,6 +16466,11 @@ var CranialNerveSession = class {
 		this.nameMapper = new NameMapper(file.templateSnapshot.tables);
 		const targetId = this.getLastAiMessageId() ?? 0;
 		this.syncBridge.writeCheckpoint(targetId, "import", this.currentTemplateId ?? void 0);
+		try {
+			await this.chat.saveChat();
+		} catch (e) {
+			pushLog("warn", "session", `快照导入后保存失败: ${e instanceof Error ? e.message : String(e)}`);
+		}
 		notifyDataChanged();
 		this.toastNotifier?.info("表格数据与模板已随快照导入");
 		return { ok: true };
@@ -16573,16 +16665,20 @@ var CranialNerveSession = class {
 		return this.config.listModels(preset, this.getConfig().pending.listModelsTimeoutMs);
 	}
 	getTableData(tableName) {
+		if (!this.core.isReady) return [];
 		return this.core.exec(`SELECT * FROM "${tableName.replace(/"/g, "\"\"")}"`);
 	}
 	getTableRowsWithRowid(tableName) {
+		if (!this.core.isReady) return [];
 		const safe = tableName.replace(/"/g, "\"\"");
 		return this.core.exec(`SELECT rowid AS __rowid__, * FROM "${safe}"`);
 	}
 	updateCell(tableName, rowid, column, value) {
 		const sql = `UPDATE "${tableName.replace(/"/g, "\"\"")}" SET "${column.replace(/"/g, "\"\"")}" = ? WHERE rowid = ?`;
 		this.core.run(sql, [value, rowid]);
+		const modified = this.core.getRowsModified() > 0;
 		this.appendManualLog([sql], [[value, rowid]]);
+		return modified;
 	}
 	deleteRow(tableName, rowid) {
 		const sql = `DELETE FROM "${tableName.replace(/"/g, "\"\"")}" WHERE rowid = ?`;
@@ -16599,6 +16695,7 @@ var CranialNerveSession = class {
 		this.appendManualLog([sql], [Object.values(values)]);
 	}
 	listTables() {
+		if (!this.core.isReady) return [];
 		return this.core.listTables();
 	}
 	getTableDef(tableName) {
@@ -16815,6 +16912,7 @@ function show(type, text) {
       <span>${escapeHtml$2(text)}</span>
     </div>
   `;
+	if (vp.children.length >= 6) vp.firstElementChild?.remove();
 	vp.appendChild(item);
 	const closeBtn = item.querySelector(".cn-toast__close");
 	const autoCloseTimer = setTimeout(() => {
@@ -16850,8 +16948,10 @@ function progress(text) {
       <button class="cn-toast__term">终止</button>
     </div>
   `;
+	if (vp.children.length >= 6) vp.firstElementChild?.remove();
 	vp.appendChild(item);
 	item.querySelector(".cn-toast__close").addEventListener("click", () => {
+		ctrl.abort();
 		item.classList.remove("cn-toast--show");
 		setTimeout(() => item.remove(), 300);
 	});
@@ -21048,9 +21148,31 @@ var Tables_default = /* @__PURE__ */ defineComponent({
 						const values = {};
 						for (const c of activeTable.value.columns) values[c] = String(collected[c] ?? "");
 						session.insertRow(activeTable.value.name, values);
-					} else for (const c of activeTable.value.columns) {
-						const newVal = String(collected[c] ?? "");
-						if (newVal !== editSnapshot.value[c]) session.updateCell(activeTable.value.name, editingRowid.value, c, newVal);
+					} else {
+						const currentRow = session.getTableRowsWithRowid(activeTable.value.name)[0]?.rows?.find((r) => r.__rowid__ === editingRowid.value);
+						if (!currentRow) {
+							toast.error("该行已被删除，已取消保存，请刷新后重试");
+							editingRowid.value = null;
+							editSnapshot.value = {};
+							cellEditEls.clear();
+							refresh();
+							return;
+						}
+						const changed = [];
+						for (const c of activeTable.value.columns) {
+							const newVal = String(collected[c] ?? "");
+							if (newVal !== editSnapshot.value[c]) changed.push([c, newVal]);
+						}
+						for (const [c, newVal] of changed) if (String(currentRow[c] ?? "") !== String(editSnapshot.value[c] ?? "")) {
+							toast.error("该行已被并发更新，已取消保存，请刷新后重试");
+							refresh();
+							return;
+						}
+						for (const [c, newVal] of changed) if (!session.updateCell(activeTable.value.name, editingRowid.value, c, newVal)) {
+							toast.error("该行已被删除，已取消保存，请刷新后重试");
+							refresh();
+							return;
+						}
 					}
 					await persistChanges();
 					toast.success("已保存");
@@ -21117,7 +21239,7 @@ var Tables_default = /* @__PURE__ */ defineComponent({
 				session.runWrite(async () => {
 					try {
 						const raw = JSON.parse(String(reader.result));
-						const r = session.importSnapshot(raw);
+						const r = await session.importSnapshot(raw);
 						if (r.ok) {
 							toast.success("快照已导入");
 							refresh();
@@ -50012,7 +50134,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									rows: "2",
 									placeholder: "表的用途与每列填写约束（经 tables 占位符注入 AI prompt）"
 								}, null, 8, _hoisted_68$1), [[vModelText, table.note]])]),
-								createBaseVNode("div", _hoisted_69$1, [_cache[58] || (_cache[58] = createBaseVNode("label", { class: "tpl-label" }, "世界书注入", -1)), createBaseVNode("div", _hoisted_70$1, [
+								createBaseVNode("div", _hoisted_69$1, [_cache[59] || (_cache[59] = createBaseVNode("label", { class: "tpl-label" }, "世界书注入", -1)), createBaseVNode("div", _hoisted_70$1, [
 									createBaseVNode("div", _hoisted_71$1, [_cache[49] || (_cache[49] = createBaseVNode("label", {
 										class: "tpl-label",
 										style: { "font-size": "12px" }
@@ -50048,8 +50170,9 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 										selected: (table.exportConfig?.keywordMode ?? "custom") === "custom"
 									}, " 选列（按列值激活） ", 8, _hoisted_79), createBaseVNode("option", {
 										value: "ai_prompt",
-										selected: table.exportConfig?.keywordMode === "ai_prompt"
-									}, " AI 生成 ", 8, _hoisted_80)], 40, _hoisted_78)], 2),
+										selected: table.exportConfig?.keywordMode === "ai_prompt",
+										title: "选择后，该表数据更新时会在下次生成前额外调用一次 AI 生成关键词（有缓存，同数据不重复调用）"
+									}, " AI 生成（额外调用一次 AI） ", 8, _hoisted_80)], 40, _hoisted_78)], 2),
 									createBaseVNode("div", {
 										class: normalizeClass(["tpl-field", { "tpl-field--hidden": !(table.exportConfig?.entryType === "keyword" && (table.exportConfig?.keywordMode ?? "custom") === "custom") }]),
 										style: { "flex": "0 0 180px" }
@@ -50072,17 +50195,21 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									createBaseVNode("div", {
 										class: normalizeClass(["tpl-field", { "tpl-field--hidden": !(table.exportConfig?.entryType === "keyword" && table.exportConfig?.keywordMode === "ai_prompt") }]),
 										style: { "flex": "0 0 auto" }
-									}, [_cache[54] || (_cache[54] = createBaseVNode("label", {
-										class: "tpl-label",
-										style: {
-											"font-size": "12px",
-											"visibility": "hidden"
-										}
-									}, "占", -1)), createBaseVNode("button", {
-										class: "cn-btn",
-										onClick: ($event) => openKeywordPromptEditor(table)
-									}, [..._cache[53] || (_cache[53] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1), createTextVNode(" 编辑提示词 ", -1)])], 8, _hoisted_84)], 2),
-									createBaseVNode("div", _hoisted_85, [_cache[55] || (_cache[55] = createBaseVNode("label", {
+									}, [
+										_cache[54] || (_cache[54] = createBaseVNode("label", {
+											class: "tpl-label",
+											style: {
+												"font-size": "12px",
+												"visibility": "hidden"
+											}
+										}, "占", -1)),
+										createBaseVNode("button", {
+											class: "cn-btn",
+											onClick: ($event) => openKeywordPromptEditor(table)
+										}, [..._cache[53] || (_cache[53] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1), createTextVNode(" 编辑提示词 ", -1)])], 8, _hoisted_84),
+										_cache[55] || (_cache[55] = createBaseVNode("span", { class: "prompt-editor__desc" }, "该表数据更新后，下次生成前会额外调用一次 AI 生成关键词（缓存命中不重复调用）", -1))
+									], 2),
+									createBaseVNode("div", _hoisted_85, [_cache[56] || (_cache[56] = createBaseVNode("label", {
 										class: "tpl-label",
 										style: { "font-size": "12px" }
 									}, "注入位置", -1)), createBaseVNode("select", {
@@ -50113,7 +50240,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									createBaseVNode("div", {
 										class: normalizeClass(["tpl-field", { "tpl-field--hidden": !isAtDepthPosition(table.exportConfig?.entryPlacement?.position) }]),
 										style: { "flex": "0 0 88px" }
-									}, [_cache[56] || (_cache[56] = createBaseVNode("label", {
+									}, [_cache[57] || (_cache[57] = createBaseVNode("label", {
 										class: "tpl-label",
 										style: { "font-size": "12px" }
 									}, "深度", -1)), createBaseVNode("input", {
@@ -50122,7 +50249,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 										value: table.exportConfig?.entryPlacement?.depth ?? 2,
 										onInput: ($event) => setExportPlacementDepth(table, $event.target.value)
 									}, null, 40, _hoisted_92)], 2),
-									createBaseVNode("div", _hoisted_93, [_cache[57] || (_cache[57] = createBaseVNode("label", {
+									createBaseVNode("div", _hoisted_93, [_cache[58] || (_cache[58] = createBaseVNode("label", {
 										class: "tpl-label",
 										style: { "font-size": "12px" }
 									}, "顺序", -1)), createBaseVNode("input", {
@@ -50132,10 +50259,10 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 										onInput: ($event) => setExportPlacementOrder(table, $event.target.value)
 									}, null, 40, _hoisted_94)])
 								])]),
-								createBaseVNode("div", _hoisted_95, [createBaseVNode("div", { class: "tpl-section__head" }, [_cache[60] || (_cache[60] = createBaseVNode("label", { class: "tpl-label" }, "列定义", -1)), createBaseVNode("button", {
+								createBaseVNode("div", _hoisted_95, [createBaseVNode("div", { class: "tpl-section__head" }, [_cache[61] || (_cache[61] = createBaseVNode("label", { class: "tpl-label" }, "列定义", -1)), createBaseVNode("button", {
 									class: "cn-btn cn-btn--sm",
 									onClick: addColumnT
-								}, [..._cache[59] || (_cache[59] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode("添加列 ", -1)])])]), createBaseVNode("div", _hoisted_96, [_cache[62] || (_cache[62] = createBaseVNode("div", { class: "tpl-col-head" }, [
+								}, [..._cache[60] || (_cache[60] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode("添加列 ", -1)])])]), createBaseVNode("div", _hoisted_96, [_cache[63] || (_cache[63] = createBaseVNode("div", { class: "tpl-col-head" }, [
 									createBaseVNode("span", { class: "tpl-col-cell name" }, "英文名"),
 									createBaseVNode("span", { class: "tpl-col-cell name" }, "中文名"),
 									createBaseVNode("span", { class: "tpl-col-cell type" }, "类型"),
@@ -50192,22 +50319,22 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 											class: "cn-btn cn-btn--sm cn-btn--text tpl-col-cell del",
 											title: "删除列",
 											onClick: ($event) => removeColumnT(ci)
-										}, [..._cache[61] || (_cache[61] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1)])], 8, _hoisted_106)
+										}, [..._cache[62] || (_cache[62] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1)])], 8, _hoisted_106)
 									]);
 								}), 128))])]),
-								createBaseVNode("div", _hoisted_107, [_cache[63] || (_cache[63] = createBaseVNode("label", { class: "tpl-label" }, "新增行提示 (insertHint)", -1)), withDirectives(createBaseVNode("textarea", {
+								createBaseVNode("div", _hoisted_107, [_cache[64] || (_cache[64] = createBaseVNode("label", { class: "tpl-label" }, "新增行提示 (insertHint)", -1)), withDirectives(createBaseVNode("textarea", {
 									class: "cn-textarea tpl-textarea",
 									"onUpdate:modelValue": ($event) => table.insertHint = $event,
 									rows: "2",
 									placeholder: "INSERT 时机/格式/SQL示例（注入 AI prompt）"
 								}, null, 8, _hoisted_108), [[vModelText, table.insertHint]])]),
-								createBaseVNode("div", _hoisted_109, [_cache[64] || (_cache[64] = createBaseVNode("label", { class: "tpl-label" }, "更新行提示 (updateHint)", -1)), withDirectives(createBaseVNode("textarea", {
+								createBaseVNode("div", _hoisted_109, [_cache[65] || (_cache[65] = createBaseVNode("label", { class: "tpl-label" }, "更新行提示 (updateHint)", -1)), withDirectives(createBaseVNode("textarea", {
 									class: "cn-textarea tpl-textarea",
 									"onUpdate:modelValue": ($event) => table.updateHint = $event,
 									rows: "2",
 									placeholder: "UPDATE 时机/约束（注入 AI prompt）"
 								}, null, 8, _hoisted_110), [[vModelText, table.updateHint]])]),
-								createBaseVNode("div", _hoisted_111, [_cache[65] || (_cache[65] = createBaseVNode("label", { class: "tpl-label" }, "删除行提示 (deleteHint)", -1)), withDirectives(createBaseVNode("textarea", {
+								createBaseVNode("div", _hoisted_111, [_cache[66] || (_cache[66] = createBaseVNode("label", { class: "tpl-label" }, "删除行提示 (deleteHint)", -1)), withDirectives(createBaseVNode("textarea", {
 									class: "cn-textarea tpl-textarea",
 									"onUpdate:modelValue": ($event) => table.deleteHint = $event,
 									rows: "2",
@@ -50216,11 +50343,11 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 							])) : createCommentVNode("", true)]),
 							_: 2
 						}, 1024)], 2);
-					}), 128))])])) : (openBlock(), createElementBlock("div", _hoisted_113, [..._cache[66] || (_cache[66] = [createBaseVNode("div", { class: "cn-card__body template-editor-empty" }, [createBaseVNode("span", null, "从左侧选择一个模板预设开始编辑")], -1)])]))])) : createCommentVNode("", true),
-					!showTemplate.value ? (openBlock(), createElementBlock("div", _hoisted_114, [createBaseVNode("div", _hoisted_115, [createBaseVNode("div", _hoisted_116, [_cache[68] || (_cache[68] = createBaseVNode("span", null, "预设", -1)), createBaseVNode("button", {
+					}), 128))])])) : (openBlock(), createElementBlock("div", _hoisted_113, [..._cache[67] || (_cache[67] = [createBaseVNode("div", { class: "cn-card__body template-editor-empty" }, [createBaseVNode("span", null, "从左侧选择一个模板预设开始编辑")], -1)])]))])) : createCommentVNode("", true),
+					!showTemplate.value ? (openBlock(), createElementBlock("div", _hoisted_114, [createBaseVNode("div", _hoisted_115, [createBaseVNode("div", _hoisted_116, [_cache[69] || (_cache[69] = createBaseVNode("span", null, "预设", -1)), createBaseVNode("button", {
 						class: "cn-btn cn-btn--sm",
 						onClick: _cache[9] || (_cache[9] = ($event) => newPresetVisible.value = true)
-					}, [..._cache[67] || (_cache[67] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode(" 新建 ", -1)])])]), createBaseVNode("div", _hoisted_117, [createBaseVNode("ul", _hoisted_118, [(openBlock(true), createElementBlock(Fragment, null, renderList(sceneConfig.value.presets, (p) => {
+					}, [..._cache[68] || (_cache[68] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode(" 新建 ", -1)])])]), createBaseVNode("div", _hoisted_117, [createBaseVNode("ul", _hoisted_118, [(openBlock(true), createElementBlock(Fragment, null, renderList(sceneConfig.value.presets, (p) => {
 						return openBlock(), createElementBlock("li", {
 							key: p.id,
 							class: normalizeClass(["preset-list__item", {
@@ -50236,38 +50363,38 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 								class: "cn-btn cn-btn--sm cn-btn--text",
 								title: "设为当前",
 								onClick: withModifiers(($event) => selectPreset(p.id), ["stop"])
-							}, [..._cache[69] || (_cache[69] = [createBaseVNode("i", { class: "fa-solid fa-check" }, null, -1)])], 8, _hoisted_124)) : createCommentVNode("", true),
+							}, [..._cache[70] || (_cache[70] = [createBaseVNode("i", { class: "fa-solid fa-check" }, null, -1)])], 8, _hoisted_124)) : createCommentVNode("", true),
 							selectedScenePresetId.value === p.id && p.id !== sceneConfig.value.defaultId ? (openBlock(), createElementBlock("button", {
 								key: 1,
 								class: "cn-btn cn-btn--sm cn-btn--text",
 								title: "设为默认",
 								onClick: withModifiers(($event) => setDefaultPreset(p.id), ["stop"])
-							}, [..._cache[70] || (_cache[70] = [createBaseVNode("i", { class: "fa-solid fa-star" }, null, -1)])], 8, _hoisted_125)) : createCommentVNode("", true),
+							}, [..._cache[71] || (_cache[71] = [createBaseVNode("i", { class: "fa-solid fa-star" }, null, -1)])], 8, _hoisted_125)) : createCommentVNode("", true),
 							selectedScenePresetId.value === p.id ? (openBlock(), createElementBlock("button", {
 								key: 2,
 								class: "cn-btn cn-btn--sm cn-btn--text",
 								title: "删除",
 								onClick: withModifiers(($event) => deletePreset(p.id), ["stop"])
-							}, [..._cache[71] || (_cache[71] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1)])], 8, _hoisted_126)) : createCommentVNode("", true)
+							}, [..._cache[72] || (_cache[72] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1)])], 8, _hoisted_126)) : createCommentVNode("", true)
 						], 10, _hoisted_119);
 					}), 128))])])]), createBaseVNode("div", _hoisted_127, [createBaseVNode("div", _hoisted_128, [activePreset.value ? (openBlock(), createElementBlock("span", _hoisted_129, [createBaseVNode("span", _hoisted_130, toDisplayString(activePreset.value.name), 1), createBaseVNode("button", {
 						class: "cn-btn cn-btn--sm cn-btn--text",
 						title: "重命名",
 						onClick: _cache[10] || (_cache[10] = ($event) => renamePreset(activePreset.value.id))
-					}, [..._cache[72] || (_cache[72] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1)])])])) : createCommentVNode("", true), createBaseVNode("button", {
+					}, [..._cache[73] || (_cache[73] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1)])])])) : createCommentVNode("", true), createBaseVNode("button", {
 						class: "cn-btn cn-btn--soft cn-btn--sm",
 						onClick: _cache[11] || (_cache[11] = ($event) => varHelpVisible.value = true)
-					}, [..._cache[73] || (_cache[73] = [createBaseVNode("i", { class: "fa-solid fa-tags" }, null, -1), createTextVNode(" 可用变量 ", -1)])])]), createBaseVNode("div", _hoisted_131, [activePreset.value ? (openBlock(), createBlock(PromptBlockEditor_default, {
+					}, [..._cache[74] || (_cache[74] = [createBaseVNode("i", { class: "fa-solid fa-tags" }, null, -1), createTextVNode(" 可用变量 ", -1)])])]), createBaseVNode("div", _hoisted_131, [activePreset.value ? (openBlock(), createBlock(PromptBlockEditor_default, {
 						key: 0,
 						modelValue: activePreset.value.segments,
 						"onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => activePreset.value.segments = $event),
 						"min-segments": 1
 					}, null, 8, ["modelValue"])) : createCommentVNode("", true)])])])) : createCommentVNode("", true)
 				]),
-				showTemplate.value ? (openBlock(), createElementBlock("div", _hoisted_132, [_cache[77] || (_cache[77] = createBaseVNode("span", { class: "prompt-foot__hint" }, " 每个模板预设含多张数据表及其 AI 行为提示词。导入支持 CN 和 shujuku 两种格式。 ", -1)), createBaseVNode("div", _hoisted_133, [
+				showTemplate.value ? (openBlock(), createElementBlock("div", _hoisted_132, [_cache[78] || (_cache[78] = createBaseVNode("span", { class: "prompt-foot__hint" }, " 每个模板预设含多张数据表及其 AI 行为提示词。导入支持 CN 和 shujuku 两种格式。 ", -1)), createBaseVNode("div", _hoisted_133, [
 					createBaseVNode("label", _hoisted_134, [
-						_cache[74] || (_cache[74] = createBaseVNode("i", { class: "fa-solid fa-upload" }, null, -1)),
-						_cache[75] || (_cache[75] = createTextVNode(" 导入 ", -1)),
+						_cache[75] || (_cache[75] = createBaseVNode("i", { class: "fa-solid fa-upload" }, null, -1)),
+						_cache[76] || (_cache[76] = createTextVNode(" 导入 ", -1)),
 						createBaseVNode("input", {
 							type: "file",
 							accept: ".json",
@@ -50278,7 +50405,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 					createBaseVNode("button", {
 						class: "cn-btn",
 						onClick: exportTemplate
-					}, [..._cache[76] || (_cache[76] = [createBaseVNode("i", { class: "fa-solid fa-download" }, null, -1), createTextVNode(" 导出 ", -1)])]),
+					}, [..._cache[77] || (_cache[77] = [createBaseVNode("i", { class: "fa-solid fa-download" }, null, -1), createTextVNode(" 导出 ", -1)])]),
 					createBaseVNode("button", {
 						class: "cn-btn cn-btn--primary",
 						onClick: saveTemplate
@@ -50289,10 +50416,10 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 						key: 0,
 						class: "cn-modal-mask",
 						onClick: withModifiers(closeTemplatePreview, ["self"])
-					}, [createBaseVNode("div", _hoisted_135, [createBaseVNode("div", { class: "cn-modal__head" }, [_cache[79] || (_cache[79] = createBaseVNode("span", null, "选中表注入 AI prompt 的内容", -1)), createBaseVNode("button", {
+					}, [createBaseVNode("div", _hoisted_135, [createBaseVNode("div", { class: "cn-modal__head" }, [_cache[80] || (_cache[80] = createBaseVNode("span", null, "选中表注入 AI prompt 的内容", -1)), createBaseVNode("button", {
 						class: "cn-btn cn-btn--sm cn-btn--text",
 						onClick: closeTemplatePreview
-					}, [..._cache[78] || (_cache[78] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]), createBaseVNode("pre", _hoisted_136, toDisplayString(previewTemplateJson.value), 1)])])) : createCommentVNode("", true)]),
+					}, [..._cache[79] || (_cache[79] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]), createBaseVNode("pre", _hoisted_136, toDisplayString(previewTemplateJson.value), 1)])])) : createCommentVNode("", true)]),
 					_: 1
 				}),
 				createVNode(Transition, { name: "cn-modal" }, {
@@ -50301,10 +50428,10 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 						class: "cn-modal-mask",
 						onClick: withModifiers(closeKeywordPrompt, ["self"])
 					}, [createBaseVNode("div", _hoisted_137, [
-						createBaseVNode("div", { class: "cn-modal__head" }, [_cache[81] || (_cache[81] = createBaseVNode("span", { class: "cn-modal__title" }, "编辑关键词生成提示词", -1)), createBaseVNode("button", {
+						createBaseVNode("div", { class: "cn-modal__head" }, [_cache[82] || (_cache[82] = createBaseVNode("span", { class: "cn-modal__title" }, "编辑关键词生成提示词", -1)), createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm cn-btn--text",
 							onClick: closeKeywordPrompt
-						}, [..._cache[80] || (_cache[80] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
+						}, [..._cache[81] || (_cache[81] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
 						createBaseVNode("div", _hoisted_138, [
 							!keywordPreviewMode.value ? (openBlock(), createElementBlock("p", _hoisted_139, " 此提示词在表格更新时发送给 AI，为每行生成用于触发世界书注入的独特关键词。多段按顺序拼接，模拟多轮对话。 ")) : createCommentVNode("", true),
 							!keywordPreviewMode.value ? (openBlock(), createElementBlock("div", _hoisted_140, [createVNode(PromptBlockEditor_default, {
@@ -50319,7 +50446,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									key: r,
 									class: "cn-btn cn-btn--sm",
 									onClick: ($event) => keywordBlockRef.value?.addSegment(r)
-								}, [_cache[82] || (_cache[82] = createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1)), createTextVNode(" " + toDisplayString(keywordBlockRef.value?.roleLabels[r] ?? r), 1)], 8, _hoisted_142);
+								}, [_cache[83] || (_cache[83] = createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1)), createTextVNode(" " + toDisplayString(keywordBlockRef.value?.roleLabels[r] ?? r), 1)], 8, _hoisted_142);
 							}), 128))])) : (openBlock(), createElementBlock("pre", _hoisted_143, toDisplayString(keywordPreviewJson.value), 1))
 						]),
 						createBaseVNode("div", _hoisted_144, [
@@ -50327,11 +50454,11 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 								key: 0,
 								class: "cn-btn cn-btn--sm",
 								onClick: openKeywordPreview
-							}, [..._cache[83] || (_cache[83] = [createBaseVNode("i", { class: "fa-solid fa-eye" }, null, -1), createTextVNode(" 预览 ", -1)])])) : (openBlock(), createElementBlock("button", {
+							}, [..._cache[84] || (_cache[84] = [createBaseVNode("i", { class: "fa-solid fa-eye" }, null, -1), createTextVNode(" 预览 ", -1)])])) : (openBlock(), createElementBlock("button", {
 								key: 1,
 								class: "cn-btn cn-btn--sm",
 								onClick: _cache[14] || (_cache[14] = ($event) => keywordPreviewMode.value = false)
-							}, [..._cache[84] || (_cache[84] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1), createTextVNode(" 返回编辑 ", -1)])])),
+							}, [..._cache[85] || (_cache[85] = [createBaseVNode("i", { class: "fa-solid fa-pen" }, null, -1), createTextVNode(" 返回编辑 ", -1)])])),
 							createBaseVNode("button", {
 								class: "cn-btn cn-btn--sm",
 								onClick: closeKeywordPrompt
@@ -50346,13 +50473,13 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 				}),
 				!showTemplate.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
 					createBaseVNode("div", _hoisted_145, [createBaseVNode("span", { class: "prompt-foot__hint" }, [
-						_cache[85] || (_cache[85] = createTextVNode(" 段内用 ", -1)),
+						_cache[86] || (_cache[86] = createTextVNode(" 段内用 ", -1)),
 						createBaseVNode("code", null, toDisplayString(varExample)),
-						_cache[86] || (_cache[86] = createTextVNode(" 插入变量。点击角色标签切换 System/User/Assistant，拖拽手柄调整顺序。多个段按顺序拼接，模拟多轮对话。 ", -1))
+						_cache[87] || (_cache[87] = createTextVNode(" 插入变量。点击角色标签切换 System/User/Assistant，拖拽手柄调整顺序。多个段按顺序拼接，模拟多轮对话。 ", -1))
 					]), createBaseVNode("div", _hoisted_146, [
 						createBaseVNode("label", _hoisted_147, [
-							_cache[87] || (_cache[87] = createBaseVNode("i", { class: "fa-solid fa-upload" }, null, -1)),
-							_cache[88] || (_cache[88] = createTextVNode(" 导入 ", -1)),
+							_cache[88] || (_cache[88] = createBaseVNode("i", { class: "fa-solid fa-upload" }, null, -1)),
+							_cache[89] || (_cache[89] = createTextVNode(" 导入 ", -1)),
 							createBaseVNode("input", {
 								type: "file",
 								accept: ".json",
@@ -50363,11 +50490,11 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 						createBaseVNode("button", {
 							class: "cn-btn",
 							onClick: exportPreset
-						}, [..._cache[89] || (_cache[89] = [createBaseVNode("i", { class: "fa-solid fa-download" }, null, -1), createTextVNode(" 导出 ", -1)])]),
+						}, [..._cache[90] || (_cache[90] = [createBaseVNode("i", { class: "fa-solid fa-download" }, null, -1), createTextVNode(" 导出 ", -1)])]),
 						createBaseVNode("button", {
 							class: "cn-btn",
 							onClick: openPreview
-						}, [..._cache[90] || (_cache[90] = [createBaseVNode("i", { class: "fa-solid fa-eye" }, null, -1), createTextVNode(" 预览 ", -1)])]),
+						}, [..._cache[91] || (_cache[91] = [createBaseVNode("i", { class: "fa-solid fa-eye" }, null, -1), createTextVNode(" 预览 ", -1)])]),
 						createBaseVNode("button", {
 							class: "cn-btn cn-btn--primary",
 							onClick: saveAll
@@ -50378,10 +50505,10 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 							key: 0,
 							class: "cn-modal-mask",
 							onClick: withModifiers(closePreview, ["self"])
-						}, [createBaseVNode("div", _hoisted_148, [createBaseVNode("div", { class: "cn-modal__head" }, [_cache[92] || (_cache[92] = createBaseVNode("span", null, "发给 AI 的 messages", -1)), createBaseVNode("button", {
+						}, [createBaseVNode("div", _hoisted_148, [createBaseVNode("div", { class: "cn-modal__head" }, [_cache[93] || (_cache[93] = createBaseVNode("span", null, "发给 AI 的 messages", -1)), createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm cn-btn--text",
 							onClick: closePreview
-						}, [..._cache[91] || (_cache[91] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]), createBaseVNode("pre", _hoisted_149, toDisplayString(previewJson.value), 1)])])) : createCommentVNode("", true)]),
+						}, [..._cache[92] || (_cache[92] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]), createBaseVNode("pre", _hoisted_149, toDisplayString(previewJson.value), 1)])])) : createCommentVNode("", true)]),
 						_: 1
 					}),
 					createVNode(VariableHelpModal_default, {
@@ -50645,6 +50772,12 @@ var useDebugStore = defineStore("cn-debug", () => {
 		unsubscribe = null;
 		session.event.off(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved);
 		session.event.off(EVENT_CHAT_CHANGED, onChatChanged);
+	});
+	onScopeDispose(() => {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false;
+			session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => {});
+		}
 	});
 	return {
 		logs,
@@ -51634,7 +51767,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 					modelValue: snapshotValue.value,
 					"onUpdate:modelValue": _cache[51] || (_cache[51] = ($event) => snapshotValue.value = $event)
 				}, null, 8, ["modelValue"])]),
-				cfg.value.snapshotStrategy === "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_66, [..._cache[107] || (_cache[107] = [createBaseVNode("i", { class: "fa-solid fa-triangle-exclamation" }, null, -1), createBaseVNode("span", null, "仅最新模式下，删除最后一条 AI 消息会导致全部表数据丢失！", -1)])])) : createCommentVNode("", true),
+				cfg.value.snapshotStrategy === "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_66, [..._cache[107] || (_cache[107] = [createBaseVNode("i", { class: "fa-solid fa-triangle-exclamation" }, null, -1), createBaseVNode("span", null, "仅最新模式只保留一份全量快照：删除楼层后，剩余楼层若无快照，表格与纪要数据将全部清空，无法回退！", -1)])])) : createCommentVNode("", true),
 				cfg.value.snapshotStrategy === "retain-recent" ? (openBlock(), createElementBlock("div", _hoisted_67, [..._cache[108] || (_cache[108] = [createBaseVNode("i", { class: "fa-solid fa-circle-info" }, null, -1), createBaseVNode("span", null, "保留最近N层：超出保留数的旧楼层快照会被丢弃，但始终保留一个基线快照供回放。", -1)])])) : createCommentVNode("", true),
 				cfg.value.snapshotStrategy !== "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_68, [_cache[109] || (_cache[109] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "定期全量间隔"), createBaseVNode("span", { class: "strategy-row__desc" }, "每 N 个 AI 楼层写一个全量快照基线，避免回放过长。0=只在首次写。默认 20。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
@@ -51879,6 +52012,9 @@ function openPanel() {
 	router.push("/welcome");
 }
 function closePanel() {
+	if (appPinia) {
+		if (appPinia._s.get("cn-debug")?.worldbookVisible) getSession().worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => {});
+	}
 	appInstance?.unmount();
 	appInstance = null;
 	if (appPinia) appPinia._s.get("cn-fill-status")?.$dispose();
@@ -51890,12 +52026,17 @@ function closePanel() {
 //#endregion
 //#region src/core/regex-scripts.ts
 var CN_REGEX_PREFIXES = ["CranialNerve - ", "CN - "];
+var CN_REGEX_MARKER = "CN_recall_ui";
+function isCnRegexScript(s) {
+	const name = s.scriptName;
+	if (typeof name !== "string" || !CN_REGEX_PREFIXES.some((p) => name.startsWith(p))) return false;
+	const find = s.findRegex;
+	const replace = s.replaceRegex;
+	return typeof find === "string" && find.includes(CN_REGEX_MARKER) || typeof replace === "string" && replace.includes(CN_REGEX_MARKER);
+}
 function removeCNRegexScripts(regexArr) {
 	if (!Array.isArray(regexArr)) return [];
-	return regexArr.filter((s) => {
-		const name = s.scriptName;
-		return typeof name === "string" && !CN_REGEX_PREFIXES.some((p) => name.startsWith(p));
-	});
+	return regexArr.filter((s) => !isCnRegexScript(s));
 }
 //#endregion
 //#region src/core/api/groups/session.ts
@@ -51906,6 +52047,18 @@ function createSessionApi(ctx) {
 		},
 		initGameSessionFromCard() {
 			return ctx.getSession().initGameSessionFromCard();
+		},
+		readTemplateFromCard() {
+			return ctx.getSession().getCardTemplate();
+		},
+		exportSnapshot() {
+			return ctx.getSession().exportSnapshot();
+		},
+		async importSnapshot(file) {
+			return ctx.getSession().importSnapshot(file);
+		},
+		listSnapshotIndices() {
+			return ctx.getSession().listSnapshotIndices();
 		}
 	};
 }
@@ -51934,20 +52087,20 @@ function createTableApi(ctx) {
 		deleteRow(tableName, rowid) {
 			ctx.getSession().deleteRow(tableName, rowid);
 		},
-		toEnglish(name) {
+		toEnglish(name, col) {
 			const mapper = ctx.getSession().getNameMapper();
 			if (!mapper) throw new Error("NameMapper not initialized");
-			return mapper.toEnglish(name);
+			return col === void 0 ? mapper.toEnglish(name) : mapper.toEnglish(name, col);
 		},
-		toChinese(name) {
+		toChinese(name, col) {
 			const mapper = ctx.getSession().getNameMapper();
 			if (!mapper) throw new Error("NameMapper not initialized");
-			return mapper.toChinese(name);
+			return col === void 0 ? mapper.toChinese(name) : mapper.toChinese(name, col);
 		},
-		isChinese(name) {
+		isChinese(name, col) {
 			const mapper = ctx.getSession().getNameMapper();
 			if (!mapper) return false;
-			return mapper.isChinese(name);
+			return col === void 0 ? mapper.isChinese(name) : mapper.isChinese(name, col);
 		}
 	};
 }
@@ -51973,6 +52126,21 @@ function createFillApi(ctx) {
 				suppressProgressNotifier: opts?.suppressProgressNotifier ?? true
 			});
 		},
+		async runManualChronicleFill(opts) {
+			return ctx.getSession().runManualChronicleFill(opts);
+		},
+		async runManualChronicleCatchUp(opts) {
+			return ctx.getSession().runManualChronicleCatchUp(opts);
+		},
+		subscribeFillState(cb) {
+			return subscribeFillState(cb);
+		},
+		getFillState() {
+			return getFillState();
+		},
+		isFillInProgress() {
+			return isFillInProgress();
+		},
 		async enqueueWrite(task) {
 			return ctx.getSession().getWriteQueue().enqueue(task);
 		}
@@ -51981,9 +52149,14 @@ function createFillApi(ctx) {
 //#endregion
 //#region src/core/api/groups/chronicle.ts
 function createChronicleApi(ctx) {
-	return { getChronicleRecaller() {
-		return ctx.getSession().getChronicleRecaller();
-	} };
+	return {
+		getChronicleRecaller() {
+			return ctx.getSession().getChronicleRecaller();
+		},
+		getChronicleEntries() {
+			return ctx.getSession().getChronicleEntries();
+		}
+	};
 }
 //#endregion
 //#region src/core/api/groups/time.ts
@@ -52019,7 +52192,21 @@ var ctx = {
 	getSession,
 	getApi: () => apiRef ?? {}
 };
-var api = Object.assign({}, createSessionApi(ctx), createTableApi(ctx), createFillApi(ctx), createChronicleApi(ctx), createTimeApi(ctx), createConfigApi(ctx));
+var sessionApi = createSessionApi(ctx);
+var tableApi = createTableApi(ctx);
+var fillApi = createFillApi(ctx);
+var chronicleApi = createChronicleApi(ctx);
+var timeApi = createTimeApi(ctx);
+var configApi = createConfigApi(ctx);
+var api = Object.assign({}, sessionApi, tableApi, fillApi, chronicleApi, timeApi, configApi);
+Object.assign(api, {
+	session: sessionApi,
+	table: tableApi,
+	fill: fillApi,
+	chronicle: chronicleApi,
+	time: timeApi,
+	config: configApi
+});
 apiRef = api;
 function getCNApi() {
 	return api;
@@ -52027,23 +52214,103 @@ function getCNApi() {
 //#endregion
 //#region src/core/chronicle/generate-interceptor.ts
 var GLOBAL_KEY = "cnGenerateInterceptor";
-function registerGenerateInterceptor(getFadeDepth) {
+function registerGenerateInterceptor(getFadeDepth, isRecallEnabled) {
 	globalThis[GLOBAL_KEY] = (chat) => {
 		let value;
 		try {
 			value = getFadeDepth?.();
 		} catch {}
 		const fadeMin = resolveFadeMinDepth(value);
-		if (fadeMin <= 0) return;
+		let enabled;
+		try {
+			enabled = isRecallEnabled?.();
+		} catch {}
+		const stripAll = enabled === false;
+		if (!stripAll && fadeMin <= 0) return;
 		for (let i = 0; i < chat.length; i++) {
 			const item = chat[i];
 			if (!item || item.is_user !== true) continue;
-			if (chat.length - 1 - i < fadeMin) continue;
+			const depth = chat.length - 1 - i;
+			if (!stripAll && depth < fadeMin) continue;
 			if (typeof item.mes !== "string") continue;
 			const stripped = stripKeyLineFromMes(item.mes);
 			if (stripped !== item.mes) item.mes = stripped;
 		}
 	};
+}
+//#endregion
+//#region src/shared/version.ts
+var VERSION = "1.0.0";
+//#endregion
+//#region src/shared/version-compare.ts
+function parseVersion(raw) {
+	if (typeof raw !== "string") return null;
+	const trimmed = raw.trim().replace(/^v/i, "");
+	const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(trimmed);
+	if (!m) return null;
+	const major = Number.parseInt(m[1], 10);
+	const minor = Number.parseInt(m[2], 10);
+	const patch = Number.parseInt(m[3], 10);
+	if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) return null;
+	return {
+		major,
+		minor,
+		patch,
+		prerelease: m[4] ? m[4].split(".") : []
+	};
+}
+function comparePrerelease(a, b) {
+	if (a.length === 0 && b.length === 0) return 0;
+	if (a.length === 0) return 1;
+	if (b.length === 0) return -1;
+	const len = Math.max(a.length, b.length);
+	for (let i = 0; i < len; i++) {
+		const x = a[i];
+		const y = b[i];
+		if (x === void 0) return -1;
+		if (y === void 0) return 1;
+		const xn = /^\d+$/.test(x);
+		const yn = /^\d+$/.test(y);
+		if (xn && yn) {
+			const xi = Number.parseInt(x, 10);
+			const yi = Number.parseInt(y, 10);
+			if (xi !== yi) return xi < yi ? -1 : 1;
+		} else if (xn) return -1;
+		else if (yn) return 1;
+		else if (x !== y) return x < y ? -1 : 1;
+	}
+	return 0;
+}
+function compareVersions(a, b) {
+	const pa = parseVersion(a);
+	const pb = parseVersion(b);
+	if (!pa || !pb) return 0;
+	if (pa.major !== pb.major) return pa.major < pb.major ? -1 : 1;
+	if (pa.minor !== pb.minor) return pa.minor < pb.minor ? -1 : 1;
+	if (pa.patch !== pb.patch) return pa.patch < pb.patch ? -1 : 1;
+	const pre = comparePrerelease(pa.prerelease, pb.prerelease);
+	return pre < 0 ? -1 : pre > 0 ? 1 : 0;
+}
+//#endregion
+//#region src/ui/update-check.ts
+var checked = false;
+function shouldCheckVersion(version) {
+	return version !== "0.0.0-dev" && /\d+\.\d+\.\d+/.test(version);
+}
+async function checkForUpdates() {
+	if (checked) return;
+	checked = true;
+	try {
+		if (!shouldCheckVersion("1.0.0")) return;
+		const res = await fetch("https://api.github.com/repos/JSTks24/CranialNerve/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
+		if (!res.ok) return;
+		const latest = (await res.json()).tag_name;
+		if (!latest) return;
+		if (compareVersions(latest, "1.0.0") !== 1) return;
+		toast.info(`检测到 CranialNerve 新版本 ${latest}（当前 v${VERSION}）。请前往酒馆扩展管理面板更新，或等待自动更新生效。`);
+	} catch {
+		return;
+	}
 }
 //#endregion
 //#region src/index.ts
@@ -52057,7 +52324,7 @@ async function init() {
 	const session = getSession();
 	const ctx = getHostContext();
 	if (Array.isArray(ctx.extensionSettings.regex)) ctx.extensionSettings.regex = removeCNRegexScripts(ctx.extensionSettings.regex);
-	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth);
+	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth, () => session.getConfig().recallEnabled);
 	window.addEventListener("beforeunload", () => {
 		unregisterRuntimeWorldbookInjection();
 		try {
@@ -52067,6 +52334,7 @@ async function init() {
 		if (typeof hostCtx.saveSettings === "function") hostCtx.saveSettings();
 	});
 	window.CN_API = getCNApi();
+	checkForUpdates();
 }
 //#endregion
 export { init };
