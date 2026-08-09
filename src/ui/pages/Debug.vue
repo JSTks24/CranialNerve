@@ -200,15 +200,13 @@ onActivated(() => {
 							<span class="debug-status-item__label">世界书总数</span>
 							<span class="debug-status-item__value">{{ store.worldbookStatus.totalBooks }}</span>
 						</div>
-						<div class="debug-status-item">
+						<div class="debug-status-actions debug-status-actions--stack">
 							<label class="cn-switch">
 								<input type="checkbox" :checked="store.worldbookVisible" @change="store.toggleWorldbookVisible" />
 								<span class="cn-switch__track"></span>
 								<span>世界书显形（Debug）</span>
 							</label>
-						</div>
-						<div class="debug-status-actions">
-							<button class="cn-btn cn-btn--sm" @click="store.forceSyncBooks">
+							<button class="cn-btn" @click="store.forceSyncBooks">
 								<i class="fa-solid fa-rotate"></i>
 								强制刷新
 							</button>

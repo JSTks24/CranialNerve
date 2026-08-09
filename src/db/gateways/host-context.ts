@@ -13,3 +13,11 @@ export function getRequestHeaders(): Record<string, string> {
     }
     return { 'Content-Type': 'application/json' }
 }
+
+export function getStreamingProcessor(): { isStopped?: boolean; isFinished?: boolean } | undefined {
+    try {
+        return getHostContext().streamingProcessor
+    } catch {
+        return undefined
+    }
+}

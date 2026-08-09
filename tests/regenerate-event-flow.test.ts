@@ -282,8 +282,14 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
 })
 
 describe('regenerate/swipe 失败判定', () => {
+  let originalWindow: unknown
+
+  beforeEach(() => {
+    originalWindow = (globalThis as unknown as { window?: unknown }).window
+  })
+
   afterEach(() => {
-    ;(globalThis as { SillyTavern?: unknown }).SillyTavern = undefined
+    ;(globalThis as unknown as { window?: unknown }).window = originalWindow
   })
 
   interface HostCtx {
@@ -291,8 +297,10 @@ describe('regenerate/swipe 失败判定', () => {
   }
 
   function setStreamingProcessor(sp: { isStopped?: boolean; isFinished?: boolean } | undefined) {
-    ;(globalThis as { SillyTavern?: { getContext: () => HostCtx } }).SillyTavern = {
-      getContext: () => ({ streamingProcessor: sp }),
+    const host = (globalThis as unknown as { window?: { SillyTavern?: { getContext: () => HostCtx } } }).window
+    if (host?.SillyTavern) {
+      const base = host.SillyTavern.getContext()
+      host.SillyTavern = { getContext: () => ({ ...base, streamingProcessor: sp }) }
     }
   }
 

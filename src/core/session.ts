@@ -58,6 +58,7 @@ import { cleanupLegacyWorldbooks, cleanupDebugWorldbook } from './worldbook-sync
 import { registerRuntimeWorldbookInjection, refreshRuntimeWorldbook } from './worldbook/runtime-worldbook'
 import { resetFillScheduler, onGenerationEnded, onMessageSentForFill, isFillInProgress, markGenerationStopped, resetGenerationStopped, buildWorldbookContext, snapshotLastAiLength, rollbackFillProgress, runManualFill, runManualCatchUp, type ExecuteFillOptions, type ManualCatchUpOptions } from './table/fill-orchestrator'
 import { onPromptReady } from './chronicle/recall-orchestrator'
+import { getStreamingProcessor } from '@db/gateways/host-context'
 import { getPersonaDescription, getCharDescription, getUserName } from '@db/gateways/host-state'
 import { stripKeyLineFromMes } from '@shared/recall-payload'
 import { RECALL_FIELD_PREFIX } from '@shared/constants'
@@ -1021,7 +1022,7 @@ export class CranialNerveSession {
   }
 
   private regenerateHasNoOutput(lastAiId: number, lastAiMes: string): boolean {
-    const sp = SillyTavern?.getContext()?.streamingProcessor
+    const sp = getStreamingProcessor()
     if (sp && sp.isStopped && !sp.isFinished) {
       return true
     }

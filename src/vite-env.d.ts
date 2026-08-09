@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+declare const __VERSION__: string
+
 declare module '*.css?inline' {
   const css: string
   export default css
@@ -50,8 +52,9 @@ interface SillyTavernContext {
 
 interface SillyTavernEventSource {
   on(event: string, handler: (...args: unknown[]) => unknown): void
-  off(event: string, handler: (...args: unknown[]) => unknown): void
-  makeLast(event: string, handler: (...args: unknown[]) => unknown): void
+  off?(event: string, handler: (...args: unknown[]) => unknown): void
+  removeListener?(event: string, handler: (...args: unknown[]) => unknown): void
+  makeLast?(event: string, handler: (...args: unknown[]) => unknown): void
 }
 
 interface SillyTavernCharacter {

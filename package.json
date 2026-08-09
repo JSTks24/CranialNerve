@@ -1,10 +1,10 @@
 {
   "name": "cranialnerve",
-  "version": "0.11.5-beta",
   "description": "CranialNerve — 新一代简约强大的类数据库综合工具，致力于提供更好的游玩体验",
   "type": "module",
   "scripts": {
     "build": "vite build && node tools/deploy.mjs",
+    "build:ci": "vite build",
     "deploy": "node tools/deploy.mjs",
     "typecheck": "tsc --noEmit",
     "arch": "node tools/check-arch.mjs",

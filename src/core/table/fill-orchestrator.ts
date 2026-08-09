@@ -9,7 +9,7 @@ import { scanEntries } from '../worldbook/entry-scanner'
 import type { ScanEntry } from '@shared/types/worldbook-scanner'
 import { pushLog } from '@shared/log-buffer'
 import type { WorldInfoEntry } from '@shared/types/worldbook'
-import { getHostContext } from '@db/gateways/host-context'
+import { getHostContext, getStreamingProcessor } from '@db/gateways/host-context'
 import { getPersonaDescription, getCharDescription, getUserName } from '@db/gateways/host-state'
 import type { TableDef } from '@shared/types/table'
 import type { PromptSegment } from '@shared/types/config'
@@ -566,7 +566,7 @@ export async function onGenerationEnded(session: CranialNerveSession, opts?: { f
 		return
 	}
 
-	const sp = SillyTavern?.getContext()?.streamingProcessor
+	const sp = getStreamingProcessor()
 	if (!force && sp && sp.isStopped && !sp.isFinished) {
 		pushLog('info', 'fill', '生成错误中断（流式请求失败），跳过本轮纪要与表格更新')
 		resetGenerationStopped()

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import createConfigGateway from '../src/db/gateways/config'
+import { resetToDefaults } from '../src/shared/config-defaults'
 import { RECALL_FADE_MIN_DEPTH, resolveFadeMinDepth } from '../src/shared/constants'
 
 function stubEmptyHost() {
@@ -33,6 +34,36 @@ describe('config 默认值 null 语义', () => {
     stubEmptyHost()
     const cfg = createConfigGateway().read()
     expect(cfg.pending.aiCallTimeoutMs).toBe(0)
+  })
+
+  it('resetToDefaults 保留 vector 配置，其余字段恢复默认', () => {
+    stubEmptyHost()
+    const cfg = createConfigGateway().read()
+    cfg.vector = {
+      embeddingEndpoint: 'http://e',
+      embeddingApiKey: 'k',
+      embeddingModel: 'm',
+      embeddingBatchSize: 12,
+      rerankEndpoint: 'http://r',
+      rerankApiKey: 'rk',
+      rerankModel: 'rm',
+    }
+    cfg.vectorEnabled = true
+    cfg.tableFill.autoFillTrigger = 'off'
+    cfg.recallEnabled = false
+    resetToDefaults(cfg)
+    expect(cfg.vector).toEqual({
+      embeddingEndpoint: 'http://e',
+      embeddingApiKey: 'k',
+      embeddingModel: 'm',
+      embeddingBatchSize: 12,
+      rerankEndpoint: 'http://r',
+      rerankApiKey: 'rk',
+      rerankModel: 'rm',
+    })
+    expect(cfg.vectorEnabled).toBe(true)
+    expect(cfg.tableFill.autoFillTrigger).toBe('after-ai')
+    expect(cfg.recallEnabled).toBe(true)
   })
 
   it('embeddingBatchSize 默认 50，旧配置缺失时自动补齐', () => {

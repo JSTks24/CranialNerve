@@ -3,8 +3,9 @@ import { ref, computed, onActivated, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getSession } from '@core/session'
 import { detectLastSummarizedAiFloor } from '@core/table/fill-orchestrator'
-import { applyDefaults } from '@shared/config-defaults'
+import { resetToDefaults } from '@shared/config-defaults'
 import toast from '@ui/toast'
+import confirm from '@ui/dialog'
 import { pushLog } from '@shared/log-buffer'
 import { useFillStatusStore } from '@ui/stores/fill-status'
 import { buildSnapshotWarnings } from '../snapshot-diag'
@@ -102,9 +103,11 @@ function checkSnapshotRollback() {
 	}
 }
 
-function resetDefaults() {
+async function resetDefaults() {
+	const ok = await confirm('恢复默认设置', '确定恢复默认设置吗？所有自定义配置将被重置，已配置的接口密钥会保留。', '恢复默认', true)
+	if (!ok) return
 	const c = session.getConfig()
-	applyDefaults(c)
+	resetToDefaults(c)
 	session.saveConfig(c)
 	toast.success('已恢复默认设置')
 	refresh()

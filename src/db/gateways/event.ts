@@ -13,7 +13,12 @@ export default function createEventGateway(): EventGateway {
             getHostContext().eventSource.on(event, handler)
         },
         off(event, handler) {
-            getHostContext().eventSource.off(event, handler)
+            const es = getHostContext().eventSource
+            if (typeof es.off === 'function') {
+                es.off(event, handler)
+            } else if (typeof es.removeListener === 'function') {
+                es.removeListener(event, handler)
+            }
         },
         makeLast(event, handler) {
             const es = getHostContext().eventSource

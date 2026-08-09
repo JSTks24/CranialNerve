@@ -1,5 +1,13 @@
 import type { CranialNerveConfig } from '@shared/types/config'
 
+export function resetToDefaults(c: CranialNerveConfig): void {
+  const vector = c.vector
+  const vectorEnabled = c.vectorEnabled
+  applyDefaults(c)
+  c.vector = vector
+  c.vectorEnabled = vectorEnabled
+}
+
 export function applyDefaults(c: CranialNerveConfig): void {
   c.tableFill.autoFillTrigger = 'after-ai'
   c.tableFill.regenerateFill = true

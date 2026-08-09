@@ -1,0 +1,65 @@
+name: Build Dist On Tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-dist:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Architecture guard
+        run: npm run arch
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Build bundle with tag version
+        run: CN_VERSION="${GITHUB_REF_NAME#v}" npm run build:ci
+
+      - name: Stage release files
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          cp -r dist manifest.json "$RUNNER_TEMP/release/"
+          cp -r prompts "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp -r tables "$RUNNER_TEMP/release/" 2>/dev/null || true
+
+      - name: Checkout release branch
+        run: |
+          git fetch origin release || true
+          git checkout -B release origin/release 2>/dev/null || git checkout --orphan release
+
+      - name: Apply release files
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$RUNNER_TEMP/release/"* .
+
+      - name: Commit and push release
+        run: |
+          git add -A
+          git -c user.name="github-actions[bot]" \
+             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+             commit -m "chore: build release for ${GITHUB_REF_NAME}" || true
+          git push origin release

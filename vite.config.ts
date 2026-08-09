@@ -25,7 +25,8 @@ export default defineConfig({
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
     'process.platform': JSON.stringify('browser'),
-    'process.version': JSON.stringify('')
+    'process.version': JSON.stringify(''),
+    __VERSION__: JSON.stringify(process.env.CN_VERSION || '0.0.0-dev')
   },
   plugins: [vue(), copyStaticAssets()],
   resolve: {

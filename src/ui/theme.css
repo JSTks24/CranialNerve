@@ -2842,11 +2842,36 @@
   color: var(--cn-danger) !important;
 }
 
+#cn_app .debug-panel .cn-card {
+  display: flex;
+  flex-direction: column;
+}
+
+#cn_app .debug-panel .cn-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 #cn_app .debug-status-actions {
   display: flex;
   align-items: center;
   gap: 6px;
   padding-top: 8px;
+  margin-top: auto;
+}
+
+#cn_app .debug-status-actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#cn_app .debug-status-actions--stack .cn-switch {
+  align-self: flex-start;
+}
+
+#cn_app .debug-status-actions--stack .cn-btn {
+  width: 100%;
 }
 
 #cn_app .debug-status-empty {

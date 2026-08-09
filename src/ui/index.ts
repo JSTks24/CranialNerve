@@ -148,7 +148,9 @@ function openPanel(): void {
   root.id = 'cn_app'
   root.style.cssText = 'position:fixed;inset:0;z-index:var(--cn-z-app);background:var(--cn-bg);'
   document.body.appendChild(root)
-  appPinia = createPinia()
+  if (!appPinia) {
+    appPinia = createPinia()
+  }
   appInstance = createApp(App, { onClose: closePanel })
   appInstance.use(appPinia)
   appInstance.use(router)
@@ -162,7 +164,6 @@ function closePanel(): void {
   if (appPinia) {
     const store = (appPinia as unknown as { _s: Map<string, { $dispose: () => void }> })._s.get('cn-fill-status')
     store?.$dispose()
-    appPinia = null
   }
   const root = document.getElementById('cn_app')
   if (root) {

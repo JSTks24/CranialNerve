@@ -313,18 +313,21 @@ describe('onGenerationEnded force 参数', () => {
 })
 
 describe('onGenerationEnded 流式失败判定', () => {
+  let originalWindow: unknown
+
   beforeEach(() => {
     resetFillScheduler()
     resetGenerationStopped()
+    originalWindow = (globalThis as unknown as { window?: unknown }).window
   })
 
   afterEach(() => {
-    ;(globalThis as { SillyTavern?: unknown }).SillyTavern = undefined
+    ;(globalThis as unknown as { window?: unknown }).window = originalWindow
   })
 
   function setStreamingProcessor(sp: unknown) {
-    ;(globalThis as { SillyTavern?: { getContext: () => unknown } }).SillyTavern = {
-      getContext: () => ({ streamingProcessor: sp }),
+    ;(globalThis as unknown as { window?: unknown }).window = {
+      SillyTavern: { getContext: () => ({ streamingProcessor: sp }) },
     }
   }
 

@@ -19,6 +19,7 @@ const sessionSource = readProjectFile('src/core/session.ts')
 const blockEditor = readProjectFile('src/ui/components/PromptBlockEditor.vue')
 const manualFillPage = readProjectFile('src/ui/pages/ManualFill.vue')
 const fillOrchestratorSrc = readProjectFile('src/core/table/fill-orchestrator.ts')
+const debugPage = readProjectFile('src/ui/pages/Debug.vue')
 
 describe('UI 主题守卫（深翠框景）', () => {
   it('必备设计 token 存在', () => {
@@ -83,6 +84,13 @@ describe('UI 主题守卫（深翠框景）', () => {
   it('首页模板使用新版类名', () => {
     const classes = ['welcome-hero', 'welcome-stats', 'welcome-step', 'welcome-panels', 'welcome-badge']
     for (const cls of classes) expect(welcomePage, `模板缺少 ${cls}`).toContain(cls)
+  })
+
+  it('调试页状态卡片置底 + 世界书显形竖排守卫', () => {
+    expect(theme).toMatch(/\.debug-panel \.cn-card__body\s*\{[\s\S]*?flex: 1;/)
+    expect(theme).toMatch(/\.debug-status-actions\s*\{[\s\S]*?margin-top: auto;/)
+    expect(theme).toContain('.debug-status-actions--stack')
+    expect(debugPage).toMatch(/debug-status-actions--stack[\s\S]*?世界书显形（Debug）[\s\S]*?强制刷新/)
   })
 
   it('.vue 文件禁硬编码色值', () => {

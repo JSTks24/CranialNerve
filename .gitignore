@@ -4,3 +4,4 @@ package-lock.json
 *.local
 .DS_Store
 Thumbs.db
+dist/
