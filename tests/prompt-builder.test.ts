@@ -87,10 +87,28 @@ describe('formatTableForAI 行数限制', () => {
     expect(text).toContain('-- 当前数据 (3 rows):')
   })
 
-  it('纪要表 chronicleSendLatestRows 未传默认 10', () => {
+  it('纪要表 chronicleSendLatestRows 未传默认 0（不带参考）', () => {
     const rows = Array.from({ length: 12 }, (_, i) => ({ c1: `k${i}`, c2: `s${i}` }))
     const core = mockCore(rows)
     const text = runBuild(core, [table(CHRONICLE_TABLE_NAME)])
-    expect(text).toContain('Showing last 10 of 12 entries')
+    expect(text).toContain('-- 当前数据 (0 rows):')
+    expect(text).not.toContain('-- | c1 | c2 |')
+  })
+
+  it('纪要表 chronicleSendLatestRows=0 不带参考纪要', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ c1: `k${i}`, c2: `s${i}` }))
+    const core = mockCore(rows)
+    const text = runBuild(core, [table(CHRONICLE_TABLE_NAME)], 0)
+    expect(text).toContain('-- 当前数据 (0 rows):')
+    expect(text).not.toContain('k0')
+    expect(text).not.toContain('Showing last')
+  })
+
+  it('普通表 sendLatestRows=0 也不带数据', () => {
+    const rows = Array.from({ length: 5 }, (_, i) => ({ c1: `a${i}`, c2: `b${i}` }))
+    const core = mockCore(rows)
+    const text = runBuild(core, [table('t1', { updateConfig: { sendLatestRows: 0 } })])
+    expect(text).toContain('-- 当前数据 (0 rows):')
+    expect(text).not.toContain('-- | a0 |')
   })
 })

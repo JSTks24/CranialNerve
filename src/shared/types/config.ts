@@ -24,6 +24,7 @@ export interface VectorConfig {
   embeddingEndpoint: string
   embeddingApiKey: string
   embeddingModel: string
+  embeddingBatchSize: number
   rerankEndpoint: string
   rerankApiKey: string
   rerankModel: string
@@ -122,6 +123,7 @@ export interface CranialNerveConfig {
   chronicleFill: ChronicleFillConfig
   maxRecallItems: number
   recallEnabled: boolean
+  recallCandidateCount: number
   recallRecentFixedInjectCount: number
   recallMinScore: number
   recallFadeMinDepth: number

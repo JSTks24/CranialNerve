@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TableDef } from '../src/shared/types/table'
-import { syncToWorldbook } from '../src/core/worldbook-sync'
+import { createRuntimeWorldbookController } from '../src/core/worldbook/runtime-worldbook'
 import { computeTableFingerprint, keywordsFieldName } from '../src/core/keyword-cache'
 
 const T1_DEF: TableDef = {
@@ -48,18 +48,14 @@ function makeSession(
   overrides: Record<string, unknown> = {}
 ) {
   const { chat, messages } = makeChat(1)
-  const worldbook = {
-    listWorldbookNames: vi.fn(() => []),
-    createWorldbook: vi.fn(async () => {}),
-    loadLorebook: vi.fn(async () => ({ entries: {} })),
-    saveLorebook: vi.fn(async () => {}),
-    isAttachedToChat: vi.fn(() => false),
-    attachToChat: vi.fn(async () => {})
-  }
   const session = {
     getChatToken: () => 'token1',
     chat,
-    worldbook,
+    event: {
+      on: vi.fn(),
+      off: vi.fn()
+    },
+    isChatActive: vi.fn(() => true),
     getChronicleTableDef: () => ({ name: 'cn_chronicle', columns: [] }),
     listTables: vi.fn(() => ['t1']),
     getTableRowsWithRowid: vi.fn(() => [{ columns: T1_COLUMNS, rows }]),
@@ -70,11 +66,11 @@ function makeSession(
   return { session, messages }
 }
 
-function getSavedEntries(session: { worldbook: { saveLorebook: ReturnType<typeof vi.fn> } }) {
-  const calls = session.worldbook.saveLorebook.mock.calls as unknown as Array<
-    [unknown, { entries: Record<number, { key: string[]; content: string; constant: boolean }> }]
-  >
-  return calls[0]![1].entries
+function getEntries(
+  session: ReturnType<typeof makeSession>['session'],
+  controller: ReturnType<typeof createRuntimeWorldbookController>
+) {
+  return controller.build(session as never)
 }
 
 function writeCache(messages: Array<{ extra?: Record<string, unknown> }>, rows: Array<Record<string, unknown>>) {
@@ -91,31 +87,31 @@ function writeCache(messages: Array<{ extra?: Record<string, unknown> }>, rows: 
   }
 }
 
-describe('syncToWorldbook ai_prompt 关键词缓存', () => {
-  it('首次同步:调 AI 恰一次并写缓存', async () => {
+describe('controller.build ai_prompt 关键词缓存', () => {
+  it('首次 build:调 AI 恰一次并写缓存', async () => {
     const rows = [
       { __rowid__: 1, name: '甲', desc: 'd1' },
       { __rowid__: 2, name: '乙', desc: 'd2' }
     ]
     const { session, messages } = makeSession(rows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
     expect(session.generateKeywordsForRows).toHaveBeenCalledTimes(1)
     expect(messages[0]!.extra![keywordsFieldName('t1')]).toBeTruthy()
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(2)
+    expect(entries).toHaveLength(2)
   })
 
-  it('二次同步同数据:零 AI 调用且条目正常', async () => {
+  it('二次 build 同数据:零 AI 调用且条目正常', async () => {
     const rows = [
       { __rowid__: 1, name: '甲', desc: 'd1' },
       { __rowid__: 2, name: '乙', desc: 'd2' }
     ]
     const { session, messages } = makeSession(rows)
     writeCache(messages, rows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
     expect(session.generateKeywordsForRows).not.toHaveBeenCalled()
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(2)
+    expect(entries).toHaveLength(2)
     expect(entries.some((e) => e.key.includes('甲key'))).toBe(true)
   })
 
@@ -126,20 +122,20 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
     ]
     const { session, messages } = makeSession([{ __rowid__: 1, name: '甲', desc: 'd1' }])
     writeCache(messages, cachedRows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
     expect(session.generateKeywordsForRows).not.toHaveBeenCalled()
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(1)
+    expect(entries).toHaveLength(1)
   })
 
   it('编辑一行内容但 id 不变:零 AI 调用', async () => {
     const cachedRows = [{ __rowid__: 1, name: '甲', desc: '旧描述' }]
     const { session, messages } = makeSession([{ __rowid__: 1, name: '甲', desc: '新描述' }])
     writeCache(messages, cachedRows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
     expect(session.generateKeywordsForRows).not.toHaveBeenCalled()
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(1)
+    expect(entries).toHaveLength(1)
     expect(entries[0]!.key).toEqual(['甲key'])
   })
 
@@ -150,7 +146,8 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
       { __rowid__: 2, name: '乙', desc: 'd2' }
     ])
     writeCache(messages, cachedRows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    await getEntries(session, controller)
     expect(session.generateKeywordsForRows).toHaveBeenCalledTimes(1)
     const cache = JSON.parse(messages[0]!.extra![keywordsFieldName('t1')] as string)
     expect(Object.keys(cache.rows)).toHaveLength(2)
@@ -160,10 +157,10 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
     const cachedRows = [{ __rowid__: 1, name: '甲', desc: 'd1' }]
     const { session, messages } = makeSession([{ __rowid__: 1, name: '丙', desc: 'd3' }])
     writeCache(messages, cachedRows)
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
     expect(session.generateKeywordsForRows).toHaveBeenCalledTimes(1)
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(1)
+    expect(entries).toHaveLength(1)
     expect(entries[0]!.key).toEqual(['丙key'])
   })
 
@@ -177,7 +174,8 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
         rows: { 1: { k: ['甲key'], f: 'x', id: '甲' } }
       })
     }
-    await syncToWorldbook(session as never)
+    const controller = createRuntimeWorldbookController()
+    await getEntries(session, controller)
     expect(session.generateKeywordsForRows).toHaveBeenCalledTimes(1)
   })
 
@@ -191,27 +189,11 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
     session.generateKeywordsForRows = vi.fn(async () => {
       throw new Error('boom')
     })
-    await expect(syncToWorldbook(session as never)).resolves.not.toThrow()
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(1)
+    const controller = createRuntimeWorldbookController()
+    await expect(getEntries(session, controller)).resolves.not.toThrow()
+    const entries = controller.getEntries()
+    expect(entries).toHaveLength(1)
     expect(entries[0]!.key).toEqual(['甲key'])
-  })
-
-  it('已 attach 时 attachToChat 不重复调用', async () => {
-    const rows = [{ __rowid__: 1, name: '甲', desc: 'd1' }]
-    const { session, messages } = makeSession(rows)
-    writeCache(messages, rows)
-    session.worldbook.isAttachedToChat = vi.fn(() => true)
-    await syncToWorldbook(session as never)
-    expect(session.worldbook.attachToChat).not.toHaveBeenCalled()
-  })
-
-  it('未 attach 时 attachToChat 调用一次', async () => {
-    const rows = [{ __rowid__: 1, name: '甲', desc: 'd1' }]
-    const { session, messages } = makeSession(rows)
-    writeCache(messages, rows)
-    await syncToWorldbook(session as never)
-    expect(session.worldbook.attachToChat).toHaveBeenCalledTimes(1)
   })
 
   it('AI 输出空关键词行:照常缓存,但不出世界书条目', async () => {
@@ -222,10 +204,45 @@ describe('syncToWorldbook ai_prompt 关键词缓存', () => {
     const { session, messages } = makeSession(rows, {
       generateKeywordsForRows: vi.fn(async () => [['甲key'], []])
     })
-    await syncToWorldbook(session as never)
-    const entries = Object.values(getSavedEntries(session))
-    expect(entries.length).toBe(1)
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
+    expect(entries).toHaveLength(1)
     const cache = JSON.parse(messages[0]!.extra![keywordsFieldName('t1')] as string)
     expect(cache.rows['2'].k).toEqual([])
+  })
+
+  it('AI 返回全空关键词:整表降级为常量条目且不写缓存', async () => {
+    const rows = [
+      { __rowid__: 1, name: '甲', desc: 'd1' },
+      { __rowid__: 2, name: '乙', desc: 'd2' }
+    ]
+    const { session, messages } = makeSession(rows, {
+      generateKeywordsForRows: vi.fn(async () => [[], []])
+    })
+    const controller = createRuntimeWorldbookController()
+    const entries = await getEntries(session, controller)
+    expect(entries).toHaveLength(1)
+    expect(entries[0]!.constant).toBe(true)
+    expect(entries[0]!.key).toEqual(['t1'])
+    expect(messages[0]!.extra?.[keywordsFieldName('t1')]).toBeUndefined()
+  })
+
+  it('AI 抛错且无有效缓存:整表降级为常量条目', async () => {
+    const rows = [
+      { __rowid__: 1, name: '甲', desc: 'd1' },
+      { __rowid__: 2, name: '乙', desc: 'd2' }
+    ]
+    const { session, messages } = makeSession(rows, {
+      generateKeywordsForRows: vi.fn(async () => {
+        throw new Error('boom')
+      })
+    })
+    const controller = createRuntimeWorldbookController()
+    await expect(getEntries(session, controller)).resolves.not.toThrow()
+    const entries = controller.getEntries()
+    expect(entries).toHaveLength(1)
+    expect(entries[0]!.constant).toBe(true)
+    expect(entries[0]!.key).toEqual(['t1'])
+    expect(messages[0]!.extra?.[keywordsFieldName('t1')]).toBeUndefined()
   })
 })

@@ -1,5 +1,5 @@
 import type SqliteCore from './core'
-import type { FrameRepo } from './storage-frame-repo'
+import { BROKEN_FRAME_KEY_PREFIX, type FrameRepo } from './storage-frame-repo'
 import type {
 	StorageFrame,
 	LogEntry,
@@ -10,6 +10,7 @@ import type {
 } from '@shared/types/storage-frame'
 import { buildSnapshotFromCore } from './snapshot-builder'
 import type { SnapshotStrategy } from '@shared/types/config'
+import { pushLog } from '@shared/log-buffer'
 
 export interface PersistContext {
 	repo: FrameRepo
@@ -35,6 +36,13 @@ function collectAiFillReasons(operations: MutationOperation[]): SqlBatchOperatio
 	return reasons
 }
 
+function quarantineIfBroken(ctx: PersistContext, messageId: number): void {
+	if (!ctx.repo.hasFrameRaw(messageId)) return
+	if (ctx.repo.quarantineFrame(messageId)) {
+		pushLog('warn', 'frame', `第 ${messageId + 1} 楼帧损坏或版本未知，已隔离备份 ${BROKEN_FRAME_KEY_PREFIX}${messageId}，本次写入使用新帧`)
+	}
+}
+
 export function appendSqlLog(
 	ctx: PersistContext,
 	messageId: number,
@@ -43,6 +51,7 @@ export function appendSqlLog(
 	if (operations.length === 0) return
 	let frame = ctx.repo.loadFrame(messageId)
 	if (!frame) {
+		quarantineIfBroken(ctx, messageId)
 		frame = { version: 2, logEntries: [] }
 	}
 	const reasons = frame.summarizedReasons ?? []
@@ -87,6 +96,7 @@ export function writeCheckpoint(
 	}
 	let frame = ctx.repo.loadFrame(messageId)
 	if (!frame) {
+		quarantineIfBroken(ctx, messageId)
 		frame = { version: 2, logEntries: [] }
 	}
 	const summarizedReasons = frame.summarizedReasons
@@ -128,21 +138,24 @@ export function persistFill(
 	}
 }
 
+export function findLastCheckpointId(ctx: PersistContext, upToFloor: number): number | null {
+	const ids = ctx.repo.listFrameMessageIds()
+	for (const id of ids) {
+		if (id > upToFloor) continue
+		const f = ctx.repo.loadFrame(id)
+		if (f?.checkpoint) {
+			return id
+		}
+	}
+	return null
+}
+
 export function writeBucketCheckpoint(
 	ctx: PersistContext,
 	lastFloor: number,
 	opts: { interval: number; templateId?: string }
 ): void {
-	const ids = ctx.repo.listFrameMessageIds()
-	let lastCpId: number | null = null
-	for (const id of ids) {
-		if (id > lastFloor) continue
-		const f = ctx.repo.loadFrame(id)
-		if (f?.checkpoint) {
-			lastCpId = id
-			break
-		}
-	}
+	const lastCpId = findLastCheckpointId(ctx, lastFloor)
 	if (lastCpId == null) {
 		writeCheckpoint(ctx, lastFloor, 'init', opts.templateId)
 		return

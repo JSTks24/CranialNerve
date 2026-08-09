@@ -399,3 +399,52 @@ describe('模板与提示词预设弹窗改名', () => {
     expect(theme).toContain('.cn-dialog__field')
   })
 })
+
+describe('宿主样式污染对抗守卫', () => {
+  it('disabled 三件套以 filter:none 对抗宿主 input:disabled 亮度压暗', () => {
+    expect(theme).toMatch(
+      /\.cn-textarea:disabled \{[\s\S]*?background:\s*var\(--cn-surface-2\)\s*!important;[\s\S]*?color:\s*var\(--cn-text-3\)\s*!important;[\s\S]*?cursor:\s*not-allowed;[\s\S]*?filter:\s*none\s*!important;/
+    )
+  })
+
+  it('三件套 hover 带 :not(:disabled) 守卫，disabled 输入框不显绿边', () => {
+    expect(theme).toContain('.cn-input:hover:not(:disabled)')
+    expect(theme).toContain('.cn-select:hover:not(:disabled)')
+    expect(theme).toContain('.cn-textarea:hover:not(:disabled)')
+  })
+
+  it('placeholder 以 !important 对抗宿主 textarea::placeholder 强制色', () => {
+    expect(theme).toMatch(/\.cn-textarea::placeholder \{[\s\S]*?color:\s*var\(--cn-text-3\)\s*!important;/)
+    expect(theme).toMatch(/\.cn-textarea::placeholder \{[\s\S]*?opacity:\s*1\s*!important;/)
+  })
+
+  it('mf-check 复选框声明原生 appearance，不被宿主重画', () => {
+    expect(theme).toMatch(/\.mf-check input \{[\s\S]*?appearance:\s*auto;/)
+    expect(theme).toMatch(/\.mf-check input \{[\s\S]*?-webkit-appearance:\s*auto;/)
+    expect(theme).toMatch(/\.mf-check input \{[\s\S]*?background:\s*transparent\s*!important;/)
+  })
+
+  it('cn-switch 两版视觉归一：第二版轨道绿灰、开态渐变', () => {
+    expect(theme).toMatch(
+      /\.cn-switch__input:checked \+ \.cn-switch__track \{[\s\S]*?background:\s*var\(--cn-grad-primary\);/
+    )
+    expect(theme).toMatch(
+      /\.cn-switch__track \{[\s\S]*?background:\s*var\(--cn-border-strong\);/
+    )
+    expect(theme).not.toMatch(
+      /\.cn-switch__track \{[\s\S]*?background:\s*rgba\(128,\s*128,\s*128,\s*0\.35\)/
+    )
+  })
+
+  it('range-num 隐藏浏览器 spinner，与 nospin 一致', () => {
+    expect(theme).toMatch(
+      /\.range-num::-webkit-inner-spin-button \{[\s\S]*?-webkit-appearance:\s*none;/
+    )
+    expect(theme).toMatch(/\.range-num \{[\s\S]*?-moz-appearance:\s*textfield;/)
+    expect(theme).not.toMatch(/range-num[\s\S]{0,80}opacity:\s*1/)
+  })
+
+  it('基础重置以 text-shadow:none 隔离宿主 universal text-shadow', () => {
+    expect(theme).toMatch(/#cn_app,\s*\n?#cn_app \* \{[\s\S]*?text-shadow:\s*none;/)
+  })
+})

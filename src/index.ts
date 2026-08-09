@@ -12,6 +12,7 @@ import { removeCNRegexScripts } from '@core/regex-scripts'
 import { getCNApi } from '@core/api/registry'
 import { getHostContext } from '@db/gateways/host-context'
 import { registerGenerateInterceptor } from '@core/chronicle/generate-interceptor'
+import { unregisterRuntimeWorldbookInjection } from '@core/worldbook/runtime-worldbook'
 
 export async function init(): Promise<void> {
 	await uiInit()
@@ -22,9 +23,7 @@ export async function init(): Promise<void> {
 	}
 	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth)
 	window.addEventListener('beforeunload', () => {
-		try {
-			session.worldbook.detachFromChatSync()
-		} catch {}
+		unregisterRuntimeWorldbookInjection()
 		try {
 			void session.chat.saveChat()
 		} catch {}

@@ -60,6 +60,7 @@
 #cn_app,
 #cn_app * {
   box-sizing: border-box;
+  text-shadow: none;
 }
 
 #cn_app button {
@@ -229,6 +230,7 @@
   background: var(--cn-surface-2) !important;
   color: var(--cn-text-3) !important;
   cursor: not-allowed;
+  filter: none !important;
 }
 #cn_app .cn-input--locked {
   background: var(--cn-surface-3) !important;
@@ -240,9 +242,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#cn_app .cn-input:hover,
-#cn_app .cn-select:hover,
-#cn_app .cn-textarea:hover {
+#cn_app .cn-input:hover:not(:disabled),
+#cn_app .cn-select:hover:not(:disabled),
+#cn_app .cn-textarea:hover:not(:disabled) {
   border-color: var(--cn-primary-hover) !important;
 }
 #cn_app .cn-input:focus,
@@ -254,7 +256,8 @@
 }
 #cn_app .cn-input::placeholder,
 #cn_app .cn-textarea::placeholder {
-  color: var(--cn-text-3);
+  color: var(--cn-text-3) !important;
+  opacity: 1 !important;
 }
 #cn_app .cn-select {
   margin: 0 !important;
@@ -990,8 +993,15 @@
   color: var(--cn-primary);
 }
 
+#cn_app .range-num::-webkit-outer-spin-button,
 #cn_app .range-num::-webkit-inner-spin-button {
-  opacity: 1;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#cn_app .range-num {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 #cn_app .prompt-page {
@@ -2891,7 +2901,7 @@
   width: 36px;
   height: 20px;
   border-radius: 10px;
-  background: rgba(128, 128, 128, 0.35);
+  background: var(--cn-border-strong);
   transition: background-color 0.2s;
   flex-shrink: 0;
 }
@@ -2908,7 +2918,7 @@
 }
 
 #cn_app .cn-switch__input:checked + .cn-switch__track {
-  background: var(--cn-primary);
+  background: var(--cn-grad-primary);
 }
 
 #cn_app .cn-switch__input:checked + .cn-switch__track .cn-switch__knob {
@@ -3313,6 +3323,9 @@
 #cn_app .mf-check input {
   width: 16px;
   height: 16px;
+  appearance: auto;
+  -webkit-appearance: auto;
+  background: transparent !important;
   accent-color: var(--cn-primary);
   cursor: pointer;
 }

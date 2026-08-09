@@ -17,6 +17,8 @@ interface Window {
   }
 }
 
+declare var SillyTavern: { getContext(): SillyTavernContext } | undefined
+
 declare function $(handler: () => void): void
 
 interface SillyTavernContext {
@@ -42,6 +44,8 @@ interface SillyTavernContext {
   getWorldInfoNames?: () => string[]
   updateWorldInfoList?: () => Promise<void>
   saveMetadata?: () => Promise<void>
+  stopGeneration?: () => void
+  streamingProcessor?: { isStopped?: boolean; isFinished?: boolean }
 }
 
 interface SillyTavernEventSource {

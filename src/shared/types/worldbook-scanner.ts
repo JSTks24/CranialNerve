@@ -20,7 +20,7 @@ export interface ScanEntry {
 	constant: boolean
 	selective: boolean
 	disable: boolean
-	position: number | string
+	position: number
 	depth: number
 	order: number
 	world: string

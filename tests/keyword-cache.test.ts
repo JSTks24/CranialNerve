@@ -185,6 +185,22 @@ describe('writeKeywordsCache', () => {
     const cache = readKeywordsCache(session as never, 't1')
     expect(Object.keys(cache!.rows)).toHaveLength(0)
   })
+
+  it('全空关键词结果不写缓存', () => {
+    const { chat, messages } = makeChat(2)
+    const session = makeSession(chat, PK_DEF)
+    writeKeywordsCache(
+      session as never,
+      't1',
+      [
+        { __rowid__: 1, name: '甲' },
+        { __rowid__: 2, name: '乙' }
+      ],
+      [[], []],
+      'fp'
+    )
+    expect(messages.some((m) => m.extra && m.extra['CN_KEYWORDS_t1'])).toBe(false)
+  })
 })
 
 describe('entryMatches / entryKeywords', () => {

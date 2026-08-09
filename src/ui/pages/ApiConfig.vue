@@ -591,7 +591,7 @@ function rangeFraction(val: number, min: number, max: number): string {
           <input
             class="cn-input"
             v-model="vector.embeddingEndpoint"
-            placeholder="https://api.openai.com/v1/embeddings"
+            placeholder="填 baseURL 如 https://api.openai.com/v1，自动拼 /embeddings"
           />
         </div>
         <div class="cn-field">
@@ -615,10 +615,23 @@ function rangeFraction(val: number, min: number, max: number): string {
             <button class="cn-btn cn-btn--sm" @click="fetchVectorModels">获取模型列表</button>
           </div>
         </div>
+        <div class="cn-field">
+          <label class="cn-field__label">分批大小</label>
+          <input
+            class="cn-input cn-input--nospin"
+            type="number"
+            min="1"
+            max="200"
+            step="1"
+            v-model.number="vector.embeddingBatchSize"
+            placeholder="50"
+            @change="saveVector"
+          />
+        </div>
         <div class="api-section-divider"></div>
         <div class="cn-field">
           <label class="cn-field__label">rerank endpoint</label>
-          <input class="cn-input" v-model="vector.rerankEndpoint" placeholder="可选" />
+          <input class="cn-input" v-model="vector.rerankEndpoint" placeholder="可选，填 baseURL 自动拼 /rerank" />
         </div>
         <div class="cn-field">
           <label class="cn-field__label">rerank apiKey</label>

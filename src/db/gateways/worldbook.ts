@@ -1,18 +1,14 @@
 import { getHostContext, getRequestHeaders } from './host-context'
-
-export const METADATA_KEY = 'world_info'
+import type { WorldInfoData, WorldInfoEntry } from '@shared/types/worldbook'
+import { normalizeWiPosition } from '@shared/constants/worldbook'
 
 export interface WorldbookGateway {
   getCurrentCharLorebookName(): string | null
   loadLorebook(name: string): Promise<WorldInfoData>
-  saveLorebook(name: string, data: WorldInfoData): Promise<void>
-  createWorldbook(name: string): Promise<void>
   deleteWorldbook(name: string): Promise<void>
+  saveWorldbook(name: string, entries: Record<string, WorldInfoEntry>): Promise<void>
   listWorldbookNames(): string[]
-  isAttachedToChat(name: string): boolean
-  attachToChat(name: string): Promise<void>
-  detachFromChat(): Promise<void>
-  detachFromChatSync(): void
+  refreshWorldInfoList(): Promise<void>
 }
 
 export default function createWorldbookGateway(): WorldbookGateway {
@@ -35,25 +31,15 @@ export default function createWorldbookGateway(): WorldbookGateway {
       if (!data) {
         throw new Error(`lorebook "${name}" not found`)
       }
-      return data
-    },
-    async saveLorebook(name, data) {
-      const ctx = getHostContext()
-      if (typeof ctx.saveWorldInfo !== 'function') {
-        throw new Error('saveWorldInfo unavailable')
+      const entries: Record<string, WorldInfoEntry> = {}
+      for (const [uidStr, entry] of Object.entries(data.entries)) {
+        if (entry && typeof entry === 'object') {
+          entries[uidStr] = { ...(entry as WorldInfoEntry), position: normalizeWiPosition(entry.position) }
+        }
       }
-      await ctx.saveWorldInfo(name, data)
-    },
-    async createWorldbook(name) {
-      const ctx = getHostContext()
-      if (typeof ctx.saveWorldInfo !== 'function') {
-        throw new Error('saveWorldInfo unavailable')
-      }
-      const empty: WorldInfoData = { entries: {} }
-      await ctx.saveWorldInfo(name, empty)
+      return { entries }
     },
     async deleteWorldbook(name) {
-      const ctx = getHostContext()
       const headers = getRequestHeaders()
       headers['Content-Type'] = 'application/json'
       try {
@@ -66,9 +52,23 @@ export default function createWorldbookGateway(): WorldbookGateway {
           throw new Error(`删除世界书失败：${res.status}`)
         }
       } finally {
-        if (typeof ctx.updateWorldInfoList === 'function') {
-          await ctx.updateWorldInfoList()
+        await this.refreshWorldInfoList()
+      }
+    },
+    async saveWorldbook(name, entries) {
+      const headers = getRequestHeaders()
+      headers['Content-Type'] = 'application/json'
+      try {
+        const res = await fetch('/api/worldinfo/edit', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ name, data: { entries } }),
+        })
+        if (!res.ok) {
+          throw new Error(`保存世界书失败：${res.status}`)
         }
+      } finally {
+        await this.refreshWorldInfoList()
       }
     },
     listWorldbookNames() {
@@ -78,27 +78,11 @@ export default function createWorldbookGateway(): WorldbookGateway {
       }
       return ctx.getWorldInfoNames()
     },
-    isAttachedToChat(name) {
+    async refreshWorldInfoList() {
       const ctx = getHostContext()
-      return ctx.chatMetadata[METADATA_KEY] === name
-    },
-    async attachToChat(name) {
-      const ctx = getHostContext()
-      ctx.chatMetadata[METADATA_KEY] = name
-      if (typeof ctx.saveMetadata === 'function') {
-        await ctx.saveMetadata()
+      if (typeof ctx.updateWorldInfoList === 'function') {
+        await ctx.updateWorldInfoList()
       }
-    },
-    async detachFromChat() {
-      const ctx = getHostContext()
-      delete ctx.chatMetadata[METADATA_KEY]
-      if (typeof ctx.saveMetadata === 'function') {
-        await ctx.saveMetadata()
-      }
-    },
-    detachFromChatSync() {
-      const ctx = getHostContext()
-      delete ctx.chatMetadata[METADATA_KEY]
     },
   }
 }

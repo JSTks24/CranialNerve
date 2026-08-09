@@ -21,8 +21,7 @@ function makeSession(overrides: Record<string, unknown> = {}) {
   ]
   const worldbook = {
     listWorldbookNames: vi.fn(() => ['CN_Data_token1', 'CN_Data_old', 'custom']),
-    deleteWorldbook: vi.fn(async () => {}),
-    detachFromChat: vi.fn(async () => {})
+    deleteWorldbook: vi.fn(async () => {})
   }
   const chat = {
     getChat: vi.fn(() => messages),
@@ -69,14 +68,13 @@ describe('clearChatData', () => {
     expect(session.chat.writeChatMetadata).toHaveBeenCalledWith('CN_FILL_PROGRESS', undefined)
   })
 
-  it('删除所有 CN_Data_* 世界书并 detach，不碰非 CN 书', async () => {
+  it('清理旧 CN 世界书，不碰非 CN 书', async () => {
     const session = makeSession()
     await clearChatData(session as never)
     expect(session.worldbook.deleteWorldbook).toHaveBeenCalledWith('CN_Data_token1')
     expect(session.worldbook.deleteWorldbook).toHaveBeenCalledWith('CN_Data_old')
     const deletedNames = (session.worldbook.deleteWorldbook.mock.calls as unknown as [string][]).map((c) => c[0])
     expect(deletedNames).not.toContain('custom')
-    expect(session.worldbook.detachFromChat).toHaveBeenCalled()
   })
 
   it('删除向量索引文件并保存聊天', async () => {

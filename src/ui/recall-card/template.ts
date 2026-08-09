@@ -1,4 +1,33 @@
-import type { RecallCardPayload } from '@shared/types/recall-card'
+import type { RecallCardPayload, RecallCardItem } from '@shared/types/recall-card'
+import { formatDisplayTime, computeTimeDelta } from '@core/time'
+
+export function recomputeTimeDeltas(
+  payload: RecallCardPayload,
+  referenceTime: string,
+  chatToken: string
+): RecallCardPayload {
+  return {
+    v: 1,
+    items: payload.items.map((item) => recomputeItemDelta(item, referenceTime, chatToken)),
+  }
+}
+
+function recomputeItemDelta(item: RecallCardItem, referenceTime: string, chatToken: string): RecallCardItem {
+  const delta = computeTimeDelta(
+    chatToken,
+    {
+      key: item.key,
+      timeStart: item.timeStart.length > 0 ? item.timeStart : undefined,
+      timeEnd: item.timeEnd.length > 0 ? item.timeEnd : undefined,
+      content: {},
+    },
+    referenceTime
+  )
+  if (delta === '时间不明') {
+    return item
+  }
+  return { ...item, timeDeltaText: delta }
+}
 
 function escapeHtml(text: string): string {
   return text
@@ -50,7 +79,7 @@ export function buildRecallCardHtml(payload: RecallCardPayload, userText: string
       tabsHtml += `<span class="cn-recall-tab__time">${escapeHtml(item.timeDeltaText)}</span>`
       tabsHtml += `</label>`
 
-      const timeRange = [item.timeStart, item.timeEnd].filter((s) => s.length > 0)
+      const timeRange = [formatDisplayTime(item.timeStart), formatDisplayTime(item.timeEnd)].filter((s): s is string => !!s)
       let meta = ''
       if (timeRange.length > 0) {
         meta += `<span class="cn-recall-meta__chip"><span class="cn-recall-meta__label">时间</span>${escapeHtml(timeRange.join(' ~ '))}</span>`

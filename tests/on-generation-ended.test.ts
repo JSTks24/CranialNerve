@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import {
   onGenerationEnded,
   snapshotLastAiLength,
@@ -30,6 +30,7 @@ function makeConfig(opts: MockSessionOpts): CranialNerveConfig {
       embeddingEndpoint: '',
       embeddingApiKey: '',
       embeddingModel: '',
+      embeddingBatchSize: 50,
       rerankEndpoint: '',
       rerankApiKey: '',
       rerankModel: '',
@@ -70,6 +71,7 @@ function makeConfig(opts: MockSessionOpts): CranialNerveConfig {
     },
     maxRecallItems: 25,
     recallEnabled: true,
+    recallCandidateCount: 50,
     recallRecentFixedInjectCount: 5,
     recallMinScore: 0.45,
     recallFadeMinDepth: 2,
@@ -307,5 +309,68 @@ describe('onGenerationEnded force 参数', () => {
     setAiMes('new content')
     await onGenerationEnded(session)
     expect(getAiPresetForScene).toHaveBeenCalledWith('p1')
+  })
+})
+
+describe('onGenerationEnded 流式失败判定', () => {
+  beforeEach(() => {
+    resetFillScheduler()
+    resetGenerationStopped()
+  })
+
+  afterEach(() => {
+    ;(globalThis as { SillyTavern?: unknown }).SillyTavern = undefined
+  })
+
+  function setStreamingProcessor(sp: unknown) {
+    ;(globalThis as { SillyTavern?: { getContext: () => unknown } }).SillyTavern = {
+      getContext: () => ({ streamingProcessor: sp }),
+    }
+  }
+
+  it('流式失败（isStopped 且未 isFinished）时跳过 executeFill 且不占频率名额', async () => {
+    setStreamingProcessor({ isStopped: true, isFinished: false })
+    const { session, getAiPresetForScene, setAiMes } = makeMockSession({
+      trigger: 'after-ai',
+      frequency: 2,
+      startAiMes: 'old',
+    })
+    snapshotLastAiLength(session)
+    setAiMes('partial content from failed stream')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+    setStreamingProcessor({ isStopped: false, isFinished: true })
+    setAiMes('new content 1')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+    setAiMes('new content 2')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).toHaveBeenCalled()
+  })
+
+  it('流式正常完成（isFinished=true）时正常触发 executeFill', async () => {
+    setStreamingProcessor({ isStopped: false, isFinished: true })
+    const { session, getAiPresetForScene, setAiMes } = makeMockSession({
+      trigger: 'after-ai',
+      frequency: 1,
+      startAiMes: 'old',
+    })
+    snapshotLastAiLength(session)
+    setAiMes('new content')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).toHaveBeenCalled()
+  })
+
+  it('force=true 且流式失败状态时仍触发（手动强制不受失败判定影响）', async () => {
+    setStreamingProcessor({ isStopped: true, isFinished: false })
+    const { session, getAiPresetForScene, setAiMes } = makeMockSession({
+      trigger: 'after-ai',
+      frequency: 2,
+      startAiMes: 'old',
+    })
+    snapshotLastAiLength(session)
+    setAiMes('new content')
+    await onGenerationEnded(session, { force: true })
+    expect(getAiPresetForScene).toHaveBeenCalled()
   })
 })

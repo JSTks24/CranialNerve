@@ -19,11 +19,12 @@ export function applyDefaults(c: CranialNerveConfig): void {
   c.chronicleFill.batchSize = 10
   c.chronicleFill.skipFloors = 0
   c.chronicleFill.maxRetries = 3
-  c.chronicleFill.chronicleSendLatestRows = 10
+  c.chronicleFill.chronicleSendLatestRows = 0
   c.chronicleFill.manualUpdateContextDepth = null
   c.chronicleFill.manualUpdateBatchSize = null
   c.recallEnabled = true
   c.maxRecallItems = 25
+  c.recallCandidateCount = 50
   c.recallContextDepth = 5
   c.recallRecentFixedInjectCount = 5
   c.recallMinScore = 0.45
@@ -37,6 +38,6 @@ export function applyDefaults(c: CranialNerveConfig): void {
   c.pending.writeQueueDrainTimeoutMs = 8000
   c.pending.summarizeOnManualAbort = false
   c.pending.minSummaryLength = 100
-  c.vector = { embeddingEndpoint: '', embeddingApiKey: '', embeddingModel: '', rerankEndpoint: '', rerankApiKey: '', rerankModel: '' }
+  c.vector = { embeddingEndpoint: '', embeddingApiKey: '', embeddingModel: '', embeddingBatchSize: 50, rerankEndpoint: '', rerankApiKey: '', rerankModel: '' }
   c.vectorEnabled = false
 }

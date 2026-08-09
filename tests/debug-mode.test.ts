@@ -6,7 +6,14 @@ vi.mock('../src/db/gateways/host-context', () => ({
 
 const sessionMock = vi.hoisted(() => ({
   isChatActive: vi.fn(() => false),
-  worldbook: { listWorldbookNames: vi.fn(() => []) },
+  worldbook: {
+    listWorldbookNames: vi.fn(() => [] as string[]),
+    refreshWorldInfoList: vi.fn(async () => {})
+  },
+  event: {
+    on: vi.fn(),
+    off: vi.fn()
+  },
   getChatToken: vi.fn(() => ''),
   listTables: vi.fn(() => []),
   getTableRowsWithRowid: vi.fn(() => []),
@@ -29,10 +36,11 @@ vi.mock('../src/core/session', () => ({
   getSession: () => sessionMock
 }))
 
-vi.mock('../src/core/worldbook-sync', () => ({
-  buildBookName: vi.fn(() => ''),
-  cleanupStaleBooks: vi.fn(),
-  syncToWorldbook: vi.fn()
+vi.mock('../src/core/worldbook/runtime-worldbook', () => ({
+  refreshRuntimeWorldbook: vi.fn(async () => 5),
+  getRuntimeWorldbookController: () => ({
+    getEntries: () => [{ uid: 1 }, { uid: 2 }]
+  })
 }))
 
 const fillMocks = vi.hoisted(() => ({
@@ -353,5 +361,16 @@ describe('debug store 彻底清空', () => {
     await store.resetChatData()
     expect(sessionMock.resetChatData).not.toHaveBeenCalled()
     expect(toastMocks.default.warning).toHaveBeenCalled()
+  })
+})
+
+describe('debug store 世界书状态', () => {
+  it('refresh 后 totalBooks 与 runtimeEntries 正确', () => {
+    sessionMock.worldbook.listWorldbookNames.mockReturnValue(['user_book'])
+    setActivePinia(createPinia())
+    const store = useDebugStore()
+    store.refresh()
+    expect(store.worldbookStatus.totalBooks).toBe(1)
+    expect(store.worldbookStatus.runtimeEntries).toBe(2)
   })
 })

@@ -8197,7 +8197,7 @@ function defineStore(id, setup, setupOptions) {
 }
 //#endregion
 //#region src/ui/theme.css?inline
-var theme_default = ":root {\n  --cn-z-app: 10000;\n  --cn-z-toast: 10010;\n  --cn-z-modal: 10020;\n  --cn-z-dialog: 10020;\n}\n\n#cn_app {\n  --cn-bg: #ecf3ee;\n  --cn-surface: #ffffff;\n  --cn-surface-2: #f2f7f4;\n  --cn-surface-3: #e6efe9;\n  --cn-primary-mist: #f0f9f4;\n  --cn-primary-soft: #def3e6;\n  --cn-border-green: #c9e9d6;\n  --cn-primary-bright: #35b37a;\n  --cn-primary: #128252;\n  --cn-primary-hover: #0d6c44;\n  --cn-primary-active: #0a5737;\n  --cn-primary-deep: #0f7a4d;\n  --cn-grad-primary: linear-gradient(135deg, #30b57a 0%, #15955f 50%, #0f7a4d 100%);\n  --cn-ink: #0e2318;\n  --cn-ink-2: #16311f;\n  --cn-ink-line: rgba(255, 255, 255, 0.08);\n  --cn-ink-text: #d7e6dc;\n  --cn-ink-text-2: #7f9c8b;\n  --cn-text: #1e2c24;\n  --cn-text-2: #54675c;\n  --cn-text-3: #8ca196;\n  --cn-border: #d8e4db;\n  --cn-border-strong: #c3d4c7;\n  --cn-danger: #d64545;\n  --cn-danger-soft: #fbeeee;\n  --cn-warn: #c97a10;\n  --cn-warn-soft: #fbf3e2;\n  --cn-radius: 10px;\n  --cn-radius-sm: 7px;\n  --cn-radius-lg: 14px;\n  --cn-radius-pill: 999px;\n  --cn-shadow: 0 1px 2px rgba(16, 42, 28, 0.05), 0 4px 14px -4px rgba(16, 42, 28, 0.08);\n  --cn-shadow-lift: 0 2px 6px rgba(16, 42, 28, 0.06), 0 16px 40px -12px rgba(16, 42, 28, 0.16);\n  --cn-shadow-pill: 0 2px 6px -1px rgba(12, 94, 60, 0.32);\n  --cn-ease: cubic-bezier(0.4, 0, 0.2, 1);\n  --cn-ease-pill: cubic-bezier(0.3, 1.35, 0.5, 1);\n  --cn-dur-fast: 0.15s;\n  --cn-dur: 0.22s;\n  --cn-dur-slow: 0.3s;\n  --cn-font:\n    'Segoe UI Variable Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,\n    'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei',\n    sans-serif;\n  --cn-font-mono:\n    ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'Sarasa Mono SC', Consolas, monospace;\n  color: var(--cn-text);\n  font-family: var(--cn-font);\n  font-size: 15px;\n  line-height: 1.5;\n}\n\n#cn_app,\n#cn_app * {\n  box-sizing: border-box;\n}\n\n#cn_app button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n  font: inherit;\n  color: var(--cn-text) !important;\n  background: var(--cn-surface);\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n\n#cn_app i {\n  font-size: inherit;\n  line-height: 1;\n  font-style: normal;\n  vertical-align: baseline;\n}\n\n#cn_app .cn-content i {\n  font-size: 0.85em;\n}\n\n#cn_app input,\n#cn_app select,\n#cn_app textarea {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n  font: inherit;\n  color: var(--cn-text);\n  background: var(--cn-surface);\n  border: none;\n  outline: none;\n  -webkit-tap-highlight-color: transparent;\n}\n\n#cn_app select option {\n  color: var(--cn-text) !important;\n  background: var(--cn-surface) !important;\n}\n\n#cn_app button:focus:not(:focus-visible),\n#cn_app input:focus:not(:focus-visible),\n#cn_app select:focus:not(:focus-visible),\n#cn_app textarea:focus:not(:focus-visible) {\n  outline: none;\n}\n\n#cn_app ul {\n  margin: 0;\n  padding: 0;\n}\n\n#cn_app a {\n  color: inherit;\n  text-decoration: none;\n}\n\n#cn_app h1,\n#cn_app h2,\n#cn_app h3,\n#cn_app h4,\n#cn_app h5,\n#cn_app h6 {\n  margin: 0;\n  font-size: inherit;\n  font-weight: inherit;\n}\n\n#cn_app label {\n  display: inline-block;\n  margin: 0;\n  font-weight: inherit;\n  cursor: inherit;\n}\n\n#cn_app .cn-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 15px;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface) !important;\n  color: var(--cn-text) !important;\n  font-size: 14px;\n  line-height: 1;\n  white-space: nowrap;\n  transition: all 0.15s ease;\n  user-select: none;\n}\n#cn_app .cn-btn:hover:not(:disabled) {\n  border-color: var(--cn-primary) !important;\n  color: var(--cn-primary) !important;\n}\n#cn_app .cn-btn:disabled {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n#cn_app .cn-btn--primary {\n  background: var(--cn-grad-primary) !important;\n  border-color: transparent !important;\n  color: #fff !important;\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n#cn_app .cn-btn--primary:hover:not(:disabled) {\n  background: var(--cn-primary-hover) !important;\n  border-color: transparent !important;\n  color: #fff !important;\n}\n#cn_app .cn-btn--sm {\n  height: 26px;\n  padding: 0 11px;\n  font-size: 13px;\n}\n#cn_app .cn-btn--text {\n  border-color: transparent !important;\n  background: transparent !important;\n  color: var(--cn-text-2) !important;\n}\n#cn_app .cn-btn--text:hover:not(:disabled) {\n  background: var(--cn-primary-soft) !important;\n  color: var(--cn-primary) !important;\n  border-color: transparent !important;\n}\n#cn_app .cn-btn--soft {\n  background: var(--cn-primary-soft) !important;\n  border-color: transparent !important;\n  color: var(--cn-primary-active) !important;\n}\n#cn_app .cn-btn--soft:hover:not(:disabled) {\n  background: var(--cn-primary) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-input,\n#cn_app .cn-select,\n#cn_app .cn-textarea {\n  display: block;\n  width: 100%;\n  height: 32px;\n  padding: 4px 11px;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface) !important;\n  color: var(--cn-text) !important;\n  font-size: 14px;\n  box-sizing: border-box;\n  transition:\n    border-color 0.15s ease,\n    box-shadow 0.15s ease;\n}\n#cn_app .cn-textarea {\n  height: auto;\n  min-height: 80px;\n  line-height: 1.5;\n  resize: vertical;\n}\n\n#cn_app .cn-input:disabled,\n#cn_app .cn-select:disabled,\n#cn_app .cn-textarea:disabled {\n  background: var(--cn-surface-2) !important;\n  color: var(--cn-text-3) !important;\n  cursor: not-allowed;\n}\n#cn_app .cn-input--locked {\n  background: var(--cn-surface-3) !important;\n  color: var(--cn-text-2) !important;\n  line-height: 24px;\n  cursor: default;\n  user-select: all;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#cn_app .cn-input:hover,\n#cn_app .cn-select:hover,\n#cn_app .cn-textarea:hover {\n  border-color: var(--cn-primary-hover) !important;\n}\n#cn_app .cn-input:focus,\n#cn_app .cn-select:focus,\n#cn_app .cn-textarea:focus {\n  border-color: var(--cn-primary) !important;\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16) !important;\n  outline: none !important;\n}\n#cn_app .cn-input::placeholder,\n#cn_app .cn-textarea::placeholder {\n  color: var(--cn-text-3);\n}\n#cn_app .cn-select {\n  margin: 0 !important;\n  padding-right: 28px;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238ca196' d='M8 11L3 6h10z'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 10px center;\n  background-size: 12px;\n  cursor: pointer;\n}\n\n#cn_app .cn-card {\n  background: var(--cn-surface) !important;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow);\n  overflow: hidden;\n}\n#cn_app .cn-card__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .cn-card__body {\n  padding: 16px;\n}\n\n#cn_app .cn-field {\n  margin-bottom: 16px;\n}\n#cn_app .cn-field__label {\n  display: block;\n  margin-bottom: 6px;\n  color: var(--cn-text-2);\n  font-size: 14px;\n}\n\n#cn_app .cn-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13px;\n}\n#cn_app .cn-table th,\n#cn_app .cn-table td {\n  padding: 8px 12px;\n  border: 1px solid var(--cn-border) !important;\n  text-align: left;\n  white-space: nowrap;\n}\n#cn_app .cn-table th {\n  background: var(--cn-surface-2);\n  color: var(--cn-text-2);\n  font-weight: 600;\n  letter-spacing: 0.02em;\n}\n#cn_app .cn-table tbody tr:nth-child(even) {\n  background: var(--cn-surface-2);\n}\n#cn_app .cn-table tbody tr:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .cn-table__op {\n  width: 50px;\n  text-align: center;\n  white-space: nowrap;\n}\n\n#cn_app .cn-table__rownum {\n  width: 40px;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n#cn_app .tables-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .tables-toolbar {\n  display: flex;\n  gap: 8px;\n}\n\n#cn_app .table-wrap-card {\n  overflow: visible;\n}\n\n#cn_app .table-body {\n  background: var(--cn-surface);\n  overflow: hidden;\n}\n\n#cn_app .table-body__meta {\n  flex: 1;\n  color: var(--cn-text-3);\n  font-size: 12px;\n}\n\n#cn_app .table-body__foot {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .table-row-grid {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px;\n  padding: 16px;\n}\n\n#cn_app .table-row-card {\n  flex: 0 0 auto;\n  width: 340px;\n  max-width: 100%;\n}\n\n#cn_app .table-row-card__body {\n  padding: 14px 16px;\n}\n\n#cn_app .table-row-card__field {\n  margin-bottom: 10px;\n}\n\n#cn_app .table-row-card__field:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .table-row-card__label {\n  display: block;\n  margin-bottom: 4px;\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n}\n\n#cn_app .table-row-card__label-en {\n  font-weight: 400;\n  color: var(--cn-primary-active);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 11px;\n  margin-left: 6px;\n  opacity: 0.6;\n}\n\n#cn_app .table-row-card__value {\n  min-height: 28px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n#cn_app .table-row-card__value:focus {\n  background: var(--cn-surface);\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .table-row-card--editing {\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.2);\n}\n\n#cn_app .table-row-card__foot {\n  display: flex;\n  justify-content: flex-end;\n  gap: 6px;\n  padding: 6px 12px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .chronicle-item--editing {\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.2);\n}\n\n#cn_app .cell-edit {\n  min-width: 60px;\n  min-height: 20px;\n  padding: 2px 4px;\n  border-radius: var(--cn-radius-sm);\n  outline: none;\n  white-space: normal;\n  word-break: break-word;\n  cursor: text;\n  transition: background 0.15s ease;\n}\n\n#cn_app .cell-edit:empty::before {\n  content: '\\00a0';\n  display: inline;\n}\n\n#cn_app .cell-edit:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .cell-edit:focus {\n  background: var(--cn-surface);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .chronicle-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .chronicle-gen-off-tip {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 14px;\n  background: var(--cn-warn-soft);\n  border: 1px solid var(--cn-warn);\n  border-radius: var(--cn-radius-sm);\n  color: var(--cn-warn);\n  font-size: 13px;\n}\n#cn_app .chronicle-gen-off-tip i {\n  color: var(--cn-warn);\n}\n\n#cn_app .chronicle-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n\n#cn_app .chronicle-toolbar__search {\n  flex: 1;\n  max-width: 360px;\n  height: 32px;\n}\n\n#cn_app .chronicle-toolbar__count {\n  flex: 1;\n  text-align: right;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .chronicle-list {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n#cn_app .chronicle-item__key {\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-weight: 700;\n  color: var(--cn-primary-active);\n}\n\n#cn_app .chronicle-fields {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n  margin-bottom: 12px;\n}\n\n#cn_app .chronicle-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n\n#cn_app .chronicle-field--full {\n  margin-bottom: 12px;\n}\n\n#cn_app .chronicle-field:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .chronicle-field__label {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n}\n\n#cn_app .chronicle-field__value {\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n#cn_app .chronicle-field__value:focus {\n  background: var(--cn-surface);\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .chronicle-iw-list {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n}\n\n#cn_app .chronicle-iw-item {\n  display: flex;\n  gap: 8px;\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n#cn_app .chronicle-iw-item__label {\n  flex-shrink: 0;\n  min-width: 96px;\n  font-weight: 600;\n  color: var(--cn-primary-deep);\n}\n\n#cn_app .chronicle-iw-item__value {\n  color: var(--cn-text);\n  word-break: break-word;\n}\n\n#cn_app .cn-empty {\n  padding: 40px 0;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 14px;\n}\n\n#cn_app .cn-empty--compact {\n  padding: 24px 0;\n}\n\n#cn_app .cn-btn--block {\n  width: 100%;\n  margin-top: 8px;\n}\n\n#cn_app .cn-tabs {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px;\n  background: var(--cn-primary-mist);\n  border-radius: var(--cn-radius-pill);\n  align-self: flex-start;\n  --tab-x: 0px;\n  --tab-w: 0px;\n}\n\n#cn_app .cn-tabs--scrollable {\n  display: flex;\n  align-self: stretch;\n  overflow-x: auto;\n  border-radius: var(--cn-radius);\n}\n\n#cn_app .cn-tabs__indicator {\n  position: absolute;\n  top: 4px;\n  left: 0;\n  height: calc(100% - 8px);\n  width: var(--tab-w);\n  transform: translateX(var(--tab-x));\n  border-radius: var(--cn-radius-sm);\n  transition: transform var(--cn-dur) var(--cn-ease-pill), width var(--cn-dur) var(--cn-ease-pill);\n  z-index: 0;\n  pointer-events: none;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__indicator {\n  background: var(--cn-grad-primary);\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n\n#cn_app .cn-tabs--l2 .cn-tabs__indicator,\n#cn_app .cn-tabs--l3 .cn-tabs__indicator {\n  background: var(--cn-surface);\n  box-shadow: 0 1px 2px rgba(16, 42, 28, 0.1);\n}\n\n#cn_app .cn-tabs__item {\n  position: relative;\n  z-index: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  padding: 6px 16px;\n  border: 0;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2) !important;\n  font-size: 14px;\n  cursor: pointer;\n  white-space: nowrap;\n  flex-shrink: 0;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-tabs--l3 .cn-tabs__item {\n  flex-direction: column;\n  align-items: flex-start;\n  padding: 6px 14px;\n}\n\n#cn_app .cn-tabs__item:hover {\n  color: var(--cn-text) !important;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active {\n  color: #fff !important;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs--l2 .cn-tabs__item--active,\n#cn_app .cn-tabs--l3 .cn-tabs__item--active {\n  color: var(--cn-primary) !important;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs__label {\n  display: inline-flex;\n  flex-direction: column;\n  align-items: flex-start;\n  line-height: 1.2;\n}\n\n#cn_app .cn-tabs__label-zh {\n  font-size: 14px;\n}\n\n#cn_app .cn-tabs__label-en {\n  font-size: 11px;\n  font-family: var(--cn-font-mono);\n  color: var(--cn-text-3);\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active .cn-tabs__label-en {\n  color: #fff;\n}\n\n#cn_app .cn-tabs--l3 .cn-tabs__item--active .cn-tabs__label-en {\n  color: var(--cn-primary);\n}\n\n#cn_app .cn-tabs__badge {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 18px;\n  height: 18px;\n  padding: 0 5px;\n  border-radius: var(--cn-radius-pill);\n  background: var(--cn-primary);\n  color: #fff;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active .cn-tabs__badge {\n  background: rgba(255, 255, 255, 0.25);\n  color: #fff;\n}\n\n#cn_app .cn-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 8px;\n  height: 22px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-size: 12px;\n  font-weight: 500;\n}\n\n#cn_app .cn-space {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n#cn_app .cn-space--block {\n  display: flex;\n}\n\n#cn_app .cn-shell {\n  display: flex;\n  height: 100vh;\n  width: 100%;\n  overflow: hidden;\n}\n#cn_app .cn-sider {\n  flex: 0 0 220px;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-ink);\n  border-right: 1px solid var(--cn-ink-2);\n}\n#cn_app .cn-brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  height: 56px;\n  padding: 0 20px;\n  border-bottom: 1px solid var(--cn-ink-line);\n}\n#cn_app .cn-brand__icon {\n  font-size: 20px;\n  color: var(--cn-primary-bright);\n}\n#cn_app .cn-brand__name {\n  font-size: 16px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  background: var(--cn-grad-primary);\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n#cn_app .cn-menu {\n  flex: 1;\n  padding: 12px 10px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  overflow-y: auto;\n  position: relative;\n  --menu-y: 0px;\n  --menu-h: 0px;\n}\n#cn_app .cn-menu__item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 9px 12px;\n  border: 0;\n  background: transparent;\n  position: relative;\n  z-index: 1;\n  border-radius: var(--cn-radius);\n  color: var(--cn-ink-text-2) !important;\n  font-size: 14px;\n  text-align: left;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .cn-menu__item:hover {\n  background: var(--cn-ink-2);\n  color: var(--cn-ink-text) !important;\n}\n#cn_app .cn-menu__item--active {\n  color: #fff !important;\n  font-weight: 500;\n}\n#cn_app .cn-menu__item--active:hover {\n  background: transparent;\n  color: #fff !important;\n}\n\n#cn_app .cn-menu__indicator {\n  position: absolute;\n  top: 0;\n  left: 10px;\n  right: 10px;\n  height: var(--menu-h);\n  transform: translateY(var(--menu-y));\n  background: var(--cn-grad-primary);\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  transition: transform var(--cn-dur) var(--cn-ease-pill);\n  z-index: 0;\n  pointer-events: none;\n}\n#cn_app .cn-menu__item i {\n  width: 16px;\n  text-align: center;\n  font-size: 14px;\n}\n#cn_app .cn-main {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n#cn_app .cn-header {\n  flex: 0 0 56px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 24px;\n  background: var(--cn-surface);\n  border-bottom: 1px solid var(--cn-border);\n}\n#cn_app .cn-header__title {\n  margin: 0;\n  font-size: 18px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .cn-content {\n  flex: 1;\n  position: relative;\n  padding: 20px;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  background: var(--cn-bg);\n}\n#cn_app .cn-content::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  background: radial-gradient(720px 320px at 88% -12%, rgba(53, 179, 122, 0.07), transparent 72%);\n}\n\n#cn_app .toolbar {\n  margin-bottom: 16px;\n}\n#cn_app .model-row {\n  margin-top: 8px;\n}\n\n#cn_app .table-wrap {\n  overflow-x: auto;\n}\n#cn_app .pager {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  justify-content: flex-end;\n  margin-top: 12px;\n}\n#cn_app .pager__info {\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .search-input {\n  width: 220px;\n  height: 28px;\n  font-size: 13px;\n}\n\n#cn_app .cn-range {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 100%;\n  height: 6px;\n  border-radius: 3px;\n  background: linear-gradient(\n    to right,\n    var(--cn-primary-bright) 0%,\n    var(--cn-primary) var(--cn-range-pct, 50%),\n    var(--cn-surface-3) var(--cn-range-pct, 50%),\n    var(--cn-surface-3) 100%\n  ) !important;\n  outline: none;\n  cursor: pointer;\n  margin: 0;\n  border: none;\n}\n\n#cn_app .cn-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--cn-surface);\n  border: 2px solid var(--cn-primary);\n  box-shadow: 0 1px 3px rgba(16, 42, 28, 0.25);\n  cursor: pointer;\n}\n\n#cn_app .cn-range::-moz-range-thumb {\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--cn-surface);\n  border: 2px solid var(--cn-primary);\n  box-shadow: 0 1px 3px rgba(16, 42, 28, 0.25);\n  cursor: pointer;\n}\n\n#cn_app .cn-range::-moz-range-track {\n  background: transparent;\n  border: 0;\n}\n\n#cn_app .range-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n#cn_app .range-val {\n  font-weight: 600;\n  color: var(--cn-primary);\n  min-width: 36px;\n  text-align: right;\n  font-size: 14px;\n}\n\n#cn_app .range-num {\n  width: 72px;\n  flex-shrink: 0;\n  text-align: center;\n  font-weight: 600;\n  color: var(--cn-primary);\n}\n\n#cn_app .range-num::-webkit-inner-spin-button {\n  opacity: 1;\n}\n\n#cn_app .prompt-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  height: 100%;\n  overflow: hidden;\n}\n\n#cn_app .prompt-head {\n  margin-bottom: -1px;\n  position: relative;\n  z-index: 2;\n}\n\n#cn_app .prompt-split {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 16px;\n  align-items: start;\n}\n\n#cn_app .preset-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n#cn_app .preset-list__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 9px 12px;\n  height: 46px;\n  flex-wrap: nowrap;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface);\n  color: var(--cn-text-2);\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n#cn_app .preset-list__item:hover {\n  border-color: var(--cn-primary-hover);\n  color: var(--cn-text);\n}\n\n#cn_app .preset-list__item--active {\n  border-color: var(--cn-primary);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-weight: 500;\n}\n\n#cn_app .preset-list__item--selected {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n  color: var(--cn-primary-active);\n  box-shadow: inset 0 0 0 1px var(--cn-primary);\n}\n\n#cn_app .preset-list__name {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .preset-list__name-text {\n  flex: 0 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .preset-list__card {\n  flex: 0 0 auto;\n  color: var(--cn-primary);\n  font-size: 12px;\n  margin-right: 2px;\n}\n\n#cn_app .preset-list__default {\n  flex: 0 0 auto;\n  color: var(--cn-warn);\n  font-size: 12px;\n}\n\n#cn_app .preset-list__count {\n  flex: 0 0 auto;\n  font-size: 11px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .preset-list__item--bound {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n}\n\n#cn_app .preset-list__badge {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border-radius: var(--cn-radius-pill);\n  padding: 1px 8px;\n}\n\n#cn_app .prompt-editor__desc {\n  color: var(--cn-text-3);\n  font-size: 12px;\n  font-weight: 400;\n  flex: 1;\n  min-width: 0;\n}\n\n#cn_app .prompt-editor__title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n#cn_app .block-list {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .block {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface-2);\n  overflow: hidden;\n}\n\n#cn_app .block--ghost {\n  opacity: 0.4;\n  border-style: dashed;\n  border-color: var(--cn-primary);\n}\n\n#cn_app .block-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-bottom: 1px solid var(--cn-border);\n  background: var(--cn-surface);\n}\n\n#cn_app .block-head__grip {\n  color: var(--cn-text-3);\n  font-size: 14px;\n  cursor: grab;\n}\n\n#cn_app .block-head__grip:active {\n  cursor: grabbing;\n}\n\n#cn_app .block-head__name {\n  flex: 1;\n  height: 28px;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n#cn_app .block-segs {\n  min-height: 48px;\n  padding: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n#cn_app .block-add {\n  display: flex;\n  gap: 4px;\n  padding: 6px 8px 8px;\n  border-top: 1px solid var(--cn-border);\n  background: var(--cn-surface);\n}\n\n#cn_app .block-add-btn {\n  margin-top: 14px;\n}\n\n#cn_app .seg-add-row {\n  display: flex;\n  gap: 8px;\n  margin-top: 14px;\n}\n\n#cn_app .seg-item {\n  margin-bottom: 10px;\n  padding: 10px 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface-2);\n  transition:\n    box-shadow var(--cn-dur-fast) var(--cn-ease),\n    border-color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .seg-item:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .seg-item:hover {\n  border-color: var(--cn-primary-hover);\n  box-shadow: 0 1px 4px rgba(18, 130, 82, 0.12);\n}\n\n#cn_app .seg-item--ghost {\n  opacity: 0.4;\n  border-style: dashed;\n  border-color: var(--cn-primary);\n}\n\n#cn_app .seg-item__bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n#cn_app .seg-item__grip {\n  color: var(--cn-text-3);\n  font-size: 14px;\n  cursor: grab;\n}\n\n#cn_app .seg-item__grip:active {\n  cursor: grabbing;\n}\n\n#cn_app .seg-item__role {\n  height: 22px;\n  padding: 0 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: 11px;\n  background: var(--cn-surface);\n  color: var(--cn-text-2);\n  font-size: 11px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.5px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n#cn_app .seg-item__role:hover {\n  border-color: var(--cn-primary);\n  color: var(--cn-primary);\n}\n\n#cn_app .seg-item__name {\n  flex: 1;\n  min-width: 0;\n  height: 28px;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n#cn_app .seg-item__seq {\n  flex: 0 0 auto;\n  font-size: 12px;\n  color: var(--cn-primary);\n  font-weight: 600;\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n}\n\n#cn_app .seg-item__edit {\n  display: block;\n  width: 100%;\n  min-height: 120px;\n  padding: 8px 11px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface);\n  color: var(--cn-text);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.6;\n  white-space: pre-wrap;\n  word-wrap: break-word;\n  outline: none;\n  transition:\n    border-color 0.15s ease,\n    box-shadow 0.15s ease;\n  box-sizing: border-box;\n  overflow: hidden;\n  max-height: 320px;\n}\n\n#cn_app .seg-item__edit:focus-within {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .seg-var {\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border: 1px solid var(--cn-primary);\n  border-radius: 3px;\n  padding: 0 4px;\n  font-weight: 600;\n  cursor: help;\n}\n\n#cn_app .seg-var:hover {\n  background: var(--cn-primary);\n  color: #fff;\n}\n\n#cn_app .seg-item__edit .cm-editor {\n  background: transparent;\n  color: inherit;\n  height: 100%;\n}\n\n#cn_app .seg-item__edit .cm-scroller {\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n#cn_app .seg-item__edit .cm-content {\n  padding: 0;\n  caret-color: var(--cn-primary);\n  min-height: 104px;\n}\n\n#cn_app .seg-item__edit .cm-focused {\n  outline: none;\n}\n\n#cn_app .prompt-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n#cn_app .prompt-foot__hint {\n  color: var(--cn-text-3);\n  font-size: 12px;\n  line-height: 1.6;\n}\n\n#cn_app .prompt-foot__hint code {\n  padding: 1px 5px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 11px;\n}\n\n#cn_app .prompt-wrap {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  min-height: 0;\n}\n\n#cn_app .prompt-wrap .prompt-head {\n  margin: 0;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--cn-border);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  align-items: flex-start;\n}\n\n#cn_app .prompt-wrap .prompt-split {\n  flex: 1;\n  min-height: 0;\n  padding: 16px;\n  gap: 16px;\n  overflow: hidden;\n  align-items: stretch;\n  grid-template-rows: minmax(0, 1fr);\n}\n\n#cn_app .prompt-side {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: hidden;\n}\n\n#cn_app .prompt-editor {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: hidden;\n}\n\n#cn_app .prompt-editor .cn-card__head {\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--cn-border);\n  margin-bottom: 16px;\n}\n\n#cn_app .prompt-side .cn-card__head {\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--cn-border);\n  margin-bottom: 12px;\n}\n\n#cn_app .prompt-side .cn-card__body {\n  padding: 0;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .prompt-editor .cn-card__body {\n  padding: 0;\n  flex: 1;\n  min-height: 0;\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n}\n\n#cn_app .prompt-editor .cn-card__body.template-editor-body {\n  overflow-y: auto;\n  overflow-x: hidden;\n}\n\n#cn_app .cn-modal-mask {\n  position: fixed;\n  inset: 0;\n  z-index: var(--cn-z-modal);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(14, 35, 24, 0.45);\n  backdrop-filter: blur(4px);\n}\n\n#cn_app .cn-modal {\n  width: 90vw;\n  max-width: 1100px;\n  height: 90vh;\n  max-height: 800px;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n}\n\n#cn_app .cn-modal__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .cn-modal__code {\n  margin: 0;\n  padding: 20px;\n  overflow: auto;\n  background: var(--cn-ink);\n  color: var(--cn-ink-text);\n  font-family: var(--cn-font-mono);\n  font-size: 13px;\n  line-height: 1.7;\n  white-space: pre-wrap;\n  word-break: break-word;\n  flex: 1;\n  min-height: 0;\n}\n\n#cn_app .cn-modal--md {\n  width: min(560px, 92vw);\n  max-height: 80vh;\n  height: auto;\n}\n\n#cn_app .cn-modal__body {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n#cn_app .cn-modal-option {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 4px;\n  width: 100%;\n  padding: 12px 16px;\n  background: var(--cn-surface-3);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-lg);\n  cursor: pointer;\n  text-align: left;\n  transition:\n    border-color 0.15s ease,\n    background 0.15s ease;\n}\n\n#cn_app .cn-modal-option:hover {\n  border-color: var(--cn-primary);\n  background: var(--cn-primary-mist);\n}\n\n#cn_app .cn-modal-option__label {\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .cn-modal-option__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .cn-modal-option__hint {\n  font-size: 12px;\n  color: var(--cn-danger);\n}\n\n#cn_app .cn-modal-option--disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n#cn_app .cn-modal-option--disabled:hover {\n  border-color: var(--cn-border);\n  background: var(--cn-surface-3);\n}\n\n#cn_app .var-card {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface);\n}\n\n#cn_app .var-card__tag {\n  flex: 0 0 auto;\n  font-family: var(--cn-font-mono);\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border: 1px solid var(--cn-primary);\n  border-radius: 4px;\n  padding: 2px 6px;\n  white-space: nowrap;\n}\n\n#cn_app .var-card__desc {\n  flex: 1;\n  font-size: 13px;\n  line-height: 1.5;\n  color: var(--cn-text-2);\n}\n\n#cn_app .var-card__copy {\n  flex: 0 0 auto;\n}\n\n#cn_app .model-picker-modal {\n  width: 90vw;\n  max-width: 520px;\n  height: auto;\n  max-height: 70vh;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n}\n\n#cn_app .model-picker__search {\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n}\n\n#cn_app .model-picker__list {\n  overflow-y: auto;\n  padding: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#cn_app .model-picker__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 100%;\n  padding: 10px 14px;\n  border: none;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text);\n  font-size: 14px;\n  text-align: left;\n  cursor: pointer;\n  transition: background 0.1s;\n}\n\n#cn_app .model-picker__item:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .model-picker__item--picked {\n  background: var(--cn-primary-soft);\n  font-weight: 500;\n}\n\n#cn_app .model-picker__name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .model-picker__check {\n  color: var(--cn-primary);\n  font-size: 14px;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-btn--danger {\n  background: var(--cn-danger) !important;\n  border-color: var(--cn-danger) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-btn--danger:hover:not(:disabled) {\n  background: #c13a3a !important;\n  border-color: #c13a3a !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog-mask {\n  position: fixed;\n  inset: 0;\n  z-index: var(--cn-z-dialog);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(14, 35, 24, 0.45);\n  backdrop-filter: blur(4px);\n  opacity: 0;\n  transition: opacity var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog-mask--show {\n  opacity: 1;\n}\n\n#cn_app .cn-dialog {\n  position: relative;\n  width: min(420px, 85vw);\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n  transform: scale(0.96);\n  opacity: 0;\n  transition: opacity var(--cn-dur) var(--cn-ease), transform var(--cn-dur) var(--cn-ease);\n}\n\n#cn_app .cn-dialog-mask--show .cn-dialog {\n  transform: scale(1);\n  opacity: 1;\n}\n\n#cn_app .cn-dialog__bar {\n  position: absolute;\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: 4px;\n  background: var(--cn-primary);\n}\n\n#cn_app .cn-dialog--danger .cn-dialog__bar {\n  background: var(--cn-danger);\n}\n\n#cn_app .cn-dialog__hd {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 14px 16px 14px 20px;\n  border-bottom: 1px solid var(--cn-border);\n}\n\n#cn_app .cn-dialog__brand-ico {\n  color: var(--cn-primary);\n  font-size: 16px;\n}\n\n#cn_app .cn-dialog--danger .cn-dialog__brand-ico {\n  color: var(--cn-danger);\n}\n\n#cn_app .cn-dialog__brand {\n  font-size: 13px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n  letter-spacing: 0.5px;\n}\n\n#cn_app .cn-dialog__title {\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--cn-text);\n  margin-left: auto;\n}\n\n#cn_app .cn-dialog__close {\n  margin-left: 4px;\n  color: var(--cn-text-3);\n  background: transparent;\n  border: none;\n  cursor: pointer;\n  font-size: 14px;\n  padding: 2px 4px;\n  line-height: 1;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog__close:hover {\n  color: var(--cn-text);\n}\n\n#cn_app .cn-dialog__body {\n  padding: 16px 20px;\n  color: var(--cn-text-2);\n  font-size: 14px;\n  line-height: 1.6;\n  white-space: pre-wrap;\n}\n\n#cn_app .cn-dialog__field {\n  margin-top: 14px;\n}\n\n#cn_app .cn-dialog--form {\n  width: min(480px, 92vw);\n}\n\n#cn_app .cn-dialog__body--form {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n#cn_app .cn-dialog__field-label {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n  letter-spacing: 0.2px;\n}\n\n#cn_app .cn-dialog__body--form .cn-dialog__field {\n  width: 100%;\n  margin-top: 0;\n  box-sizing: border-box;\n}\n\n#cn_app .cn-dialog__field-hint {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.4;\n}\n\n#cn_app .cn-dialog__foot {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 12px 20px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .cn-dialog__foot .cn-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 15px;\n  border: 1px solid var(--cn-primary) !important;\n  border-radius: var(--cn-radius-sm);\n  background: transparent !important;\n  color: var(--cn-primary-hover) !important;\n  font-size: 14px;\n  cursor: pointer;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog__foot .cn-btn:hover {\n  background: var(--cn-primary-soft) !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--primary {\n  background: var(--cn-primary) !important;\n  border-color: var(--cn-primary) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--primary:hover {\n  background: var(--cn-primary-hover) !important;\n  border-color: var(--cn-primary-hover) !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--danger {\n  background: var(--cn-danger) !important;\n  border-color: var(--cn-danger) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--danger:hover {\n  background: #c13a3a !important;\n  border-color: #c13a3a !important;\n}\n\n.cn-has-recall .mes_text > :not(.cn-recall-host):not(#curEditTextarea) {\n  display: none;\n}\n\n.cn-recall-host {\n  display: block;\n}\n\n#cn_app .api-page {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 340px;\n  gap: 24px;\n  align-items: start;\n}\n\n#cn_app .api-group {\n  display: grid;\n  grid-template-columns: 180px minmax(0, 1fr);\n  gap: 12px;\n  min-width: 0;\n  align-items: start;\n}\n\n#cn_app .api-preset-list {\n  min-width: 0;\n}\n\n#cn_app .api-preset-list__body {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 8px;\n}\n\n#cn_app .api-preset-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 8px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  cursor: pointer;\n  text-align: left;\n  transition: background var(--cn-dur-fast) var(--cn-ease), color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-item:hover:not(:disabled) {\n  background: var(--cn-surface-2);\n}\n\n#cn_app .api-preset-item--active {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n  font-weight: 600;\n  border-color: var(--cn-border-green);\n}\n\n#cn_app .api-preset-item:disabled {\n  cursor: default;\n  opacity: 1;\n}\n\n#cn_app .api-preset-item__name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .api-preset-item__star {\n  color: var(--cn-primary);\n  font-size: 11px;\n  flex-shrink: 0;\n}\n\n#cn_app .api-preset-list__new {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  padding: 8px 10px;\n  border: 1px dashed var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  cursor: pointer;\n  margin-top: 4px;\n  transition: border-color var(--cn-dur-fast) var(--cn-ease), color var(--cn-dur-fast) var(--cn-ease), background var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-list__new:hover {\n  border-color: var(--cn-primary);\n  color: var(--cn-primary);\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .api-preset-list__del {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 10px;\n  border: none;\n  background: transparent;\n  color: var(--cn-text-3);\n  font-size: 12px;\n  cursor: pointer;\n  text-align: left;\n  margin-top: 2px;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-list__del:hover {\n  color: var(--cn-danger);\n}\n\n#cn_app .api-editor {\n  min-width: 0;\n}\n\n#cn_app .cn-input--nospin::-webkit-outer-spin-button,\n#cn_app .cn-input--nospin::-webkit-inner-spin-button {\n  -webkit-appearance: none;\n  margin: 0;\n}\n\n#cn_app .cn-input--nospin {\n  -moz-appearance: textfield;\n  appearance: textfield;\n}\n\n#cn_app .api-head-desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 400;\n}\n\n#cn_app .api-vector .cn-card__head > span:first-child {\n  white-space: nowrap;\n  flex-shrink: 0;\n}\n\n#cn_app .api-vector .api-head-desc {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  min-width: 0;\n}\n\n#cn_app .api-section-divider {\n  border-top: 1px solid var(--cn-border);\n  margin: 14px 0;\n}\n\n#cn_app .api-form-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 0 16px;\n}\n\n#cn_app .api-sampling-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 0 16px;\n}\n\n#cn_app .api-advanced-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: transparent;\n  border: none;\n  cursor: pointer;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  padding: 4px 0;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-advanced-toggle:hover {\n  color: var(--cn-primary);\n}\n\n#cn_app .api-advanced-toggle__icon {\n  font-size: 10px;\n  transition: transform var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-advanced-toggle__icon--open {\n  transform: rotate(90deg);\n}\n\n#cn_app .api-advanced {\n  padding-top: 8px;\n}\n\n#cn_app .api-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  border-top: 1px solid var(--cn-border);\n  margin-top: 14px;\n  padding-top: 14px;\n}\n\n#cn_app .model-row {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n\n#cn_app .model-select {\n  margin-top: 6px;\n  width: 100%;\n}\n\n@media (max-width: 900px) {\n  #cn_app .api-page {\n    grid-template-columns: 1fr;\n  }\n  #cn_app .api-group {\n    grid-template-columns: 1fr;\n  }\n  #cn_app .mf-page {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .welcome-root {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n\n#cn_app .welcome-hero {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 22px 24px;\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow);\n  overflow: hidden;\n}\n\n#cn_app .welcome-hero::after {\n  content: '';\n  position: absolute;\n  top: -130px;\n  right: -90px;\n  width: 380px;\n  height: 300px;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, rgba(53, 179, 122, 0.14), transparent);\n  pointer-events: none;\n}\n\n#cn_app .welcome-hero__left {\n  min-width: 0;\n  position: relative;\n  z-index: 1;\n}\n\n#cn_app .welcome-hero__title {\n  margin: 0 0 6px 0;\n  font-size: 26px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  background: var(--cn-grad-primary);\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n\n#cn_app .welcome-hero__sub {\n  margin: 0;\n  font-size: 13px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .welcome-hero__actions {\n  display: flex;\n  gap: 8px;\n  flex-shrink: 0;\n  position: relative;\n  z-index: 1;\n}\n\n#cn_app .welcome-stats {\n  display: grid;\n  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr);\n  gap: 14px;\n}\n\n#cn_app .welcome-stat {\n  display: grid;\n  grid-template-columns: 44px minmax(0, 1fr);\n  grid-template-rows: auto auto;\n  column-gap: 12px;\n  align-items: center;\n  padding: 14px 16px;\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow);\n}\n\n#cn_app .welcome-stat__icon {\n  grid-row: 1 / 3;\n  width: 44px;\n  height: 44px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n\n#cn_app .welcome-stat__num {\n  font-family: var(--cn-font-mono);\n  font-size: 22px;\n  font-weight: 700;\n  color: var(--cn-text);\n  line-height: 1.1;\n  word-break: break-all;\n}\n\n#cn_app .welcome-stat__num--text {\n  font-family: var(--cn-font);\n  font-size: 15px;\n  font-weight: 600;\n}\n\n#cn_app .welcome-stat__label {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  margin-top: 3px;\n}\n\n#cn_app .welcome-panels {\n  display: grid;\n  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);\n  gap: 14px;\n  align-items: start;\n}\n\n#cn_app .welcome-badge {\n  padding: 2px 10px;\n  border-radius: 999px;\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-family: var(--cn-font-mono);\n  font-size: 12px;\n  font-weight: 600;\n}\n\n#cn_app .welcome-step {\n  display: grid;\n  grid-template-columns: 28px minmax(0, 1fr) auto;\n  gap: 12px;\n  align-items: center;\n  padding: 11px 16px;\n}\n\n#cn_app .welcome-step + .welcome-step {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .welcome-step__bead {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background: var(--cn-surface-3);\n  color: var(--cn-text-3);\n  font-family: var(--cn-font-mono);\n  font-size: 12px;\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n#cn_app .welcome-step--ok .welcome-step__bead {\n  background: var(--cn-grad-primary);\n  color: #fff;\n  box-shadow: var(--cn-shadow-pill);\n}\n\n#cn_app .welcome-step__body {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n#cn_app .welcome-step__name {\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .welcome-step__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .welcome-step__status {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  white-space: nowrap;\n}\n\n#cn_app .welcome-step--ok .welcome-step__status {\n  color: var(--cn-primary);\n  font-weight: 600;\n}\n\n#cn_app .welcome-health-item {\n  display: grid;\n  grid-template-columns: 32px minmax(0, 1fr) auto;\n  gap: 12px;\n  align-items: center;\n  padding: 12px 16px;\n}\n\n#cn_app .welcome-health-item + .welcome-health-item {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .welcome-health-item__icon {\n  width: 32px;\n  height: 32px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  color: var(--cn-text-3);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n}\n\n#cn_app .welcome-health-item--ok .welcome-health-item__icon {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n}\n\n#cn_app .welcome-health-item--warn .welcome-health-item__icon {\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n}\n\n#cn_app .welcome-health-item__body {\n  min-width: 0;\n}\n\n#cn_app .welcome-health-item__body strong {\n  display: block;\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .welcome-health-item__body p {\n  margin: 2px 0 0;\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n@media (max-width: 900px) {\n  #cn_app .welcome-panels {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (max-width: 720px) {\n  #cn_app .welcome-stats {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .cn-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  color: var(--cn-text);\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .cn-check input[type='checkbox'] {\n  appearance: auto;\n  -webkit-appearance: auto;\n  background: transparent !important;\n  accent-color: var(--cn-primary);\n  width: 16px;\n  height: 16px;\n  cursor: pointer;\n  margin: 0;\n}\n\n#cn_app .cn-switch {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .cn-switch input[type='checkbox'] {\n  display: none;\n}\n\n#cn_app .cn-switch__track {\n  width: 36px;\n  height: 20px;\n  border-radius: 10px;\n  background: var(--cn-border-strong);\n  position: relative;\n  transition: background 0.2s;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-switch__track::after {\n  content: '';\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  transition: transform var(--cn-dur) var(--cn-ease-pill);\n}\n\n#cn_app .cn-switch input:checked + .cn-switch__track {\n  background: var(--cn-grad-primary);\n}\n\n#cn_app .cn-switch input:checked + .cn-switch__track::after {\n  transform: translateX(16px);\n}\n\n#cn_app .cn-switch__label {\n  font-size: 13px;\n  color: var(--cn-text-2);\n}\n\n#cn_app .api-switch-group {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  margin-top: 14px;\n}\n\n#cn_app .tpl-table-card {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  margin-bottom: 10px;\n  overflow: hidden;\n  flex-shrink: 0;\n}\n\n#cn_app .tpl-table-card--active {\n  border-color: var(--cn-primary);\n}\n\n#cn_app .tpl-table-card--disabled {\n  opacity: 0.6;\n}\n\n#cn_app .tpl-table-card--disabled .tpl-table-card__head {\n  background: var(--cn-surface-2);\n}\n\n#cn_app .tpl-table-card__badge {\n  font-size: 11px;\n  padding: 1px 6px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-danger-soft);\n  color: var(--cn-danger);\n  font-weight: 600;\n}\n\n#cn_app .tpl-table-card__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 42px;\n  padding: 10px 12px;\n  background: var(--cn-surface-2);\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .tpl-table-card--active .tpl-table-card__head {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .tpl-table-card__name {\n  font-weight: 600;\n  font-size: 14px;\n  color: var(--cn-text);\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .tpl-table-card__meta {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .tpl-table-card__body {\n  padding: 12px 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n#cn_app .template-editor-body {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .template-editor-empty {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 12px;\n  padding: 40px 20px;\n  color: var(--cn-text-3);\n  font-size: 14px;\n}\n\n#cn_app .tpl-row {\n  display: flex;\n  gap: 12px;\n}\n\n#cn_app .tpl-field {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  transition: max-width 0.2s var(--cn-ease), margin 0.2s var(--cn-ease), opacity 0.2s var(--cn-ease);\n}\n\n#cn_app .tpl-field--hidden {\n  max-width: 0 !important;\n  min-width: 0 !important;\n  padding: 0 !important;\n  margin-left: 0 !important;\n  margin-right: 0 !important;\n  overflow: hidden;\n  opacity: 0;\n}\n\n#cn_app .tpl-row--inject {\n  row-gap: 8px;\n  column-gap: 0;\n}\n\n#cn_app .tpl-row--inject .tpl-field {\n  margin-left: 6px;\n  margin-right: 6px;\n  max-width: 200px;\n}\n\n#cn_app .tpl-row--inject .tpl-field:first-child {\n  margin-left: 0;\n}\n\n#cn_app .tpl-row--inject .tpl-field:last-child {\n  margin-right: 0;\n}\n\n#cn_app .keyword-editor-pane {\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  box-shadow: inset 0 1px 3px rgba(16, 42, 28, 0.06);\n  padding: 12px;\n  height: 56vh;\n  overflow-y: auto;\n}\n\n#cn_app .tpl-label {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n  height: 18px;\n  line-height: 18px;\n}\n\n#cn_app .tpl-section {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 4px 0;\n}\n\n#cn_app .tpl-section__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n#cn_app .tpl-textarea {\n  width: 100%;\n  min-height: 48px;\n  resize: vertical;\n}\n\n#cn_app .tpl-cols {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  overflow: hidden;\n}\n\n#cn_app .tpl-col-head,\n#cn_app .tpl-col-row {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 6px 8px;\n}\n\n#cn_app .tpl-col-head {\n  background: var(--cn-surface-2);\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n}\n\n#cn_app .tpl-col-row {\n  border-bottom: 1px solid var(--cn-surface-2);\n}\n\n#cn_app .tpl-col-row:last-child {\n  border-bottom: none;\n}\n\n#cn_app .tpl-col-cell {\n  font-size: 13px;\n}\n\n#cn_app .tpl-col-cell.name {\n  width: 128px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.type {\n  width: 76px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.flags {\n  width: 96px;\n  flex-shrink: 0;\n  display: flex;\n  gap: 5px;\n  align-items: center;\n}\n#cn_app .tpl-col-cell.note {\n  flex: 1;\n  min-width: 90px;\n}\n#cn_app .tpl-col-cell.del {\n  width: 28px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.role {\n  width: 92px;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-btn--xs {\n  padding: 0 4px;\n  height: 22px;\n  font-size: 11px;\n  border-radius: 3px;\n  line-height: 20px;\n}\n\n#cn_app .prompt-empty {\n  padding: 20px;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .prompt-side-foot {\n  display: flex;\n  gap: 6px;\n  padding: 10px 12px;\n  border-top: 1px solid var(--cn-border);\n  flex-shrink: 0;\n  margin-top: auto;\n}\n\n@media (max-width: 720px) {\n  #cn_app .prompt-split {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .cn-menu__spacer {\n  flex: 1;\n}\n\n#cn_app .cn-menu__item--debug {\n  margin-top: auto;\n}\n\n#cn_app .debug-page {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n}\n\n#cn_app .debug-panel {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  overflow: hidden;\n}\n\n#cn_app .debug-toolbar {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n\n#cn_app .debug-toolbar__select {\n  width: auto;\n  min-width: 80px;\n}\n\n#cn_app .debug-toolbar__search {\n  flex: 1;\n  min-width: 120px;\n}\n\n#cn_app .debug-toolbar__hint {\n  display: flex;\n  gap: 16px;\n  font-size: 11px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .debug-log-list {\n  flex: 1;\n  overflow-y: auto;\n  font-family: 'Consolas', 'Courier New', monospace;\n  font-size: 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: 6px;\n  background: var(--cn-bg);\n}\n\n#cn_app .debug-log-row {\n  display: grid;\n  grid-template-columns: 90px 44px 80px 1fr auto;\n  padding: 3px 8px;\n  border-bottom: 1px solid var(--cn-border);\n  align-items: baseline;\n  gap: 4px;\n}\n\n#cn_app .debug-log-row:last-child {\n  border-bottom: none;\n}\n\n#cn_app .debug-log-row--error {\n  background: rgba(214, 69, 69, 0.07);\n}\n\n#cn_app .debug-log-row--warn {\n  background: rgba(201, 122, 16, 0.05);\n}\n\n#cn_app .debug-log-row__time {\n  color: var(--cn-text-3);\n  white-space: nowrap;\n}\n\n#cn_app .debug-log-row__level {\n  font-weight: 600;\n  font-size: 10px;\n  padding: 1px 4px;\n  border-radius: 3px;\n  text-align: center;\n}\n\n#cn_app .debug-log-row__level--error {\n  color: var(--cn-danger);\n  background: rgba(214, 69, 69, 0.12);\n}\n\n#cn_app .debug-log-row__level--warn {\n  color: var(--cn-warn);\n  background: rgba(201, 122, 16, 0.12);\n}\n\n#cn_app .debug-log-row__tag {\n  color: var(--cn-primary);\n}\n\n#cn_app .debug-log-row__msg {\n  color: var(--cn-text);\n  word-break: break-all;\n}\n\n#cn_app .debug-status-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px;\n}\n\n@media (max-width: 860px) {\n  #cn_app .debug-status-grid {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .debug-status-item {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 6px 0;\n}\n\n#cn_app .debug-status-item + .debug-status-item {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .debug-status-item__label {\n  color: var(--cn-text-2);\n  font-size: 13px;\n}\n\n#cn_app .debug-status-item__value {\n  color: var(--cn-text);\n  font-size: 13px;\n  font-weight: 500;\n}\n\n#cn_app .debug-ok {\n  color: var(--cn-primary) !important;\n}\n\n#cn_app .debug-err {\n  color: var(--cn-danger) !important;\n}\n\n#cn_app .debug-status-actions {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding-top: 8px;\n}\n\n#cn_app .debug-status-empty {\n  padding: 20px 0;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .debug-log-row--debug {\n  background: rgba(128, 128, 128, 0.04);\n}\n\n#cn_app .debug-log-row__level--debug {\n  color: var(--cn-text-3);\n  background: rgba(128, 128, 128, 0.12);\n}\n\n#cn_app .debug-log-row__trace {\n  padding: 1px 6px;\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n#cn_app .debug-toolbar__debug {\n  margin-left: auto;\n}\n\n#cn_app .cn-switch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  user-select: none;\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n\n#cn_app .cn-switch__input {\n  position: absolute;\n  opacity: 0;\n  width: 0;\n  height: 0;\n  margin: 0;\n  pointer-events: none;\n}\n\n#cn_app .cn-switch__track {\n  position: relative;\n  display: inline-block;\n  width: 36px;\n  height: 20px;\n  border-radius: 10px;\n  background: rgba(128, 128, 128, 0.35);\n  transition: background-color 0.2s;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-switch__knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  transition: transform 0.2s;\n}\n\n#cn_app .cn-switch__input:checked + .cn-switch__track {\n  background: var(--cn-primary);\n}\n\n#cn_app .cn-switch__input:checked + .cn-switch__track .cn-switch__knob {\n  transform: translateX(16px);\n}\n\n#cn_app .cn-switch__text {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  white-space: nowrap;\n}\n\n#cn_app .debug-log-row--clickable {\n  cursor: pointer;\n}\n\n#cn_app .debug-log-row--expanded {\n  background: rgba(18, 130, 82, 0.05);\n}\n\n#cn_app .debug-log-expand {\n  grid-column: 1 / -1;\n  padding: 6px 8px 8px;\n  border-top: 1px dashed var(--cn-border);\n  background: var(--cn-bg);\n}\n\n#cn_app .debug-log-expand__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 11px;\n  color: var(--cn-text-2);\n  margin-bottom: 6px;\n}\n\n#cn_app .debug-log-expand__head .cn-btn {\n  margin-left: auto;\n}\n\n#cn_app .debug-log-expand__empty {\n  font-size: 11px;\n  color: var(--cn-text-3);\n  padding: 4px 0;\n}\n\n#cn_app .debug-trace-seg {\n  margin-bottom: 8px;\n  border: 1px solid var(--cn-border);\n  border-radius: 4px;\n  overflow: hidden;\n}\n\n#cn_app .debug-trace-seg__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 4px 8px;\n  background: rgba(128, 128, 128, 0.06);\n  font-size: 11px;\n}\n\n#cn_app .debug-trace-seg__role {\n  font-weight: 600;\n  text-transform: uppercase;\n  font-size: 10px;\n  padding: 1px 6px;\n  border-radius: 3px;\n  color: #fff;\n}\n\n#cn_app .debug-trace-seg--system .debug-trace-seg__role {\n  background: #5b7a9e;\n}\n\n#cn_app .debug-trace-seg--user .debug-trace-seg__role {\n  background: var(--cn-primary);\n}\n\n#cn_app .debug-trace-seg--assistant .debug-trace-seg__role {\n  background: #8a5e9e;\n}\n\n#cn_app .debug-trace-seg__len {\n  color: var(--cn-text-3);\n}\n\n#cn_app .debug-trace-seg__head .cn-btn {\n  margin-left: auto;\n}\n\n#cn_app .debug-trace-seg__pre {\n  margin: 0;\n  padding: 8px;\n  max-height: 320px;\n  overflow: auto;\n  font-family: 'Consolas', 'Courier New', monospace;\n  font-size: 12px;\n  white-space: pre-wrap;\n  word-break: break-all;\n  color: var(--cn-text);\n}\n\n#cn_app .preset-list,\n#cn_app .template-editor-body,\n#cn_app .table-row-grid,\n#cn_app .chronicle-list,\n#cn_app .block-list {\n  position: relative;\n}\n\n#cn_app .cn-route-enter-active,\n#cn_app .cn-route-leave-active {\n  transition: opacity var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-route-enter-from,\n#cn_app .cn-route-leave-to {\n  opacity: 0;\n}\n\n#cn_app .cn-modal-enter-active,\n#cn_app .cn-modal-leave-active {\n  transition: opacity var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .cn-modal-enter-from,\n#cn_app .cn-modal-leave-to {\n  opacity: 0;\n}\n#cn_app .cn-modal-enter-active .cn-modal,\n#cn_app .cn-modal-leave-active .cn-modal {\n  transition:\n    opacity var(--cn-dur) var(--cn-ease),\n    transform var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-modal-enter-from .cn-modal,\n#cn_app .cn-modal-leave-to .cn-modal {\n  opacity: 0;\n  transform: scale(0.96);\n}\n\n#cn_app .cn-input--error,\n#cn_app .cn-select--error,\n#cn_app .cn-textarea--error {\n  border-color: var(--cn-danger) !important;\n  box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.15) !important;\n}\n\n#cn_app .cn-fold-enter-active,\n#cn_app .cn-fold-leave-active {\n  transition:\n    opacity var(--cn-dur) var(--cn-ease),\n    transform var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-fold-enter-from {\n  opacity: 0;\n  transform: translateY(-6px);\n}\n#cn_app .cn-fold-leave-to {\n  opacity: 0;\n  transform: translateY(-4px);\n}\n\n#cn_app .cn-menu__section {\n  padding: 14px 12px 6px;\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 1px;\n  color: var(--cn-ink-text);\n}\n\n#cn_app .strategy-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  height: 100%;\n  overflow: hidden;\n}\n\n#cn_app .strategy-head {\n  padding: 12px;\n}\n\n#cn_app .strategy-body {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .strategy-body > .cn-card {\n  flex-shrink: 0;\n}\n\n#cn_app .strategy-section__head {\n  padding: 12px 16px 8px;\n}\n\n#cn_app .strategy-section__title {\n  font-size: 12px;\n  font-weight: 600;\n  letter-spacing: 1.5px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .strategy-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 16px;\n  padding: 11px 16px;\n}\n\n#cn_app .strategy-row + .strategy-row {\n  border-top: 1px solid var(--cn-surface-2);\n}\n\n#cn_app .strategy-row__text {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#cn_app .strategy-row__label {\n  font-size: 14px;\n  font-weight: 500;\n  color: var(--cn-text);\n}\n\n#cn_app .strategy-row__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .strategy-num {\n  width: 96px;\n}\n\n#cn_app .strategy-select {\n  width: 220px;\n}\n\n#cn_app .strategy-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 10px 16px 12px;\n  border-top: 1px solid var(--cn-surface-2);\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #cn_app *,\n  #cn_app *::before,\n  #cn_app *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n\n#cn_app .mf-page {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  gap: 16px;\n  align-items: start;\n}\n#cn_app .mf-left,\n#cn_app .mf-right {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n#cn_app .mf-card {\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  overflow: hidden;\n}\n#cn_app .mf-card__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  background: var(--cn-surface-2);\n}\n#cn_app .mf-card__title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .mf-card__icon {\n  color: var(--cn-primary);\n  font-size: 14px;\n}\n#cn_app .mf-card__actions {\n  display: flex;\n  gap: 4px;\n}\n#cn_app .mf-card__body {\n  padding: 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#cn_app .mf-stats {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 8px;\n}\n#cn_app .mf-stat {\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  padding: 10px 8px;\n  text-align: center;\n}\n#cn_app .mf-stat__num {\n  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;\n  font-size: 22px;\n  font-weight: 600;\n  color: var(--cn-primary);\n  line-height: 1.1;\n}\n#cn_app .mf-stat__label {\n  font-size: 11px;\n  color: var(--cn-text-3);\n  margin-top: 4px;\n}\n#cn_app .mf-table-wrap {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  overflow: hidden;\n}\n#cn_app .mf-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13px;\n}\n#cn_app .mf-table th {\n  background: var(--cn-surface-2);\n  color: var(--cn-text-3);\n  font-weight: 400;\n  text-align: left;\n  padding: 8px 12px;\n  font-size: 11px;\n  letter-spacing: 0.5px;\n}\n#cn_app .mf-table td {\n  padding: 8px 12px;\n  border-top: 1px solid var(--cn-border);\n  color: var(--cn-text);\n}\n#cn_app .mf-table__name {\n  font-weight: 500;\n}\n#cn_app .mf-table__display {\n  font-weight: 500;\n}\n#cn_app .mf-table__raw {\n  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;\n  font-size: 11px;\n  color: var(--cn-text-3);\n  margin-left: 6px;\n}\n#cn_app .mf-table__empty {\n  text-align: center;\n  color: var(--cn-text-3);\n  padding: 16px;\n}\n#cn_app .mf-tag {\n  display: inline-block;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 11px;\n  background: var(--cn-surface-2);\n  color: var(--cn-text-2);\n  border: 1px solid var(--cn-border);\n}\n#cn_app .mf-tag--chronicle {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  border-color: var(--cn-border-green);\n}\n#cn_app .mf-check {\n  display: inline-flex;\n  cursor: pointer;\n}\n#cn_app .mf-check input {\n  width: 16px;\n  height: 16px;\n  accent-color: var(--cn-primary);\n  cursor: pointer;\n}\n#cn_app .mf-badge {\n  font-size: 11px;\n  padding: 2px 10px;\n  border-radius: 999px;\n  font-weight: 500;\n}\n#cn_app .mf-badge--ok {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-badge--warn {\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n}\n#cn_app .mf-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n#cn_app .mf-field__label {\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-grid-2 {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 12px;\n}\n#cn_app .mf-field__hint {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n#cn_app .mf-range {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n#cn_app .mf-range__sep {\n  color: var(--cn-text-3);\n}\n#cn_app .mf-switch {\n  position: relative;\n  width: 36px;\n  height: 20px;\n}\n#cn_app .mf-switch input {\n  opacity: 0;\n  width: 0;\n  height: 0;\n}\n#cn_app .mf-switch__track {\n  position: absolute;\n  inset: 0;\n  background: var(--cn-border);\n  border-radius: 999px;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-switch__track::after {\n  content: '';\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  background: var(--cn-surface);\n  border-radius: 50%;\n  transition: transform var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-switch input:checked + .mf-switch__track {\n  background: var(--cn-grad-primary);\n}\n#cn_app .mf-switch input:checked + .mf-switch__track::after {\n  transform: translateX(16px);\n}\n#cn_app .mf-actions {\n  display: flex;\n  gap: 12px;\n  margin-top: 4px;\n}\n#cn_app .mf-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 14px;\n  border-radius: var(--cn-radius-sm);\n  font-size: 13px;\n  font-weight: 500;\n  border: 1px solid transparent;\n  transition: background var(--cn-dur-fast) var(--cn-ease), transform 0.05s;\n  cursor: pointer;\n}\n#cn_app .mf-btn:active:not(:disabled) {\n  transform: translateY(1px);\n}\n#cn_app .mf-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n#cn_app .mf-btn--primary {\n  background: var(--cn-grad-primary);\n  color: #fff !important;\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n#cn_app .mf-btn--primary:hover:not(:disabled) {\n  background: var(--cn-primary-hover);\n}\n#cn_app .mf-btn--danger {\n  background: var(--cn-surface);\n  border-color: var(--cn-danger);\n  color: var(--cn-text) !important;\n}\n#cn_app .mf-btn--danger:hover:not(:disabled) {\n  background: var(--cn-danger-soft);\n}\n#cn_app .mf-btn--secondary {\n  background: var(--cn-surface);\n  border-color: var(--cn-border);\n  color: var(--cn-text) !important;\n}\n#cn_app .mf-btn--secondary:hover:not(:disabled) {\n  background: var(--cn-surface-2);\n}\n#cn_app .mf-btn--text {\n  background: transparent;\n  padding: 4px 8px;\n  font-size: 12px;\n  color: var(--cn-primary) !important;\n}\n#cn_app .mf-icon--spin {\n  animation: mf-spin 1s linear infinite;\n}\n@keyframes mf-spin {\n  to { transform: rotate(360deg); }\n}\n#cn_app .mf-steps {\n  display: flex;\n  align-items: center;\n  gap: 0;\n}\n#cn_app .mf-step {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 4px;\n  flex-shrink: 0;\n}\n#cn_app .mf-step__dot {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 11px;\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  color: var(--cn-text-3);\n  transition: all var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-step--active .mf-step__dot {\n  background: var(--cn-primary);\n  border-color: var(--cn-primary);\n  color: #fff;\n}\n#cn_app .mf-step--done .mf-step__dot {\n  background: var(--cn-primary-soft);\n  border-color: var(--cn-primary);\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-step__label {\n  font-size: 11px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-step--active .mf-step__label {\n  color: var(--cn-primary-active);\n  font-weight: 500;\n}\n#cn_app .mf-step__line {\n  flex: 1;\n  height: 2px;\n  background: var(--cn-border);\n  margin: 0 6px 18px;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-step__line--done {\n  background: var(--cn-primary);\n}\n#cn_app .mf-progress {\n  height: 6px;\n  background: var(--cn-surface-2);\n  border-radius: 999px;\n  overflow: hidden;\n}\n#cn_app .mf-progress__bar {\n  height: 100%;\n  background: var(--cn-grad-primary);\n  border-radius: 999px;\n  transition: width 0.3s var(--cn-ease);\n}\n#cn_app .mf-progress__meta {\n  display: flex;\n  justify-content: space-between;\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-progress__error {\n  color: var(--cn-danger);\n}\n#cn_app .mf-result {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  padding: 8px 0;\n}\n#cn_app .mf-result--ok {\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-result--err {\n  color: var(--cn-danger);\n}\n";
+var theme_default = ":root {\n  --cn-z-app: 10000;\n  --cn-z-toast: 10010;\n  --cn-z-modal: 10020;\n  --cn-z-dialog: 10020;\n}\n\n#cn_app {\n  --cn-bg: #ecf3ee;\n  --cn-surface: #ffffff;\n  --cn-surface-2: #f2f7f4;\n  --cn-surface-3: #e6efe9;\n  --cn-primary-mist: #f0f9f4;\n  --cn-primary-soft: #def3e6;\n  --cn-border-green: #c9e9d6;\n  --cn-primary-bright: #35b37a;\n  --cn-primary: #128252;\n  --cn-primary-hover: #0d6c44;\n  --cn-primary-active: #0a5737;\n  --cn-primary-deep: #0f7a4d;\n  --cn-grad-primary: linear-gradient(135deg, #30b57a 0%, #15955f 50%, #0f7a4d 100%);\n  --cn-ink: #0e2318;\n  --cn-ink-2: #16311f;\n  --cn-ink-line: rgba(255, 255, 255, 0.08);\n  --cn-ink-text: #d7e6dc;\n  --cn-ink-text-2: #7f9c8b;\n  --cn-text: #1e2c24;\n  --cn-text-2: #54675c;\n  --cn-text-3: #8ca196;\n  --cn-border: #d8e4db;\n  --cn-border-strong: #c3d4c7;\n  --cn-danger: #d64545;\n  --cn-danger-soft: #fbeeee;\n  --cn-warn: #c97a10;\n  --cn-warn-soft: #fbf3e2;\n  --cn-radius: 10px;\n  --cn-radius-sm: 7px;\n  --cn-radius-lg: 14px;\n  --cn-radius-pill: 999px;\n  --cn-shadow: 0 1px 2px rgba(16, 42, 28, 0.05), 0 4px 14px -4px rgba(16, 42, 28, 0.08);\n  --cn-shadow-lift: 0 2px 6px rgba(16, 42, 28, 0.06), 0 16px 40px -12px rgba(16, 42, 28, 0.16);\n  --cn-shadow-pill: 0 2px 6px -1px rgba(12, 94, 60, 0.32);\n  --cn-ease: cubic-bezier(0.4, 0, 0.2, 1);\n  --cn-ease-pill: cubic-bezier(0.3, 1.35, 0.5, 1);\n  --cn-dur-fast: 0.15s;\n  --cn-dur: 0.22s;\n  --cn-dur-slow: 0.3s;\n  --cn-font:\n    'Segoe UI Variable Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,\n    'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei',\n    sans-serif;\n  --cn-font-mono:\n    ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'Sarasa Mono SC', Consolas, monospace;\n  color: var(--cn-text);\n  font-family: var(--cn-font);\n  font-size: 15px;\n  line-height: 1.5;\n}\n\n#cn_app,\n#cn_app * {\n  box-sizing: border-box;\n  text-shadow: none;\n}\n\n#cn_app button {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n  font: inherit;\n  color: var(--cn-text) !important;\n  background: var(--cn-surface);\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n\n#cn_app i {\n  font-size: inherit;\n  line-height: 1;\n  font-style: normal;\n  vertical-align: baseline;\n}\n\n#cn_app .cn-content i {\n  font-size: 0.85em;\n}\n\n#cn_app input,\n#cn_app select,\n#cn_app textarea {\n  appearance: none;\n  -webkit-appearance: none;\n  margin: 0;\n  font: inherit;\n  color: var(--cn-text);\n  background: var(--cn-surface);\n  border: none;\n  outline: none;\n  -webkit-tap-highlight-color: transparent;\n}\n\n#cn_app select option {\n  color: var(--cn-text) !important;\n  background: var(--cn-surface) !important;\n}\n\n#cn_app button:focus:not(:focus-visible),\n#cn_app input:focus:not(:focus-visible),\n#cn_app select:focus:not(:focus-visible),\n#cn_app textarea:focus:not(:focus-visible) {\n  outline: none;\n}\n\n#cn_app ul {\n  margin: 0;\n  padding: 0;\n}\n\n#cn_app a {\n  color: inherit;\n  text-decoration: none;\n}\n\n#cn_app h1,\n#cn_app h2,\n#cn_app h3,\n#cn_app h4,\n#cn_app h5,\n#cn_app h6 {\n  margin: 0;\n  font-size: inherit;\n  font-weight: inherit;\n}\n\n#cn_app label {\n  display: inline-block;\n  margin: 0;\n  font-weight: inherit;\n  cursor: inherit;\n}\n\n#cn_app .cn-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 15px;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface) !important;\n  color: var(--cn-text) !important;\n  font-size: 14px;\n  line-height: 1;\n  white-space: nowrap;\n  transition: all 0.15s ease;\n  user-select: none;\n}\n#cn_app .cn-btn:hover:not(:disabled) {\n  border-color: var(--cn-primary) !important;\n  color: var(--cn-primary) !important;\n}\n#cn_app .cn-btn:disabled {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n#cn_app .cn-btn--primary {\n  background: var(--cn-grad-primary) !important;\n  border-color: transparent !important;\n  color: #fff !important;\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n#cn_app .cn-btn--primary:hover:not(:disabled) {\n  background: var(--cn-primary-hover) !important;\n  border-color: transparent !important;\n  color: #fff !important;\n}\n#cn_app .cn-btn--sm {\n  height: 26px;\n  padding: 0 11px;\n  font-size: 13px;\n}\n#cn_app .cn-btn--text {\n  border-color: transparent !important;\n  background: transparent !important;\n  color: var(--cn-text-2) !important;\n}\n#cn_app .cn-btn--text:hover:not(:disabled) {\n  background: var(--cn-primary-soft) !important;\n  color: var(--cn-primary) !important;\n  border-color: transparent !important;\n}\n#cn_app .cn-btn--soft {\n  background: var(--cn-primary-soft) !important;\n  border-color: transparent !important;\n  color: var(--cn-primary-active) !important;\n}\n#cn_app .cn-btn--soft:hover:not(:disabled) {\n  background: var(--cn-primary) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-input,\n#cn_app .cn-select,\n#cn_app .cn-textarea {\n  display: block;\n  width: 100%;\n  height: 32px;\n  padding: 4px 11px;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface) !important;\n  color: var(--cn-text) !important;\n  font-size: 14px;\n  box-sizing: border-box;\n  transition:\n    border-color 0.15s ease,\n    box-shadow 0.15s ease;\n}\n#cn_app .cn-textarea {\n  height: auto;\n  min-height: 80px;\n  line-height: 1.5;\n  resize: vertical;\n}\n\n#cn_app .cn-input:disabled,\n#cn_app .cn-select:disabled,\n#cn_app .cn-textarea:disabled {\n  background: var(--cn-surface-2) !important;\n  color: var(--cn-text-3) !important;\n  cursor: not-allowed;\n  filter: none !important;\n}\n#cn_app .cn-input--locked {\n  background: var(--cn-surface-3) !important;\n  color: var(--cn-text-2) !important;\n  line-height: 24px;\n  cursor: default;\n  user-select: all;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#cn_app .cn-input:hover:not(:disabled),\n#cn_app .cn-select:hover:not(:disabled),\n#cn_app .cn-textarea:hover:not(:disabled) {\n  border-color: var(--cn-primary-hover) !important;\n}\n#cn_app .cn-input:focus,\n#cn_app .cn-select:focus,\n#cn_app .cn-textarea:focus {\n  border-color: var(--cn-primary) !important;\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16) !important;\n  outline: none !important;\n}\n#cn_app .cn-input::placeholder,\n#cn_app .cn-textarea::placeholder {\n  color: var(--cn-text-3) !important;\n  opacity: 1 !important;\n}\n#cn_app .cn-select {\n  margin: 0 !important;\n  padding-right: 28px;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238ca196' d='M8 11L3 6h10z'/%3E%3C/svg%3E\");\n  background-repeat: no-repeat;\n  background-position: right 10px center;\n  background-size: 12px;\n  cursor: pointer;\n}\n\n#cn_app .cn-card {\n  background: var(--cn-surface) !important;\n  border: 1px solid var(--cn-border) !important;\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow);\n  overflow: hidden;\n}\n#cn_app .cn-card__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 14px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .cn-card__body {\n  padding: 16px;\n}\n\n#cn_app .cn-field {\n  margin-bottom: 16px;\n}\n#cn_app .cn-field__label {\n  display: block;\n  margin-bottom: 6px;\n  color: var(--cn-text-2);\n  font-size: 14px;\n}\n\n#cn_app .cn-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13px;\n}\n#cn_app .cn-table th,\n#cn_app .cn-table td {\n  padding: 8px 12px;\n  border: 1px solid var(--cn-border) !important;\n  text-align: left;\n  white-space: nowrap;\n}\n#cn_app .cn-table th {\n  background: var(--cn-surface-2);\n  color: var(--cn-text-2);\n  font-weight: 600;\n  letter-spacing: 0.02em;\n}\n#cn_app .cn-table tbody tr:nth-child(even) {\n  background: var(--cn-surface-2);\n}\n#cn_app .cn-table tbody tr:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .cn-table__op {\n  width: 50px;\n  text-align: center;\n  white-space: nowrap;\n}\n\n#cn_app .cn-table__rownum {\n  width: 40px;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 12px;\n  white-space: nowrap;\n}\n\n#cn_app .tables-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .tables-toolbar {\n  display: flex;\n  gap: 8px;\n}\n\n#cn_app .table-wrap-card {\n  overflow: visible;\n}\n\n#cn_app .table-body {\n  background: var(--cn-surface);\n  overflow: hidden;\n}\n\n#cn_app .table-body__meta {\n  flex: 1;\n  color: var(--cn-text-3);\n  font-size: 12px;\n}\n\n#cn_app .table-body__foot {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .table-row-grid {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px;\n  padding: 16px;\n}\n\n#cn_app .table-row-card {\n  flex: 0 0 auto;\n  width: 340px;\n  max-width: 100%;\n}\n\n#cn_app .table-row-card__body {\n  padding: 14px 16px;\n}\n\n#cn_app .table-row-card__field {\n  margin-bottom: 10px;\n}\n\n#cn_app .table-row-card__field:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .table-row-card__label {\n  display: block;\n  margin-bottom: 4px;\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n}\n\n#cn_app .table-row-card__label-en {\n  font-weight: 400;\n  color: var(--cn-primary-active);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 11px;\n  margin-left: 6px;\n  opacity: 0.6;\n}\n\n#cn_app .table-row-card__value {\n  min-height: 28px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n#cn_app .table-row-card__value:focus {\n  background: var(--cn-surface);\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .table-row-card--editing {\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.2);\n}\n\n#cn_app .table-row-card__foot {\n  display: flex;\n  justify-content: flex-end;\n  gap: 6px;\n  padding: 6px 12px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .chronicle-item--editing {\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.2);\n}\n\n#cn_app .cell-edit {\n  min-width: 60px;\n  min-height: 20px;\n  padding: 2px 4px;\n  border-radius: var(--cn-radius-sm);\n  outline: none;\n  white-space: normal;\n  word-break: break-word;\n  cursor: text;\n  transition: background 0.15s ease;\n}\n\n#cn_app .cell-edit:empty::before {\n  content: '\\00a0';\n  display: inline;\n}\n\n#cn_app .cell-edit:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .cell-edit:focus {\n  background: var(--cn-surface);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .chronicle-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .chronicle-gen-off-tip {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 14px;\n  background: var(--cn-warn-soft);\n  border: 1px solid var(--cn-warn);\n  border-radius: var(--cn-radius-sm);\n  color: var(--cn-warn);\n  font-size: 13px;\n}\n#cn_app .chronicle-gen-off-tip i {\n  color: var(--cn-warn);\n}\n\n#cn_app .chronicle-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n\n#cn_app .chronicle-toolbar__search {\n  flex: 1;\n  max-width: 360px;\n  height: 32px;\n}\n\n#cn_app .chronicle-toolbar__count {\n  flex: 1;\n  text-align: right;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .chronicle-list {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n#cn_app .chronicle-item__key {\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-weight: 700;\n  color: var(--cn-primary-active);\n}\n\n#cn_app .chronicle-fields {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n  margin-bottom: 12px;\n}\n\n#cn_app .chronicle-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n\n#cn_app .chronicle-field--full {\n  margin-bottom: 12px;\n}\n\n#cn_app .chronicle-field:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .chronicle-field__label {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n}\n\n#cn_app .chronicle-field__value {\n  min-height: 32px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n#cn_app .chronicle-field__value:focus {\n  background: var(--cn-surface);\n  border-color: var(--cn-primary);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .chronicle-iw-list {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 6px 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n}\n\n#cn_app .chronicle-iw-item {\n  display: flex;\n  gap: 8px;\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n#cn_app .chronicle-iw-item__label {\n  flex-shrink: 0;\n  min-width: 96px;\n  font-weight: 600;\n  color: var(--cn-primary-deep);\n}\n\n#cn_app .chronicle-iw-item__value {\n  color: var(--cn-text);\n  word-break: break-word;\n}\n\n#cn_app .cn-empty {\n  padding: 40px 0;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 14px;\n}\n\n#cn_app .cn-empty--compact {\n  padding: 24px 0;\n}\n\n#cn_app .cn-btn--block {\n  width: 100%;\n  margin-top: 8px;\n}\n\n#cn_app .cn-tabs {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px;\n  background: var(--cn-primary-mist);\n  border-radius: var(--cn-radius-pill);\n  align-self: flex-start;\n  --tab-x: 0px;\n  --tab-w: 0px;\n}\n\n#cn_app .cn-tabs--scrollable {\n  display: flex;\n  align-self: stretch;\n  overflow-x: auto;\n  border-radius: var(--cn-radius);\n}\n\n#cn_app .cn-tabs__indicator {\n  position: absolute;\n  top: 4px;\n  left: 0;\n  height: calc(100% - 8px);\n  width: var(--tab-w);\n  transform: translateX(var(--tab-x));\n  border-radius: var(--cn-radius-sm);\n  transition: transform var(--cn-dur) var(--cn-ease-pill), width var(--cn-dur) var(--cn-ease-pill);\n  z-index: 0;\n  pointer-events: none;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__indicator {\n  background: var(--cn-grad-primary);\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n\n#cn_app .cn-tabs--l2 .cn-tabs__indicator,\n#cn_app .cn-tabs--l3 .cn-tabs__indicator {\n  background: var(--cn-surface);\n  box-shadow: 0 1px 2px rgba(16, 42, 28, 0.1);\n}\n\n#cn_app .cn-tabs__item {\n  position: relative;\n  z-index: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  padding: 6px 16px;\n  border: 0;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2) !important;\n  font-size: 14px;\n  cursor: pointer;\n  white-space: nowrap;\n  flex-shrink: 0;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-tabs--l3 .cn-tabs__item {\n  flex-direction: column;\n  align-items: flex-start;\n  padding: 6px 14px;\n}\n\n#cn_app .cn-tabs__item:hover {\n  color: var(--cn-text) !important;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active {\n  color: #fff !important;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs--l2 .cn-tabs__item--active,\n#cn_app .cn-tabs--l3 .cn-tabs__item--active {\n  color: var(--cn-primary) !important;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs__label {\n  display: inline-flex;\n  flex-direction: column;\n  align-items: flex-start;\n  line-height: 1.2;\n}\n\n#cn_app .cn-tabs__label-zh {\n  font-size: 14px;\n}\n\n#cn_app .cn-tabs__label-en {\n  font-size: 11px;\n  font-family: var(--cn-font-mono);\n  color: var(--cn-text-3);\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active .cn-tabs__label-en {\n  color: #fff;\n}\n\n#cn_app .cn-tabs--l3 .cn-tabs__item--active .cn-tabs__label-en {\n  color: var(--cn-primary);\n}\n\n#cn_app .cn-tabs__badge {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 18px;\n  height: 18px;\n  padding: 0 5px;\n  border-radius: var(--cn-radius-pill);\n  background: var(--cn-primary);\n  color: #fff;\n  font-size: 11px;\n  font-weight: 600;\n}\n\n#cn_app .cn-tabs--l1 .cn-tabs__item--active .cn-tabs__badge {\n  background: rgba(255, 255, 255, 0.25);\n  color: #fff;\n}\n\n#cn_app .cn-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 0 8px;\n  height: 22px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-size: 12px;\n  font-weight: 500;\n}\n\n#cn_app .cn-space {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n#cn_app .cn-space--block {\n  display: flex;\n}\n\n#cn_app .cn-shell {\n  display: flex;\n  height: 100vh;\n  width: 100%;\n  overflow: hidden;\n}\n#cn_app .cn-sider {\n  flex: 0 0 220px;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-ink);\n  border-right: 1px solid var(--cn-ink-2);\n}\n#cn_app .cn-brand {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  height: 56px;\n  padding: 0 20px;\n  border-bottom: 1px solid var(--cn-ink-line);\n}\n#cn_app .cn-brand__icon {\n  font-size: 20px;\n  color: var(--cn-primary-bright);\n}\n#cn_app .cn-brand__name {\n  font-size: 16px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  background: var(--cn-grad-primary);\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n#cn_app .cn-menu {\n  flex: 1;\n  padding: 12px 10px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  overflow-y: auto;\n  position: relative;\n  --menu-y: 0px;\n  --menu-h: 0px;\n}\n#cn_app .cn-menu__item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 9px 12px;\n  border: 0;\n  background: transparent;\n  position: relative;\n  z-index: 1;\n  border-radius: var(--cn-radius);\n  color: var(--cn-ink-text-2) !important;\n  font-size: 14px;\n  text-align: left;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .cn-menu__item:hover {\n  background: var(--cn-ink-2);\n  color: var(--cn-ink-text) !important;\n}\n#cn_app .cn-menu__item--active {\n  color: #fff !important;\n  font-weight: 500;\n}\n#cn_app .cn-menu__item--active:hover {\n  background: transparent;\n  color: #fff !important;\n}\n\n#cn_app .cn-menu__indicator {\n  position: absolute;\n  top: 0;\n  left: 10px;\n  right: 10px;\n  height: var(--menu-h);\n  transform: translateY(var(--menu-y));\n  background: var(--cn-grad-primary);\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.22);\n  transition: transform var(--cn-dur) var(--cn-ease-pill);\n  z-index: 0;\n  pointer-events: none;\n}\n#cn_app .cn-menu__item i {\n  width: 16px;\n  text-align: center;\n  font-size: 14px;\n}\n#cn_app .cn-main {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n#cn_app .cn-header {\n  flex: 0 0 56px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0 24px;\n  background: var(--cn-surface);\n  border-bottom: 1px solid var(--cn-border);\n}\n#cn_app .cn-header__title {\n  margin: 0;\n  font-size: 18px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .cn-content {\n  flex: 1;\n  position: relative;\n  padding: 20px;\n  min-height: 0;\n  overflow-y: auto;\n  overflow-x: hidden;\n  background: var(--cn-bg);\n}\n#cn_app .cn-content::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  background: radial-gradient(720px 320px at 88% -12%, rgba(53, 179, 122, 0.07), transparent 72%);\n}\n\n#cn_app .toolbar {\n  margin-bottom: 16px;\n}\n#cn_app .model-row {\n  margin-top: 8px;\n}\n\n#cn_app .table-wrap {\n  overflow-x: auto;\n}\n#cn_app .pager {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  justify-content: flex-end;\n  margin-top: 12px;\n}\n#cn_app .pager__info {\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .search-input {\n  width: 220px;\n  height: 28px;\n  font-size: 13px;\n}\n\n#cn_app .cn-range {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 100%;\n  height: 6px;\n  border-radius: 3px;\n  background: linear-gradient(\n    to right,\n    var(--cn-primary-bright) 0%,\n    var(--cn-primary) var(--cn-range-pct, 50%),\n    var(--cn-surface-3) var(--cn-range-pct, 50%),\n    var(--cn-surface-3) 100%\n  ) !important;\n  outline: none;\n  cursor: pointer;\n  margin: 0;\n  border: none;\n}\n\n#cn_app .cn-range::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--cn-surface);\n  border: 2px solid var(--cn-primary);\n  box-shadow: 0 1px 3px rgba(16, 42, 28, 0.25);\n  cursor: pointer;\n}\n\n#cn_app .cn-range::-moz-range-thumb {\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: var(--cn-surface);\n  border: 2px solid var(--cn-primary);\n  box-shadow: 0 1px 3px rgba(16, 42, 28, 0.25);\n  cursor: pointer;\n}\n\n#cn_app .cn-range::-moz-range-track {\n  background: transparent;\n  border: 0;\n}\n\n#cn_app .range-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n\n#cn_app .range-val {\n  font-weight: 600;\n  color: var(--cn-primary);\n  min-width: 36px;\n  text-align: right;\n  font-size: 14px;\n}\n\n#cn_app .range-num {\n  width: 72px;\n  flex-shrink: 0;\n  text-align: center;\n  font-weight: 600;\n  color: var(--cn-primary);\n}\n\n#cn_app .range-num::-webkit-outer-spin-button,\n#cn_app .range-num::-webkit-inner-spin-button {\n  -webkit-appearance: none;\n  margin: 0;\n}\n\n#cn_app .range-num {\n  -moz-appearance: textfield;\n  appearance: textfield;\n}\n\n#cn_app .prompt-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  height: 100%;\n  overflow: hidden;\n}\n\n#cn_app .prompt-head {\n  margin-bottom: -1px;\n  position: relative;\n  z-index: 2;\n}\n\n#cn_app .prompt-split {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  gap: 16px;\n  align-items: start;\n}\n\n#cn_app .preset-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n#cn_app .preset-list__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 9px 12px;\n  height: 46px;\n  flex-wrap: nowrap;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface);\n  color: var(--cn-text-2);\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n#cn_app .preset-list__item:hover {\n  border-color: var(--cn-primary-hover);\n  color: var(--cn-text);\n}\n\n#cn_app .preset-list__item--active {\n  border-color: var(--cn-primary);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-weight: 500;\n}\n\n#cn_app .preset-list__item--selected {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n  color: var(--cn-primary-active);\n  box-shadow: inset 0 0 0 1px var(--cn-primary);\n}\n\n#cn_app .preset-list__name {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .preset-list__name-text {\n  flex: 0 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .preset-list__card {\n  flex: 0 0 auto;\n  color: var(--cn-primary);\n  font-size: 12px;\n  margin-right: 2px;\n}\n\n#cn_app .preset-list__default {\n  flex: 0 0 auto;\n  color: var(--cn-warn);\n  font-size: 12px;\n}\n\n#cn_app .preset-list__count {\n  flex: 0 0 auto;\n  font-size: 11px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .preset-list__item--bound {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n}\n\n#cn_app .preset-list__badge {\n  flex: 0 0 auto;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border-radius: var(--cn-radius-pill);\n  padding: 1px 8px;\n}\n\n#cn_app .prompt-editor__desc {\n  color: var(--cn-text-3);\n  font-size: 12px;\n  font-weight: 400;\n  flex: 1;\n  min-width: 0;\n}\n\n#cn_app .prompt-editor__title-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n\n#cn_app .block-list {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .block {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface-2);\n  overflow: hidden;\n}\n\n#cn_app .block--ghost {\n  opacity: 0.4;\n  border-style: dashed;\n  border-color: var(--cn-primary);\n}\n\n#cn_app .block-head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 10px;\n  border-bottom: 1px solid var(--cn-border);\n  background: var(--cn-surface);\n}\n\n#cn_app .block-head__grip {\n  color: var(--cn-text-3);\n  font-size: 14px;\n  cursor: grab;\n}\n\n#cn_app .block-head__grip:active {\n  cursor: grabbing;\n}\n\n#cn_app .block-head__name {\n  flex: 1;\n  height: 28px;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n#cn_app .block-segs {\n  min-height: 48px;\n  padding: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n#cn_app .block-add {\n  display: flex;\n  gap: 4px;\n  padding: 6px 8px 8px;\n  border-top: 1px solid var(--cn-border);\n  background: var(--cn-surface);\n}\n\n#cn_app .block-add-btn {\n  margin-top: 14px;\n}\n\n#cn_app .seg-add-row {\n  display: flex;\n  gap: 8px;\n  margin-top: 14px;\n}\n\n#cn_app .seg-item {\n  margin-bottom: 10px;\n  padding: 10px 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface-2);\n  transition:\n    box-shadow var(--cn-dur-fast) var(--cn-ease),\n    border-color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .seg-item:last-child {\n  margin-bottom: 0;\n}\n\n#cn_app .seg-item:hover {\n  border-color: var(--cn-primary-hover);\n  box-shadow: 0 1px 4px rgba(18, 130, 82, 0.12);\n}\n\n#cn_app .seg-item--ghost {\n  opacity: 0.4;\n  border-style: dashed;\n  border-color: var(--cn-primary);\n}\n\n#cn_app .seg-item__bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n#cn_app .seg-item__grip {\n  color: var(--cn-text-3);\n  font-size: 14px;\n  cursor: grab;\n}\n\n#cn_app .seg-item__grip:active {\n  cursor: grabbing;\n}\n\n#cn_app .seg-item__role {\n  height: 22px;\n  padding: 0 10px;\n  border: 1px solid var(--cn-border);\n  border-radius: 11px;\n  background: var(--cn-surface);\n  color: var(--cn-text-2);\n  font-size: 11px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.5px;\n  cursor: pointer;\n  transition: all 0.15s ease;\n}\n\n#cn_app .seg-item__role:hover {\n  border-color: var(--cn-primary);\n  color: var(--cn-primary);\n}\n\n#cn_app .seg-item__name {\n  flex: 1;\n  min-width: 0;\n  height: 28px;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n#cn_app .seg-item__seq {\n  flex: 0 0 auto;\n  font-size: 12px;\n  color: var(--cn-primary);\n  font-weight: 600;\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n}\n\n#cn_app .seg-item__edit {\n  display: block;\n  width: 100%;\n  min-height: 120px;\n  padding: 8px 11px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  background: var(--cn-surface);\n  color: var(--cn-text);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.6;\n  white-space: pre-wrap;\n  word-wrap: break-word;\n  outline: none;\n  transition:\n    border-color 0.15s ease,\n    box-shadow 0.15s ease;\n  box-sizing: border-box;\n  overflow: hidden;\n  max-height: 320px;\n}\n\n#cn_app .seg-item__edit:focus-within {\n  border-color: var(--cn-primary);\n  background: var(--cn-surface);\n  box-shadow: 0 0 0 3px rgba(18, 130, 82, 0.16);\n}\n\n#cn_app .seg-var {\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border: 1px solid var(--cn-primary);\n  border-radius: 3px;\n  padding: 0 4px;\n  font-weight: 600;\n  cursor: help;\n}\n\n#cn_app .seg-var:hover {\n  background: var(--cn-primary);\n  color: #fff;\n}\n\n#cn_app .seg-item__edit .cm-editor {\n  background: transparent;\n  color: inherit;\n  height: 100%;\n}\n\n#cn_app .seg-item__edit .cm-scroller {\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n#cn_app .seg-item__edit .cm-content {\n  padding: 0;\n  caret-color: var(--cn-primary);\n  min-height: 104px;\n}\n\n#cn_app .seg-item__edit .cm-focused {\n  outline: none;\n}\n\n#cn_app .prompt-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n#cn_app .prompt-foot__hint {\n  color: var(--cn-text-3);\n  font-size: 12px;\n  line-height: 1.6;\n}\n\n#cn_app .prompt-foot__hint code {\n  padding: 1px 5px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;\n  font-size: 11px;\n}\n\n#cn_app .prompt-wrap {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  min-height: 0;\n}\n\n#cn_app .prompt-wrap .prompt-head {\n  margin: 0;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--cn-border);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  align-items: flex-start;\n}\n\n#cn_app .prompt-wrap .prompt-split {\n  flex: 1;\n  min-height: 0;\n  padding: 16px;\n  gap: 16px;\n  overflow: hidden;\n  align-items: stretch;\n  grid-template-rows: minmax(0, 1fr);\n}\n\n#cn_app .prompt-side {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: hidden;\n}\n\n#cn_app .prompt-editor {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  overflow: hidden;\n}\n\n#cn_app .prompt-editor .cn-card__head {\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--cn-border);\n  margin-bottom: 16px;\n}\n\n#cn_app .prompt-side .cn-card__head {\n  padding: 0 0 12px;\n  border-bottom: 1px solid var(--cn-border);\n  margin-bottom: 12px;\n}\n\n#cn_app .prompt-side .cn-card__body {\n  padding: 0;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .prompt-editor .cn-card__body {\n  padding: 0;\n  flex: 1;\n  min-height: 0;\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n}\n\n#cn_app .prompt-editor .cn-card__body.template-editor-body {\n  overflow-y: auto;\n  overflow-x: hidden;\n}\n\n#cn_app .cn-modal-mask {\n  position: fixed;\n  inset: 0;\n  z-index: var(--cn-z-modal);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(14, 35, 24, 0.45);\n  backdrop-filter: blur(4px);\n}\n\n#cn_app .cn-modal {\n  width: 90vw;\n  max-width: 1100px;\n  height: 90vh;\n  max-height: 800px;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n}\n\n#cn_app .cn-modal__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .cn-modal__code {\n  margin: 0;\n  padding: 20px;\n  overflow: auto;\n  background: var(--cn-ink);\n  color: var(--cn-ink-text);\n  font-family: var(--cn-font-mono);\n  font-size: 13px;\n  line-height: 1.7;\n  white-space: pre-wrap;\n  word-break: break-word;\n  flex: 1;\n  min-height: 0;\n}\n\n#cn_app .cn-modal--md {\n  width: min(560px, 92vw);\n  max-height: 80vh;\n  height: auto;\n}\n\n#cn_app .cn-modal__body {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n#cn_app .cn-modal-option {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 4px;\n  width: 100%;\n  padding: 12px 16px;\n  background: var(--cn-surface-3);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-lg);\n  cursor: pointer;\n  text-align: left;\n  transition:\n    border-color 0.15s ease,\n    background 0.15s ease;\n}\n\n#cn_app .cn-modal-option:hover {\n  border-color: var(--cn-primary);\n  background: var(--cn-primary-mist);\n}\n\n#cn_app .cn-modal-option__label {\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .cn-modal-option__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .cn-modal-option__hint {\n  font-size: 12px;\n  color: var(--cn-danger);\n}\n\n#cn_app .cn-modal-option--disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n#cn_app .cn-modal-option--disabled:hover {\n  border-color: var(--cn-border);\n  background: var(--cn-surface-3);\n}\n\n#cn_app .var-card {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface);\n}\n\n#cn_app .var-card__tag {\n  flex: 0 0 auto;\n  font-family: var(--cn-font-mono);\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-primary-active);\n  background: var(--cn-primary-soft);\n  border: 1px solid var(--cn-primary);\n  border-radius: 4px;\n  padding: 2px 6px;\n  white-space: nowrap;\n}\n\n#cn_app .var-card__desc {\n  flex: 1;\n  font-size: 13px;\n  line-height: 1.5;\n  color: var(--cn-text-2);\n}\n\n#cn_app .var-card__copy {\n  flex: 0 0 auto;\n}\n\n#cn_app .model-picker-modal {\n  width: 90vw;\n  max-width: 520px;\n  height: auto;\n  max-height: 70vh;\n  display: flex;\n  flex-direction: column;\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n}\n\n#cn_app .model-picker__search {\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n}\n\n#cn_app .model-picker__list {\n  overflow-y: auto;\n  padding: 8px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#cn_app .model-picker__item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 100%;\n  padding: 10px 14px;\n  border: none;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text);\n  font-size: 14px;\n  text-align: left;\n  cursor: pointer;\n  transition: background 0.1s;\n}\n\n#cn_app .model-picker__item:hover {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .model-picker__item--picked {\n  background: var(--cn-primary-soft);\n  font-weight: 500;\n}\n\n#cn_app .model-picker__name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .model-picker__check {\n  color: var(--cn-primary);\n  font-size: 14px;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-btn--danger {\n  background: var(--cn-danger) !important;\n  border-color: var(--cn-danger) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-btn--danger:hover:not(:disabled) {\n  background: #c13a3a !important;\n  border-color: #c13a3a !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog-mask {\n  position: fixed;\n  inset: 0;\n  z-index: var(--cn-z-dialog);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(14, 35, 24, 0.45);\n  backdrop-filter: blur(4px);\n  opacity: 0;\n  transition: opacity var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog-mask--show {\n  opacity: 1;\n}\n\n#cn_app .cn-dialog {\n  position: relative;\n  width: min(420px, 85vw);\n  background: var(--cn-surface);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow-lift);\n  overflow: hidden;\n  transform: scale(0.96);\n  opacity: 0;\n  transition: opacity var(--cn-dur) var(--cn-ease), transform var(--cn-dur) var(--cn-ease);\n}\n\n#cn_app .cn-dialog-mask--show .cn-dialog {\n  transform: scale(1);\n  opacity: 1;\n}\n\n#cn_app .cn-dialog__bar {\n  position: absolute;\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: 4px;\n  background: var(--cn-primary);\n}\n\n#cn_app .cn-dialog--danger .cn-dialog__bar {\n  background: var(--cn-danger);\n}\n\n#cn_app .cn-dialog__hd {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 14px 16px 14px 20px;\n  border-bottom: 1px solid var(--cn-border);\n}\n\n#cn_app .cn-dialog__brand-ico {\n  color: var(--cn-primary);\n  font-size: 16px;\n}\n\n#cn_app .cn-dialog--danger .cn-dialog__brand-ico {\n  color: var(--cn-danger);\n}\n\n#cn_app .cn-dialog__brand {\n  font-size: 13px;\n  color: var(--cn-text-3);\n  font-weight: 600;\n  letter-spacing: 0.5px;\n}\n\n#cn_app .cn-dialog__title {\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--cn-text);\n  margin-left: auto;\n}\n\n#cn_app .cn-dialog__close {\n  margin-left: 4px;\n  color: var(--cn-text-3);\n  background: transparent;\n  border: none;\n  cursor: pointer;\n  font-size: 14px;\n  padding: 2px 4px;\n  line-height: 1;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog__close:hover {\n  color: var(--cn-text);\n}\n\n#cn_app .cn-dialog__body {\n  padding: 16px 20px;\n  color: var(--cn-text-2);\n  font-size: 14px;\n  line-height: 1.6;\n  white-space: pre-wrap;\n}\n\n#cn_app .cn-dialog__field {\n  margin-top: 14px;\n}\n\n#cn_app .cn-dialog--form {\n  width: min(480px, 92vw);\n}\n\n#cn_app .cn-dialog__body--form {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n#cn_app .cn-dialog__field-label {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n  letter-spacing: 0.2px;\n}\n\n#cn_app .cn-dialog__body--form .cn-dialog__field {\n  width: 100%;\n  margin-top: 0;\n  box-sizing: border-box;\n}\n\n#cn_app .cn-dialog__field-hint {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.4;\n}\n\n#cn_app .cn-dialog__foot {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 12px 20px;\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .cn-dialog__foot .cn-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 15px;\n  border: 1px solid var(--cn-primary) !important;\n  border-radius: var(--cn-radius-sm);\n  background: transparent !important;\n  color: var(--cn-primary-hover) !important;\n  font-size: 14px;\n  cursor: pointer;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .cn-dialog__foot .cn-btn:hover {\n  background: var(--cn-primary-soft) !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--primary {\n  background: var(--cn-primary) !important;\n  border-color: var(--cn-primary) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--primary:hover {\n  background: var(--cn-primary-hover) !important;\n  border-color: var(--cn-primary-hover) !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--danger {\n  background: var(--cn-danger) !important;\n  border-color: var(--cn-danger) !important;\n  color: #fff !important;\n}\n\n#cn_app .cn-dialog__foot .cn-btn--danger:hover {\n  background: #c13a3a !important;\n  border-color: #c13a3a !important;\n}\n\n.cn-has-recall .mes_text > :not(.cn-recall-host):not(#curEditTextarea) {\n  display: none;\n}\n\n.cn-recall-host {\n  display: block;\n}\n\n#cn_app .api-page {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 340px;\n  gap: 24px;\n  align-items: start;\n}\n\n#cn_app .api-group {\n  display: grid;\n  grid-template-columns: 180px minmax(0, 1fr);\n  gap: 12px;\n  min-width: 0;\n  align-items: start;\n}\n\n#cn_app .api-preset-list {\n  min-width: 0;\n}\n\n#cn_app .api-preset-list__body {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 8px;\n}\n\n#cn_app .api-preset-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 8px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  cursor: pointer;\n  text-align: left;\n  transition: background var(--cn-dur-fast) var(--cn-ease), color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-item:hover:not(:disabled) {\n  background: var(--cn-surface-2);\n}\n\n#cn_app .api-preset-item--active {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n  font-weight: 600;\n  border-color: var(--cn-border-green);\n}\n\n#cn_app .api-preset-item:disabled {\n  cursor: default;\n  opacity: 1;\n}\n\n#cn_app .api-preset-item__name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .api-preset-item__star {\n  color: var(--cn-primary);\n  font-size: 11px;\n  flex-shrink: 0;\n}\n\n#cn_app .api-preset-list__new {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  padding: 8px 10px;\n  border: 1px dashed var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  background: transparent;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  cursor: pointer;\n  margin-top: 4px;\n  transition: border-color var(--cn-dur-fast) var(--cn-ease), color var(--cn-dur-fast) var(--cn-ease), background var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-list__new:hover {\n  border-color: var(--cn-primary);\n  color: var(--cn-primary);\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .api-preset-list__del {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 6px 10px;\n  border: none;\n  background: transparent;\n  color: var(--cn-text-3);\n  font-size: 12px;\n  cursor: pointer;\n  text-align: left;\n  margin-top: 2px;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-preset-list__del:hover {\n  color: var(--cn-danger);\n}\n\n#cn_app .api-editor {\n  min-width: 0;\n}\n\n#cn_app .cn-input--nospin::-webkit-outer-spin-button,\n#cn_app .cn-input--nospin::-webkit-inner-spin-button {\n  -webkit-appearance: none;\n  margin: 0;\n}\n\n#cn_app .cn-input--nospin {\n  -moz-appearance: textfield;\n  appearance: textfield;\n}\n\n#cn_app .api-head-desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  font-weight: 400;\n}\n\n#cn_app .api-vector .cn-card__head > span:first-child {\n  white-space: nowrap;\n  flex-shrink: 0;\n}\n\n#cn_app .api-vector .api-head-desc {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  min-width: 0;\n}\n\n#cn_app .api-section-divider {\n  border-top: 1px solid var(--cn-border);\n  margin: 14px 0;\n}\n\n#cn_app .api-form-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 0 16px;\n}\n\n#cn_app .api-sampling-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 0 16px;\n}\n\n#cn_app .api-advanced-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  background: transparent;\n  border: none;\n  cursor: pointer;\n  color: var(--cn-text-2);\n  font-size: 13px;\n  padding: 4px 0;\n  transition: color var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-advanced-toggle:hover {\n  color: var(--cn-primary);\n}\n\n#cn_app .api-advanced-toggle__icon {\n  font-size: 10px;\n  transition: transform var(--cn-dur-fast) var(--cn-ease);\n}\n\n#cn_app .api-advanced-toggle__icon--open {\n  transform: rotate(90deg);\n}\n\n#cn_app .api-advanced {\n  padding-top: 8px;\n}\n\n#cn_app .api-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  border-top: 1px solid var(--cn-border);\n  margin-top: 14px;\n  padding-top: 14px;\n}\n\n#cn_app .model-row {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n\n#cn_app .model-select {\n  margin-top: 6px;\n  width: 100%;\n}\n\n@media (max-width: 900px) {\n  #cn_app .api-page {\n    grid-template-columns: 1fr;\n  }\n  #cn_app .api-group {\n    grid-template-columns: 1fr;\n  }\n  #cn_app .mf-page {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .welcome-root {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n\n#cn_app .welcome-hero {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 16px;\n  padding: 22px 24px;\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-lg);\n  box-shadow: var(--cn-shadow);\n  overflow: hidden;\n}\n\n#cn_app .welcome-hero::after {\n  content: '';\n  position: absolute;\n  top: -130px;\n  right: -90px;\n  width: 380px;\n  height: 300px;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, rgba(53, 179, 122, 0.14), transparent);\n  pointer-events: none;\n}\n\n#cn_app .welcome-hero__left {\n  min-width: 0;\n  position: relative;\n  z-index: 1;\n}\n\n#cn_app .welcome-hero__title {\n  margin: 0 0 6px 0;\n  font-size: 26px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  background: var(--cn-grad-primary);\n  -webkit-background-clip: text;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n\n#cn_app .welcome-hero__sub {\n  margin: 0;\n  font-size: 13px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .welcome-hero__actions {\n  display: flex;\n  gap: 8px;\n  flex-shrink: 0;\n  position: relative;\n  z-index: 1;\n}\n\n#cn_app .welcome-stats {\n  display: grid;\n  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr);\n  gap: 14px;\n}\n\n#cn_app .welcome-stat {\n  display: grid;\n  grid-template-columns: 44px minmax(0, 1fr);\n  grid-template-rows: auto auto;\n  column-gap: 12px;\n  align-items: center;\n  padding: 14px 16px;\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  box-shadow: var(--cn-shadow);\n}\n\n#cn_app .welcome-stat__icon {\n  grid-row: 1 / 3;\n  width: 44px;\n  height: 44px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n\n#cn_app .welcome-stat__num {\n  font-family: var(--cn-font-mono);\n  font-size: 22px;\n  font-weight: 700;\n  color: var(--cn-text);\n  line-height: 1.1;\n  word-break: break-all;\n}\n\n#cn_app .welcome-stat__num--text {\n  font-family: var(--cn-font);\n  font-size: 15px;\n  font-weight: 600;\n}\n\n#cn_app .welcome-stat__label {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  margin-top: 3px;\n}\n\n#cn_app .welcome-panels {\n  display: grid;\n  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);\n  gap: 14px;\n  align-items: start;\n}\n\n#cn_app .welcome-badge {\n  padding: 2px 10px;\n  border-radius: 999px;\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  font-family: var(--cn-font-mono);\n  font-size: 12px;\n  font-weight: 600;\n}\n\n#cn_app .welcome-step {\n  display: grid;\n  grid-template-columns: 28px minmax(0, 1fr) auto;\n  gap: 12px;\n  align-items: center;\n  padding: 11px 16px;\n}\n\n#cn_app .welcome-step + .welcome-step {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .welcome-step__bead {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background: var(--cn-surface-3);\n  color: var(--cn-text-3);\n  font-family: var(--cn-font-mono);\n  font-size: 12px;\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n#cn_app .welcome-step--ok .welcome-step__bead {\n  background: var(--cn-grad-primary);\n  color: #fff;\n  box-shadow: var(--cn-shadow-pill);\n}\n\n#cn_app .welcome-step__body {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n}\n\n#cn_app .welcome-step__name {\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .welcome-step__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .welcome-step__status {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  white-space: nowrap;\n}\n\n#cn_app .welcome-step--ok .welcome-step__status {\n  color: var(--cn-primary);\n  font-weight: 600;\n}\n\n#cn_app .welcome-health-item {\n  display: grid;\n  grid-template-columns: 32px minmax(0, 1fr) auto;\n  gap: 12px;\n  align-items: center;\n  padding: 12px 16px;\n}\n\n#cn_app .welcome-health-item + .welcome-health-item {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .welcome-health-item__icon {\n  width: 32px;\n  height: 32px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-surface-3);\n  color: var(--cn-text-3);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n}\n\n#cn_app .welcome-health-item--ok .welcome-health-item__icon {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary);\n}\n\n#cn_app .welcome-health-item--warn .welcome-health-item__icon {\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n}\n\n#cn_app .welcome-health-item__body {\n  min-width: 0;\n}\n\n#cn_app .welcome-health-item__body strong {\n  display: block;\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n\n#cn_app .welcome-health-item__body p {\n  margin: 2px 0 0;\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n@media (max-width: 900px) {\n  #cn_app .welcome-panels {\n    grid-template-columns: 1fr;\n  }\n}\n\n@media (max-width: 720px) {\n  #cn_app .welcome-stats {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .cn-check {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 13px;\n  color: var(--cn-text);\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .cn-check input[type='checkbox'] {\n  appearance: auto;\n  -webkit-appearance: auto;\n  background: transparent !important;\n  accent-color: var(--cn-primary);\n  width: 16px;\n  height: 16px;\n  cursor: pointer;\n  margin: 0;\n}\n\n#cn_app .cn-switch {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .cn-switch input[type='checkbox'] {\n  display: none;\n}\n\n#cn_app .cn-switch__track {\n  width: 36px;\n  height: 20px;\n  border-radius: 10px;\n  background: var(--cn-border-strong);\n  position: relative;\n  transition: background 0.2s;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-switch__track::after {\n  content: '';\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  transition: transform var(--cn-dur) var(--cn-ease-pill);\n}\n\n#cn_app .cn-switch input:checked + .cn-switch__track {\n  background: var(--cn-grad-primary);\n}\n\n#cn_app .cn-switch input:checked + .cn-switch__track::after {\n  transform: translateX(16px);\n}\n\n#cn_app .cn-switch__label {\n  font-size: 13px;\n  color: var(--cn-text-2);\n}\n\n#cn_app .api-switch-group {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  margin-top: 14px;\n}\n\n#cn_app .tpl-table-card {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  margin-bottom: 10px;\n  overflow: hidden;\n  flex-shrink: 0;\n}\n\n#cn_app .tpl-table-card--active {\n  border-color: var(--cn-primary);\n}\n\n#cn_app .tpl-table-card--disabled {\n  opacity: 0.6;\n}\n\n#cn_app .tpl-table-card--disabled .tpl-table-card__head {\n  background: var(--cn-surface-2);\n}\n\n#cn_app .tpl-table-card__badge {\n  font-size: 11px;\n  padding: 1px 6px;\n  border-radius: var(--cn-radius-sm);\n  background: var(--cn-danger-soft);\n  color: var(--cn-danger);\n  font-weight: 600;\n}\n\n#cn_app .tpl-table-card__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 42px;\n  padding: 10px 12px;\n  background: var(--cn-surface-2);\n  cursor: pointer;\n  user-select: none;\n}\n\n#cn_app .tpl-table-card--active .tpl-table-card__head {\n  background: var(--cn-primary-soft);\n}\n\n#cn_app .tpl-table-card__name {\n  font-weight: 600;\n  font-size: 14px;\n  color: var(--cn-text);\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n#cn_app .tpl-table-card__meta {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .tpl-table-card__body {\n  padding: 12px 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n#cn_app .template-editor-body {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n}\n\n#cn_app .template-editor-empty {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 12px;\n  padding: 40px 20px;\n  color: var(--cn-text-3);\n  font-size: 14px;\n}\n\n#cn_app .tpl-row {\n  display: flex;\n  gap: 12px;\n}\n\n#cn_app .tpl-field {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  transition: max-width 0.2s var(--cn-ease), margin 0.2s var(--cn-ease), opacity 0.2s var(--cn-ease);\n}\n\n#cn_app .tpl-field--hidden {\n  max-width: 0 !important;\n  min-width: 0 !important;\n  padding: 0 !important;\n  margin-left: 0 !important;\n  margin-right: 0 !important;\n  overflow: hidden;\n  opacity: 0;\n}\n\n#cn_app .tpl-row--inject {\n  row-gap: 8px;\n  column-gap: 0;\n}\n\n#cn_app .tpl-row--inject .tpl-field {\n  margin-left: 6px;\n  margin-right: 6px;\n  max-width: 200px;\n}\n\n#cn_app .tpl-row--inject .tpl-field:first-child {\n  margin-left: 0;\n}\n\n#cn_app .tpl-row--inject .tpl-field:last-child {\n  margin-right: 0;\n}\n\n#cn_app .keyword-editor-pane {\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  box-shadow: inset 0 1px 3px rgba(16, 42, 28, 0.06);\n  padding: 12px;\n  height: 56vh;\n  overflow-y: auto;\n}\n\n#cn_app .tpl-label {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n  height: 18px;\n  line-height: 18px;\n}\n\n#cn_app .tpl-section {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  padding: 4px 0;\n}\n\n#cn_app .tpl-section__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n#cn_app .tpl-textarea {\n  width: 100%;\n  min-height: 48px;\n  resize: vertical;\n}\n\n#cn_app .tpl-cols {\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  overflow: hidden;\n}\n\n#cn_app .tpl-col-head,\n#cn_app .tpl-col-row {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 6px 8px;\n}\n\n#cn_app .tpl-col-head {\n  background: var(--cn-surface-2);\n  border-bottom: 1px solid var(--cn-border);\n  font-size: 12px;\n  font-weight: 600;\n  color: var(--cn-text-2);\n}\n\n#cn_app .tpl-col-row {\n  border-bottom: 1px solid var(--cn-surface-2);\n}\n\n#cn_app .tpl-col-row:last-child {\n  border-bottom: none;\n}\n\n#cn_app .tpl-col-cell {\n  font-size: 13px;\n}\n\n#cn_app .tpl-col-cell.name {\n  width: 128px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.type {\n  width: 76px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.flags {\n  width: 96px;\n  flex-shrink: 0;\n  display: flex;\n  gap: 5px;\n  align-items: center;\n}\n#cn_app .tpl-col-cell.note {\n  flex: 1;\n  min-width: 90px;\n}\n#cn_app .tpl-col-cell.del {\n  width: 28px;\n  flex-shrink: 0;\n}\n#cn_app .tpl-col-cell.role {\n  width: 92px;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-btn--xs {\n  padding: 0 4px;\n  height: 22px;\n  font-size: 11px;\n  border-radius: 3px;\n  line-height: 20px;\n}\n\n#cn_app .prompt-empty {\n  padding: 20px;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .prompt-side-foot {\n  display: flex;\n  gap: 6px;\n  padding: 10px 12px;\n  border-top: 1px solid var(--cn-border);\n  flex-shrink: 0;\n  margin-top: auto;\n}\n\n@media (max-width: 720px) {\n  #cn_app .prompt-split {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .cn-menu__spacer {\n  flex: 1;\n}\n\n#cn_app .cn-menu__item--debug {\n  margin-top: auto;\n}\n\n#cn_app .debug-page {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  height: 100%;\n}\n\n#cn_app .debug-panel {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  overflow: hidden;\n}\n\n#cn_app .debug-toolbar {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n\n#cn_app .debug-toolbar__select {\n  width: auto;\n  min-width: 80px;\n}\n\n#cn_app .debug-toolbar__search {\n  flex: 1;\n  min-width: 120px;\n}\n\n#cn_app .debug-toolbar__hint {\n  display: flex;\n  gap: 16px;\n  font-size: 11px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .debug-log-list {\n  flex: 1;\n  overflow-y: auto;\n  font-family: 'Consolas', 'Courier New', monospace;\n  font-size: 12px;\n  border: 1px solid var(--cn-border);\n  border-radius: 6px;\n  background: var(--cn-bg);\n}\n\n#cn_app .debug-log-row {\n  display: grid;\n  grid-template-columns: 90px 44px 80px 1fr auto;\n  padding: 3px 8px;\n  border-bottom: 1px solid var(--cn-border);\n  align-items: baseline;\n  gap: 4px;\n}\n\n#cn_app .debug-log-row:last-child {\n  border-bottom: none;\n}\n\n#cn_app .debug-log-row--error {\n  background: rgba(214, 69, 69, 0.07);\n}\n\n#cn_app .debug-log-row--warn {\n  background: rgba(201, 122, 16, 0.05);\n}\n\n#cn_app .debug-log-row__time {\n  color: var(--cn-text-3);\n  white-space: nowrap;\n}\n\n#cn_app .debug-log-row__level {\n  font-weight: 600;\n  font-size: 10px;\n  padding: 1px 4px;\n  border-radius: 3px;\n  text-align: center;\n}\n\n#cn_app .debug-log-row__level--error {\n  color: var(--cn-danger);\n  background: rgba(214, 69, 69, 0.12);\n}\n\n#cn_app .debug-log-row__level--warn {\n  color: var(--cn-warn);\n  background: rgba(201, 122, 16, 0.12);\n}\n\n#cn_app .debug-log-row__tag {\n  color: var(--cn-primary);\n}\n\n#cn_app .debug-log-row__msg {\n  color: var(--cn-text);\n  word-break: break-all;\n}\n\n#cn_app .debug-status-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 12px;\n}\n\n@media (max-width: 860px) {\n  #cn_app .debug-status-grid {\n    grid-template-columns: 1fr;\n  }\n}\n\n#cn_app .debug-status-item {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 6px 0;\n}\n\n#cn_app .debug-status-item + .debug-status-item {\n  border-top: 1px solid var(--cn-border);\n}\n\n#cn_app .debug-status-item__label {\n  color: var(--cn-text-2);\n  font-size: 13px;\n}\n\n#cn_app .debug-status-item__value {\n  color: var(--cn-text);\n  font-size: 13px;\n  font-weight: 500;\n}\n\n#cn_app .debug-ok {\n  color: var(--cn-primary) !important;\n}\n\n#cn_app .debug-err {\n  color: var(--cn-danger) !important;\n}\n\n#cn_app .debug-status-actions {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding-top: 8px;\n}\n\n#cn_app .debug-status-empty {\n  padding: 20px 0;\n  text-align: center;\n  color: var(--cn-text-3);\n  font-size: 13px;\n}\n\n#cn_app .debug-log-row--debug {\n  background: rgba(128, 128, 128, 0.04);\n}\n\n#cn_app .debug-log-row__level--debug {\n  color: var(--cn-text-3);\n  background: rgba(128, 128, 128, 0.12);\n}\n\n#cn_app .debug-log-row__trace {\n  padding: 1px 6px;\n  font-size: 10px;\n  white-space: nowrap;\n}\n\n#cn_app .debug-toolbar__debug {\n  margin-left: auto;\n}\n\n#cn_app .cn-switch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  user-select: none;\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n\n#cn_app .cn-switch__input {\n  position: absolute;\n  opacity: 0;\n  width: 0;\n  height: 0;\n  margin: 0;\n  pointer-events: none;\n}\n\n#cn_app .cn-switch__track {\n  position: relative;\n  display: inline-block;\n  width: 36px;\n  height: 20px;\n  border-radius: 10px;\n  background: var(--cn-border-strong);\n  transition: background-color 0.2s;\n  flex-shrink: 0;\n}\n\n#cn_app .cn-switch__knob {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  transition: transform 0.2s;\n}\n\n#cn_app .cn-switch__input:checked + .cn-switch__track {\n  background: var(--cn-grad-primary);\n}\n\n#cn_app .cn-switch__input:checked + .cn-switch__track .cn-switch__knob {\n  transform: translateX(16px);\n}\n\n#cn_app .cn-switch__text {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  white-space: nowrap;\n}\n\n#cn_app .debug-log-row--clickable {\n  cursor: pointer;\n}\n\n#cn_app .debug-log-row--expanded {\n  background: rgba(18, 130, 82, 0.05);\n}\n\n#cn_app .debug-log-expand {\n  grid-column: 1 / -1;\n  padding: 6px 8px 8px;\n  border-top: 1px dashed var(--cn-border);\n  background: var(--cn-bg);\n}\n\n#cn_app .debug-log-expand__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 11px;\n  color: var(--cn-text-2);\n  margin-bottom: 6px;\n}\n\n#cn_app .debug-log-expand__head .cn-btn {\n  margin-left: auto;\n}\n\n#cn_app .debug-log-expand__empty {\n  font-size: 11px;\n  color: var(--cn-text-3);\n  padding: 4px 0;\n}\n\n#cn_app .debug-trace-seg {\n  margin-bottom: 8px;\n  border: 1px solid var(--cn-border);\n  border-radius: 4px;\n  overflow: hidden;\n}\n\n#cn_app .debug-trace-seg__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 4px 8px;\n  background: rgba(128, 128, 128, 0.06);\n  font-size: 11px;\n}\n\n#cn_app .debug-trace-seg__role {\n  font-weight: 600;\n  text-transform: uppercase;\n  font-size: 10px;\n  padding: 1px 6px;\n  border-radius: 3px;\n  color: #fff;\n}\n\n#cn_app .debug-trace-seg--system .debug-trace-seg__role {\n  background: #5b7a9e;\n}\n\n#cn_app .debug-trace-seg--user .debug-trace-seg__role {\n  background: var(--cn-primary);\n}\n\n#cn_app .debug-trace-seg--assistant .debug-trace-seg__role {\n  background: #8a5e9e;\n}\n\n#cn_app .debug-trace-seg__len {\n  color: var(--cn-text-3);\n}\n\n#cn_app .debug-trace-seg__head .cn-btn {\n  margin-left: auto;\n}\n\n#cn_app .debug-trace-seg__pre {\n  margin: 0;\n  padding: 8px;\n  max-height: 320px;\n  overflow: auto;\n  font-family: 'Consolas', 'Courier New', monospace;\n  font-size: 12px;\n  white-space: pre-wrap;\n  word-break: break-all;\n  color: var(--cn-text);\n}\n\n#cn_app .preset-list,\n#cn_app .template-editor-body,\n#cn_app .table-row-grid,\n#cn_app .chronicle-list,\n#cn_app .block-list {\n  position: relative;\n}\n\n#cn_app .cn-route-enter-active,\n#cn_app .cn-route-leave-active {\n  transition: opacity var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-route-enter-from,\n#cn_app .cn-route-leave-to {\n  opacity: 0;\n}\n\n#cn_app .cn-modal-enter-active,\n#cn_app .cn-modal-leave-active {\n  transition: opacity var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .cn-modal-enter-from,\n#cn_app .cn-modal-leave-to {\n  opacity: 0;\n}\n#cn_app .cn-modal-enter-active .cn-modal,\n#cn_app .cn-modal-leave-active .cn-modal {\n  transition:\n    opacity var(--cn-dur) var(--cn-ease),\n    transform var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-modal-enter-from .cn-modal,\n#cn_app .cn-modal-leave-to .cn-modal {\n  opacity: 0;\n  transform: scale(0.96);\n}\n\n#cn_app .cn-input--error,\n#cn_app .cn-select--error,\n#cn_app .cn-textarea--error {\n  border-color: var(--cn-danger) !important;\n  box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.15) !important;\n}\n\n#cn_app .cn-fold-enter-active,\n#cn_app .cn-fold-leave-active {\n  transition:\n    opacity var(--cn-dur) var(--cn-ease),\n    transform var(--cn-dur) var(--cn-ease);\n}\n#cn_app .cn-fold-enter-from {\n  opacity: 0;\n  transform: translateY(-6px);\n}\n#cn_app .cn-fold-leave-to {\n  opacity: 0;\n  transform: translateY(-4px);\n}\n\n#cn_app .cn-menu__section {\n  padding: 14px 12px 6px;\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 1px;\n  color: var(--cn-ink-text);\n}\n\n#cn_app .strategy-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  height: 100%;\n  overflow: hidden;\n}\n\n#cn_app .strategy-head {\n  padding: 12px;\n}\n\n#cn_app .strategy-body {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n#cn_app .strategy-body > .cn-card {\n  flex-shrink: 0;\n}\n\n#cn_app .strategy-section__head {\n  padding: 12px 16px 8px;\n}\n\n#cn_app .strategy-section__title {\n  font-size: 12px;\n  font-weight: 600;\n  letter-spacing: 1.5px;\n  color: var(--cn-text-3);\n}\n\n#cn_app .strategy-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 16px;\n  padding: 11px 16px;\n}\n\n#cn_app .strategy-row + .strategy-row {\n  border-top: 1px solid var(--cn-surface-2);\n}\n\n#cn_app .strategy-row__text {\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n#cn_app .strategy-row__label {\n  font-size: 14px;\n  font-weight: 500;\n  color: var(--cn-text);\n}\n\n#cn_app .strategy-row__desc {\n  font-size: 12px;\n  color: var(--cn-text-3);\n  line-height: 1.5;\n}\n\n#cn_app .strategy-num {\n  width: 96px;\n}\n\n#cn_app .strategy-select {\n  width: 220px;\n}\n\n#cn_app .strategy-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  padding: 10px 16px 12px;\n  border-top: 1px solid var(--cn-surface-2);\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.5;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #cn_app *,\n  #cn_app *::before,\n  #cn_app *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n\n#cn_app .mf-page {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  gap: 16px;\n  align-items: start;\n}\n#cn_app .mf-left,\n#cn_app .mf-right {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n#cn_app .mf-card {\n  background: var(--cn-surface);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius);\n  overflow: hidden;\n}\n#cn_app .mf-card__head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--cn-border);\n  background: var(--cn-surface-2);\n}\n#cn_app .mf-card__title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 15px;\n  font-weight: 600;\n  color: var(--cn-text);\n}\n#cn_app .mf-card__icon {\n  color: var(--cn-primary);\n  font-size: 14px;\n}\n#cn_app .mf-card__actions {\n  display: flex;\n  gap: 4px;\n}\n#cn_app .mf-card__body {\n  padding: 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#cn_app .mf-stats {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 8px;\n}\n#cn_app .mf-stat {\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  padding: 10px 8px;\n  text-align: center;\n}\n#cn_app .mf-stat__num {\n  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;\n  font-size: 22px;\n  font-weight: 600;\n  color: var(--cn-primary);\n  line-height: 1.1;\n}\n#cn_app .mf-stat__label {\n  font-size: 11px;\n  color: var(--cn-text-3);\n  margin-top: 4px;\n}\n#cn_app .mf-table-wrap {\n  border: 1px solid var(--cn-border);\n  border-radius: var(--cn-radius-sm);\n  overflow: hidden;\n}\n#cn_app .mf-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 13px;\n}\n#cn_app .mf-table th {\n  background: var(--cn-surface-2);\n  color: var(--cn-text-3);\n  font-weight: 400;\n  text-align: left;\n  padding: 8px 12px;\n  font-size: 11px;\n  letter-spacing: 0.5px;\n}\n#cn_app .mf-table td {\n  padding: 8px 12px;\n  border-top: 1px solid var(--cn-border);\n  color: var(--cn-text);\n}\n#cn_app .mf-table__name {\n  font-weight: 500;\n}\n#cn_app .mf-table__display {\n  font-weight: 500;\n}\n#cn_app .mf-table__raw {\n  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;\n  font-size: 11px;\n  color: var(--cn-text-3);\n  margin-left: 6px;\n}\n#cn_app .mf-table__empty {\n  text-align: center;\n  color: var(--cn-text-3);\n  padding: 16px;\n}\n#cn_app .mf-tag {\n  display: inline-block;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 11px;\n  background: var(--cn-surface-2);\n  color: var(--cn-text-2);\n  border: 1px solid var(--cn-border);\n}\n#cn_app .mf-tag--chronicle {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n  border-color: var(--cn-border-green);\n}\n#cn_app .mf-check {\n  display: inline-flex;\n  cursor: pointer;\n}\n#cn_app .mf-check input {\n  width: 16px;\n  height: 16px;\n  appearance: auto;\n  -webkit-appearance: auto;\n  background: transparent !important;\n  accent-color: var(--cn-primary);\n  cursor: pointer;\n}\n#cn_app .mf-badge {\n  font-size: 11px;\n  padding: 2px 10px;\n  border-radius: 999px;\n  font-weight: 500;\n}\n#cn_app .mf-badge--ok {\n  background: var(--cn-primary-soft);\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-badge--warn {\n  background: var(--cn-warn-soft);\n  color: var(--cn-warn);\n}\n#cn_app .mf-field {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n#cn_app .mf-field__label {\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-grid-2 {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 12px;\n}\n#cn_app .mf-field__hint {\n  font-size: 12px;\n  color: var(--cn-text-3);\n}\n#cn_app .mf-range {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n#cn_app .mf-range__sep {\n  color: var(--cn-text-3);\n}\n#cn_app .mf-switch {\n  position: relative;\n  width: 36px;\n  height: 20px;\n}\n#cn_app .mf-switch input {\n  opacity: 0;\n  width: 0;\n  height: 0;\n}\n#cn_app .mf-switch__track {\n  position: absolute;\n  inset: 0;\n  background: var(--cn-border);\n  border-radius: 999px;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-switch__track::after {\n  content: '';\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  width: 16px;\n  height: 16px;\n  background: var(--cn-surface);\n  border-radius: 50%;\n  transition: transform var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-switch input:checked + .mf-switch__track {\n  background: var(--cn-grad-primary);\n}\n#cn_app .mf-switch input:checked + .mf-switch__track::after {\n  transform: translateX(16px);\n}\n#cn_app .mf-actions {\n  display: flex;\n  gap: 12px;\n  margin-top: 4px;\n}\n#cn_app .mf-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 14px;\n  border-radius: var(--cn-radius-sm);\n  font-size: 13px;\n  font-weight: 500;\n  border: 1px solid transparent;\n  transition: background var(--cn-dur-fast) var(--cn-ease), transform 0.05s;\n  cursor: pointer;\n}\n#cn_app .mf-btn:active:not(:disabled) {\n  transform: translateY(1px);\n}\n#cn_app .mf-btn:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n#cn_app .mf-btn--primary {\n  background: var(--cn-grad-primary);\n  color: #fff !important;\n  box-shadow: var(--cn-shadow-pill), inset 0 1px 0 rgba(255, 255, 255, 0.25);\n}\n#cn_app .mf-btn--primary:hover:not(:disabled) {\n  background: var(--cn-primary-hover);\n}\n#cn_app .mf-btn--danger {\n  background: var(--cn-surface);\n  border-color: var(--cn-danger);\n  color: var(--cn-text) !important;\n}\n#cn_app .mf-btn--danger:hover:not(:disabled) {\n  background: var(--cn-danger-soft);\n}\n#cn_app .mf-btn--secondary {\n  background: var(--cn-surface);\n  border-color: var(--cn-border);\n  color: var(--cn-text) !important;\n}\n#cn_app .mf-btn--secondary:hover:not(:disabled) {\n  background: var(--cn-surface-2);\n}\n#cn_app .mf-btn--text {\n  background: transparent;\n  padding: 4px 8px;\n  font-size: 12px;\n  color: var(--cn-primary) !important;\n}\n#cn_app .mf-icon--spin {\n  animation: mf-spin 1s linear infinite;\n}\n@keyframes mf-spin {\n  to { transform: rotate(360deg); }\n}\n#cn_app .mf-steps {\n  display: flex;\n  align-items: center;\n  gap: 0;\n}\n#cn_app .mf-step {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 4px;\n  flex-shrink: 0;\n}\n#cn_app .mf-step__dot {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 11px;\n  background: var(--cn-surface-2);\n  border: 1px solid var(--cn-border);\n  color: var(--cn-text-3);\n  transition: all var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-step--active .mf-step__dot {\n  background: var(--cn-primary);\n  border-color: var(--cn-primary);\n  color: #fff;\n}\n#cn_app .mf-step--done .mf-step__dot {\n  background: var(--cn-primary-soft);\n  border-color: var(--cn-primary);\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-step__label {\n  font-size: 11px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-step--active .mf-step__label {\n  color: var(--cn-primary-active);\n  font-weight: 500;\n}\n#cn_app .mf-step__line {\n  flex: 1;\n  height: 2px;\n  background: var(--cn-border);\n  margin: 0 6px 18px;\n  transition: background var(--cn-dur-fast) var(--cn-ease);\n}\n#cn_app .mf-step__line--done {\n  background: var(--cn-primary);\n}\n#cn_app .mf-progress {\n  height: 6px;\n  background: var(--cn-surface-2);\n  border-radius: 999px;\n  overflow: hidden;\n}\n#cn_app .mf-progress__bar {\n  height: 100%;\n  background: var(--cn-grad-primary);\n  border-radius: 999px;\n  transition: width 0.3s var(--cn-ease);\n}\n#cn_app .mf-progress__meta {\n  display: flex;\n  justify-content: space-between;\n  font-size: 12px;\n  color: var(--cn-text-2);\n}\n#cn_app .mf-progress__error {\n  color: var(--cn-danger);\n}\n#cn_app .mf-result {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  padding: 8px 0;\n}\n#cn_app .mf-result--ok {\n  color: var(--cn-primary-active);\n}\n#cn_app .mf-result--err {\n  color: var(--cn-danger);\n}\n";
 //#endregion
 //#region __vite-browser-external
 var require___vite_browser_external = /* @__PURE__ */ __commonJSMin(((exports, module) => {
@@ -11032,6 +11032,21 @@ function getAllPromptTraces() {
 	return [...traces];
 }
 //#endregion
+//#region src/shared/abort.ts
+function mergeAbort(signal, timeoutMs) {
+	const controller = new AbortController();
+	let timer;
+	if (timeoutMs > 0) timer = setTimeout(() => controller.abort(new DOMException("AI call timeout", "AbortError")), timeoutMs);
+	if (signal) if (signal.aborted) controller.abort(signal.reason);
+	else signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true });
+	return {
+		signal: controller.signal,
+		cleanup: () => {
+			if (timer) clearTimeout(timer);
+		}
+	};
+}
+//#endregion
 //#region src/db/gateways/ai.ts
 function createAiGateway() {
 	return { async chatCompletion(messages, clientConfig, params, signal, callOptions) {
@@ -11111,19 +11126,6 @@ async function doChatCompletion(messages, clientConfig, params, signal, timeoutM
 		cleanup();
 	}
 }
-function mergeAbort(signal, timeoutMs) {
-	const controller = new AbortController();
-	let timer;
-	if (timeoutMs > 0) timer = setTimeout(() => controller.abort(new DOMException("AI call timeout", "AbortError")), timeoutMs);
-	if (signal) if (signal.aborted) controller.abort(signal.reason);
-	else signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true });
-	return {
-		signal: controller.signal,
-		cleanup: () => {
-			if (timer) clearTimeout(timer);
-		}
-	};
-}
 function buildCustomHeaders(config) {
 	const lines = [];
 	if (config.apiKey) lines.push(`Authorization: Bearer ${config.apiKey}`);
@@ -11179,9 +11181,25 @@ function parseSseLine(line) {
 		return null;
 	}
 }
+var CN_DEBUG_BOOK_NAME = "CranialNerve_Debug";
+function normalizeWiPosition(position) {
+	if (typeof position === "number") return position;
+	if (position === "before_character_definition") return 0;
+	if (position === "after_character_definition") return 1;
+	return 4;
+}
+var DEFAULT_ENTRY_PLACEMENT = {
+	position: "at_depth_as_system",
+	depth: 2,
+	order: 1e4
+};
+var CHRONICLE_ENTRY_PLACEMENT = {
+	position: "at_depth_as_system",
+	depth: 9999,
+	order: 99987
+};
 //#endregion
 //#region src/db/gateways/worldbook.ts
-var METADATA_KEY = "world_info";
 function createWorldbookGateway() {
 	return {
 		getCurrentCharLorebookName() {
@@ -11196,20 +11214,14 @@ function createWorldbookGateway() {
 			if (typeof ctx.loadWorldInfo !== "function") throw new Error("loadWorldInfo unavailable");
 			const data = await ctx.loadWorldInfo(name);
 			if (!data) throw new Error(`lorebook "${name}" not found`);
-			return data;
-		},
-		async saveLorebook(name, data) {
-			const ctx = getHostContext();
-			if (typeof ctx.saveWorldInfo !== "function") throw new Error("saveWorldInfo unavailable");
-			await ctx.saveWorldInfo(name, data);
-		},
-		async createWorldbook(name) {
-			const ctx = getHostContext();
-			if (typeof ctx.saveWorldInfo !== "function") throw new Error("saveWorldInfo unavailable");
-			await ctx.saveWorldInfo(name, { entries: {} });
+			const entries = {};
+			for (const [uidStr, entry] of Object.entries(data.entries)) if (entry && typeof entry === "object") entries[uidStr] = {
+				...entry,
+				position: normalizeWiPosition(entry.position)
+			};
+			return { entries };
 		},
 		async deleteWorldbook(name) {
-			const ctx = getHostContext();
 			const headers = getRequestHeaders();
 			headers["Content-Type"] = "application/json";
 			try {
@@ -11220,7 +11232,24 @@ function createWorldbookGateway() {
 				});
 				if (!res.ok) throw new Error(`删除世界书失败：${res.status}`);
 			} finally {
-				if (typeof ctx.updateWorldInfoList === "function") await ctx.updateWorldInfoList();
+				await this.refreshWorldInfoList();
+			}
+		},
+		async saveWorldbook(name, entries) {
+			const headers = getRequestHeaders();
+			headers["Content-Type"] = "application/json";
+			try {
+				const res = await fetch("/api/worldinfo/edit", {
+					method: "POST",
+					headers,
+					body: JSON.stringify({
+						name,
+						data: { entries }
+					})
+				});
+				if (!res.ok) throw new Error(`保存世界书失败：${res.status}`);
+			} finally {
+				await this.refreshWorldInfoList();
 			}
 		},
 		listWorldbookNames() {
@@ -11228,22 +11257,9 @@ function createWorldbookGateway() {
 			if (typeof ctx.getWorldInfoNames !== "function") return [];
 			return ctx.getWorldInfoNames();
 		},
-		isAttachedToChat(name) {
-			return getHostContext().chatMetadata[METADATA_KEY] === name;
-		},
-		async attachToChat(name) {
+		async refreshWorldInfoList() {
 			const ctx = getHostContext();
-			ctx.chatMetadata[METADATA_KEY] = name;
-			if (typeof ctx.saveMetadata === "function") await ctx.saveMetadata();
-		},
-		async detachFromChat() {
-			const ctx = getHostContext();
-			delete ctx.chatMetadata[METADATA_KEY];
-			if (typeof ctx.saveMetadata === "function") await ctx.saveMetadata();
-		},
-		detachFromChatSync() {
-			const ctx = getHostContext();
-			delete ctx.chatMetadata[METADATA_KEY];
+			if (typeof ctx.updateWorldInfoList === "function") await ctx.updateWorldInfoList();
 		}
 	};
 }
@@ -11285,6 +11301,7 @@ var DEFAULT_CONFIG = {
 		embeddingEndpoint: "",
 		embeddingApiKey: "",
 		embeddingModel: "",
+		embeddingBatchSize: 50,
 		rerankEndpoint: "",
 		rerankApiKey: "",
 		rerankModel: ""
@@ -11313,12 +11330,13 @@ var DEFAULT_CONFIG = {
 		batchSize: 10,
 		skipFloors: 0,
 		maxRetries: 3,
-		chronicleSendLatestRows: 10,
+		chronicleSendLatestRows: 0,
 		manualUpdateContextDepth: null,
 		manualUpdateBatchSize: null
 	},
 	maxRecallItems: 25,
 	recallEnabled: true,
+	recallCandidateCount: 50,
 	recallRecentFixedInjectCount: 5,
 	recallMinScore: .45,
 	recallFadeMinDepth: 2,
@@ -11633,48 +11651,69 @@ function createEventGateway() {
 }
 //#endregion
 //#region src/db/gateways/vector.ts
+function resolveApiEndpoint(endpoint, suffix) {
+	const trimmed = endpoint.trim().replace(/\/+$/, "");
+	if (trimmed.endsWith(suffix)) return trimmed;
+	return `${trimmed}${suffix}`;
+}
 function createVectorGateway() {
 	return {
-		async embed(texts, config) {
+		async embed(texts, config, options) {
 			if (!config.embeddingEndpoint || !config.embeddingModel) throw new Error("embedding 配置不完整");
 			const headers = { "Content-Type": "application/json" };
 			if (config.embeddingApiKey) headers.Authorization = `Bearer ${config.embeddingApiKey}`;
-			const res = await fetch(config.embeddingEndpoint, {
-				method: "POST",
-				headers,
-				body: JSON.stringify({
-					model: config.embeddingModel,
-					input: texts
-				})
-			});
-			if (!res.ok) {
-				const detail = await res.text().catch(() => res.statusText);
-				throw new Error(`embedding 请求失败 ${res.status}: ${detail}`);
+			const merged = mergeAbort(options?.signal, options?.timeoutMs ?? 0);
+			try {
+				const res = await fetch(resolveApiEndpoint(config.embeddingEndpoint, "/embeddings"), {
+					method: "POST",
+					headers,
+					body: JSON.stringify({
+						model: config.embeddingModel,
+						input: texts
+					}),
+					signal: merged.signal
+				});
+				if (!res.ok) {
+					const detail = await res.text().catch(() => res.statusText);
+					throw new Error(`embedding 请求失败 ${res.status}: ${detail}`);
+				}
+				const data = await res.json();
+				if (!Array.isArray(data.data)) throw new Error("embedding 响应格式异常");
+				return data.data.map((d) => {
+					const emb = d.embedding;
+					if (!Array.isArray(emb) || !emb.every((n) => typeof n === "number")) return [];
+					return emb;
+				});
+			} finally {
+				merged.cleanup();
 			}
-			const data = await res.json();
-			if (!Array.isArray(data.data)) throw new Error("embedding 响应格式异常");
-			return data.data.map((d) => d.embedding ?? []);
 		},
-		async rerank(query, documents, config) {
+		async rerank(query, documents, config, options) {
 			if (!config.rerankEndpoint || !config.rerankModel) return documents.map((_, i) => i);
 			const headers = { "Content-Type": "application/json" };
 			if (config.rerankApiKey) headers.Authorization = `Bearer ${config.rerankApiKey}`;
-			const res = await fetch(config.rerankEndpoint, {
-				method: "POST",
-				headers,
-				body: JSON.stringify({
-					model: config.rerankModel,
-					query,
-					documents
-				})
-			});
-			if (!res.ok) throw new Error(`rerank 请求失败: ${res.status} ${await res.text()}`);
-			const data = await res.json();
-			if (!Array.isArray(data.results)) return documents.map((_, i) => i);
-			return data.results.map((r) => ({
-				index: r.index ?? 0,
-				score: r.relevance_score ?? 0
-			})).sort((a, b) => b.score - a.score).map((r) => r.index);
+			const merged = mergeAbort(options?.signal, options?.timeoutMs ?? 0);
+			try {
+				const res = await fetch(resolveApiEndpoint(config.rerankEndpoint, "/rerank"), {
+					method: "POST",
+					headers,
+					body: JSON.stringify({
+						model: config.rerankModel,
+						query,
+						documents
+					}),
+					signal: merged.signal
+				});
+				if (!res.ok) throw new Error(`rerank 请求失败: ${res.status} ${await res.text()}`);
+				const data = await res.json();
+				if (!Array.isArray(data.results)) return documents.map((_, i) => i);
+				return data.results.map((r) => ({
+					index: r.index ?? 0,
+					score: r.relevance_score ?? 0
+				})).sort((a, b) => b.score - a.score).map((r) => r.index);
+			} finally {
+				merged.cleanup();
+			}
 		}
 	};
 }
@@ -11753,25 +11792,52 @@ function quoteDefaultValue(raw) {
 }
 var FRAME_FIELD_PREFIX = `CN_FRAME_`;
 var RECALL_FIELD_PREFIX = `CN_RECALL`;
+var OPENING_FIELD_PREFIX = `CN_OPENING`;
 var KEYWORDS_FIELD_PREFIX = `CN_KEYWORDS_`;
 //#endregion
 //#region src/db/sqlite/storage-frame-repo.ts
+var BROKEN_FRAME_KEY_PREFIX = "CN_BROKEN_FRAME_";
+function isPlausibleV1Frame(frame) {
+	if (!frame || typeof frame !== "object") return false;
+	const f = frame;
+	if (!Array.isArray(f.logEntries)) return false;
+	const cp = f.checkpoint;
+	if (cp && cp.data) {
+		const data = cp.data;
+		if (!Array.isArray(data.tables)) return false;
+		for (const t of data.tables) {
+			const table = t;
+			if (typeof table.name !== "string" || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return false;
+		}
+	}
+	return true;
+}
 function createFrameRepo(chat) {
 	return {
 		loadFrame(messageId) {
 			if (messageId < 0 || messageId >= chat.getChat().length) return null;
 			const raw = chat.readMessageExtra(messageId, FRAME_FIELD_PREFIX);
 			if (typeof raw !== "string" || raw.length === 0) return null;
+			let frame;
 			try {
-				const frame = JSON.parse(raw);
-				if (!frame || frame.version !== 2) {
-					pushLog("warn", "frame", `第 ${messageId + 1} 楼帧版本未知（${frame?.version ?? "?"}），已忽略`);
-					return null;
-				}
-				return frame;
+				frame = JSON.parse(raw);
 			} catch {
+				pushLog("warn", "frame", `第 ${messageId + 1} 楼帧数据损坏，已跳过（原始数据保留）`);
 				return null;
 			}
+			if (!frame || typeof frame !== "object") {
+				pushLog("warn", "frame", `第 ${messageId + 1} 楼帧数据损坏，已跳过（原始数据保留）`);
+				return null;
+			}
+			if (frame.version !== 2) {
+				if (isPlausibleV1Frame(frame)) return {
+					...frame,
+					version: 2
+				};
+				pushLog("warn", "frame", `第 ${messageId + 1} 楼帧版本未知（${frame?.version ?? "?"}），已忽略`);
+				return null;
+			}
+			return frame;
 		},
 		saveFrame(messageId, frame) {
 			if (messageId < 0 || messageId >= chat.getChat().length) return;
@@ -11780,6 +11846,13 @@ function createFrameRepo(chat) {
 		removeFrame(messageId) {
 			const msg = chat.getChat()[messageId];
 			if (msg?.extra && FRAME_FIELD_PREFIX in msg.extra) delete msg.extra[FRAME_FIELD_PREFIX];
+		},
+		removeFramesFrom(messageId) {
+			const messages = chat.getChat();
+			for (let i = messageId; i < messages.length; i++) {
+				const extra = messages[i]?.extra;
+				if (extra && FRAME_FIELD_PREFIX in extra) delete extra[FRAME_FIELD_PREFIX];
+			}
 		},
 		removeAllFrames() {
 			const messages = chat.getChat();
@@ -11827,6 +11900,21 @@ function createFrameRepo(chat) {
 				}
 			}
 			return out;
+		},
+		hasFrameRaw(messageId) {
+			if (messageId < 0 || messageId >= chat.getChat().length) return false;
+			const raw = chat.readMessageExtra(messageId, FRAME_FIELD_PREFIX);
+			return typeof raw === "string" && raw.length > 0;
+		},
+		quarantineFrame(messageId) {
+			if (messageId < 0 || messageId >= chat.getChat().length) return false;
+			const msg = chat.getChat()[messageId];
+			const raw = msg?.extra?.[FRAME_FIELD_PREFIX];
+			if (typeof raw !== "string" || raw.length === 0) return false;
+			if (!msg.extra) msg.extra = {};
+			msg.extra[BROKEN_FRAME_KEY_PREFIX + messageId] = raw;
+			delete msg.extra[FRAME_FIELD_PREFIX];
+			return true;
 		}
 	};
 }
@@ -11871,13 +11959,20 @@ function collectAiFillReasons(operations) {
 	}
 	return reasons;
 }
+function quarantineIfBroken(ctx, messageId) {
+	if (!ctx.repo.hasFrameRaw(messageId)) return;
+	if (ctx.repo.quarantineFrame(messageId)) pushLog("warn", "frame", `第 ${messageId + 1} 楼帧损坏或版本未知，已隔离备份 ${BROKEN_FRAME_KEY_PREFIX}${messageId}，本次写入使用新帧`);
+}
 function appendSqlLog(ctx, messageId, operations) {
 	if (operations.length === 0) return;
 	let frame = ctx.repo.loadFrame(messageId);
-	if (!frame) frame = {
-		version: 2,
-		logEntries: []
-	};
+	if (!frame) {
+		quarantineIfBroken(ctx, messageId);
+		frame = {
+			version: 2,
+			logEntries: []
+		};
+	}
 	const reasons = frame.summarizedReasons ?? [];
 	for (const r of collectAiFillReasons(operations)) if (!reasons.includes(r)) reasons.push(r);
 	if (reasons.length > 0) frame.summarizedReasons = reasons;
@@ -11898,10 +11993,13 @@ function writeCheckpoint(ctx, messageId, reason, templateId) {
 		data
 	};
 	let frame = ctx.repo.loadFrame(messageId);
-	if (!frame) frame = {
-		version: 2,
-		logEntries: []
-	};
+	if (!frame) {
+		quarantineIfBroken(ctx, messageId);
+		frame = {
+			version: 2,
+			logEntries: []
+		};
+	}
 	const summarizedReasons = frame.summarizedReasons;
 	frame.checkpoint = checkpoint;
 	frame.logEntries = [];
@@ -11919,16 +12017,16 @@ function persistFill(ctx, messageId, operations, opts) {
 	if (operations.length > 0) appendSqlLog(ctx, messageId, operations);
 	if (opts.strategy === "retain-recent") retainRecentFrames(ctx, opts.retainFloors);
 }
-function writeBucketCheckpoint(ctx, lastFloor, opts) {
+function findLastCheckpointId(ctx, upToFloor) {
 	const ids = ctx.repo.listFrameMessageIds();
-	let lastCpId = null;
 	for (const id of ids) {
-		if (id > lastFloor) continue;
-		if (ctx.repo.loadFrame(id)?.checkpoint) {
-			lastCpId = id;
-			break;
-		}
+		if (id > upToFloor) continue;
+		if (ctx.repo.loadFrame(id)?.checkpoint) return id;
 	}
+	return null;
+}
+function writeBucketCheckpoint(ctx, lastFloor, opts) {
+	const lastCpId = findLastCheckpointId(ctx, lastFloor);
 	if (lastCpId == null) {
 		writeCheckpoint(ctx, lastFloor, "init", opts.templateId);
 		return;
@@ -11971,7 +12069,9 @@ var SqliteSyncBridge = class {
 			writeCheckpoint(ctx, messageId, "manual", opts.templateId);
 			return;
 		}
-		writeCheckpoint(ctx, messageId, "manual", opts.templateId);
+		const lastCpId = findLastCheckpointId(ctx, messageId);
+		const interval = opts.interval ?? 0;
+		if (lastCpId == null || interval > 0 && messageId - lastCpId >= interval) writeCheckpoint(ctx, messageId, "manual", opts.templateId);
 		if (opts.strategy === "retain-recent") retainRecentFrames(ctx, opts.retainFloors);
 	}
 	load(template) {
@@ -12235,6 +12335,39 @@ var CHRONICLE_COLUMNS = {
 //#endregion
 //#region src/core/time.ts
 var DEFAULT_TIME_PROMPT = "ISO 8601 格式（YYYY-MM-DDTHH:MM）";
+var MINUTE_MS = 6e4;
+var HOUR_MS = 36e5;
+function normalizeTimeString(raw) {
+	if (!raw) return raw;
+	const trimmed = raw.trim();
+	if (trimmed.length === 0) return raw;
+	const withDash = trimmed.replace(/\//g, "-");
+	const m = withDash.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/);
+	if (!m) return withDash;
+	const month = m[2].padStart(2, "0");
+	const day = m[3].padStart(2, "0");
+	const date = `${m[1]}-${month}-${day}`;
+	const rest = m[4] ?? "";
+	if (rest.length === 0) return `${date}T00:00`;
+	let tail = rest;
+	if (tail[0] === " ") tail = `T${tail.slice(1)}`;
+	if (tail[0] !== "T") return `${date}${tail}`;
+	const tm = tail.match(/^T(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(.*)$/);
+	if (!tm) return `${date}${tail}`;
+	return `${date}T${tm[1].padStart(2, "0")}:${tm[2].padStart(2, "0")}${tm[3] ? `:${tm[3].padStart(2, "0")}` : ""}${tm[4] ?? ""}`;
+}
+function formatDisplayTime(raw) {
+	if (!raw) return raw;
+	const normalized = normalizeTimeString(raw);
+	if (!normalized) return normalized;
+	const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}))?/);
+	if (!m) return normalized;
+	const date = `${m[1]}年${Number(m[2])}月${Number(m[3])}日`;
+	const hh = m[4];
+	const mm = m[5];
+	if (hh && mm && !(hh === "00" && mm === "00")) return `${date} ${Number(hh)}:${mm}`;
+	return date;
+}
 var registrations = /* @__PURE__ */ new Map();
 function getRegistration(token) {
 	let reg = registrations.get(token);
@@ -12267,7 +12400,7 @@ function getTimePromptDescription(token) {
 }
 function validateTimeRegistration(token) {
 	const reg = registrations.get(token);
-	if ((reg?.calculator !== null && reg?.calculator !== void 0) !== (reg?.prompt !== null && reg?.prompt !== void 0)) throw new Error("registerTimeCalculator 和 registerTimePrompt 必须成对注册或都不注册");
+	if ((reg?.calculator !== null && reg?.calculator !== void 0) !== (reg?.prompt !== null && reg?.prompt !== void 0)) pushLog("warn", "time", "registerTimeCalculator 和 registerTimePrompt 必须成对注册或都不注册");
 }
 function computeTimeDelta(token, entry, currentTime) {
 	const reg = registrations.get(token);
@@ -12279,18 +12412,29 @@ function computeTimeDelta(token, entry, currentTime) {
 	return defaultCompute(entry, currentTime);
 }
 function resolveStoryNowTime(entries) {
-	let bestMs = Number.NEGATIVE_INFINITY;
-	let bestRaw;
+	const candidates = [];
 	for (const entry of entries) for (const raw of [entry.timeEnd, entry.timeStart]) {
 		if (!raw) continue;
-		const ms = new Date(raw).getTime();
+		const normalized = normalizeTimeString(raw);
+		if (!normalized) continue;
+		const ms = new Date(normalized).getTime();
 		if (Number.isNaN(ms)) continue;
-		if (ms > bestMs) {
-			bestMs = ms;
-			bestRaw = raw;
-		}
+		candidates.push({
+			raw: normalized,
+			ms
+		});
 	}
-	return bestRaw;
+	candidates.sort((a, b) => b.ms - a.ms);
+	while (candidates.length > 1) {
+		const max = candidates[0];
+		const second = candidates[1];
+		if (max.ms - second.ms > 366 * 864e5) {
+			candidates.shift();
+			continue;
+		}
+		break;
+	}
+	return candidates[0]?.raw;
 }
 function defaultCompute(entry, currentTime) {
 	const ref = parseTime(currentTime);
@@ -12301,16 +12445,22 @@ function defaultCompute(entry, currentTime) {
 	const diffMs = ref.getTime() - target.getTime();
 	if (!Number.isFinite(diffMs)) return "时间不明";
 	if (diffMs < 0) return "未来";
-	if (diffMs < 2 * 3600 * 1e3) return "刚刚";
-	if (isSameDay(ref, target)) return "今天";
+	if (isSameDay(ref, target)) {
+		if (diffMs < MINUTE_MS) return "刚刚";
+		if (diffMs < HOUR_MS) return `${Math.floor(diffMs / MINUTE_MS)}分钟前`;
+		return `${Math.floor(diffMs / HOUR_MS)}小时前`;
+	}
 	const dayDiff = dayDifference(ref, target);
 	if (dayDiff === 1) return "昨天";
 	if (dayDiff === 2) return "前天";
+	if (dayDiff >= 365) return `${Math.floor(dayDiff / 365)}年前`;
+	if (dayDiff >= 30) return `${Math.floor(dayDiff / 30)}月前`;
 	return `${dayDiff}天前`;
 }
 function parseTime(iso) {
 	if (!iso) return null;
-	const d = new Date(iso);
+	const normalized = normalizeTimeString(iso);
+	const d = normalized ? new Date(normalized) : /* @__PURE__ */ new Date(NaN);
 	return Number.isNaN(d.getTime()) ? null : d;
 }
 function isSameDay(a, b) {
@@ -12323,355 +12473,27 @@ function dayDifference(a, b) {
 	return Math.round((da - db) / msPerDay);
 }
 //#endregion
-//#region src/shared/constants/worldbook.ts
-var DEFAULT_ENTRY_PLACEMENT = {
-	position: "at_depth_as_system",
-	depth: 2,
-	order: 1e4
-};
-var CHRONICLE_ENTRY_PLACEMENT = {
-	position: "at_depth_as_system",
-	depth: 9999,
-	order: 99987
-};
-//#endregion
-//#region src/shared/fingerprint.ts
-function fnv1aHash$1(input) {
-	let hash = 2166136261;
-	for (let i = 0; i < input.length; i++) {
-		hash ^= input.charCodeAt(i);
-		hash = Math.imul(hash, 16777619);
-	}
-	return (hash >>> 0).toString(16);
-}
-//#endregion
-//#region src/core/keyword-cache.ts
-function keywordsFieldName(tableName) {
-	return KEYWORDS_FIELD_PREFIX + tableName;
-}
-function computeTableFingerprint(def, columns) {
-	const exportCfg = def?.exportConfig;
-	const promptText = (exportCfg?.keywordAiPrompt ?? []).map((s) => `${s.role}:${s.content}`).join("\n");
-	return fnv1aHash$1(JSON.stringify({
-		columns,
-		keywordMode: exportCfg?.keywordMode ?? "",
-		keywordColumn: exportCfg?.keywordColumn ?? "",
-		promptText
-	}));
-}
-function computeRowFingerprint(row) {
-	const parts = [];
-	for (const key of Object.keys(row)) {
-		if (key === "__rowid__") continue;
-		parts.push(`${key}=${String(row[key] ?? "")}`);
-	}
-	parts.sort();
-	return fnv1aHash$1(parts.join("|"));
-}
-function computeRowIdentity(def, row) {
-	const columns = def?.columns ?? [];
-	const pk = columns.find((c) => c.constraints?.primaryKey);
-	if (pk) {
-		const v = row[pk.name];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-	const first = columns[0];
-	if (first) {
-		const v = row[first.name];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-}
-function entryMatches(cache, def, row) {
-	const entry = cache.rows[String(row.__rowid__)];
-	if (!entry) return false;
-	const id = computeRowIdentity(def, row);
-	if (id != null && id.length > 0 && entry.id != null && entry.id.length > 0) return entry.id === id;
-	return entry.f === computeRowFingerprint(row);
-}
-function entryKeywords(cache, row) {
-	const entry = cache.rows[String(row.__rowid__)];
-	return entry ? entry.k : [];
-}
-function readKeywordsCache(session, tableName) {
-	const chat = session.chat.getChat();
-	const field = keywordsFieldName(tableName);
-	for (let i = chat.length - 1; i >= 0; i--) {
-		const extra = chat[i]?.extra;
-		if (!extra) continue;
-		const raw = extra[field];
-		if (typeof raw !== "string" || raw.length === 0) continue;
-		try {
-			const cache = JSON.parse(raw);
-			if (!cache || cache.v !== 1 || typeof cache.tf !== "string" || !cache.rows || typeof cache.rows !== "object") return null;
-			return cache;
-		} catch {
-			return null;
-		}
-	}
-	return null;
-}
-function writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp) {
-	const rowsMap = {};
-	const def = session.getTableDef(tableName);
-	for (let i = 0; i < rows.length; i++) {
-		const row = rows[i];
-		if (!row) continue;
-		const rowid = row.__rowid__;
-		if (rowid == null) continue;
-		rowsMap[String(rowid)] = {
-			k: rowKeysList[i] ?? [],
-			f: computeRowFingerprint(row),
-			id: computeRowIdentity(def, row)
-		};
-	}
-	const cache = {
-		v: 1,
-		tf: tableFp,
-		rows: rowsMap
-	};
-	const chat = session.chat.getChat();
-	const targetId = createFrameRepo(session.chat).findLatestFrameMessageId() ?? chat.length - 1;
-	if (targetId < 0 || targetId >= chat.length) return;
-	session.chat.writeMessageExtra(targetId, keywordsFieldName(tableName), JSON.stringify(cache));
-}
-//#endregion
 //#region src/core/worldbook-sync.ts
-function positionToRole(position) {
-	if (position === "at_depth_as_user") return 1;
-	if (position === "at_depth_as_assistant") return 2;
-	return 0;
-}
-var WORLD_BOOK_PREFIX = "CN_Data_";
-function buildBookName(chatToken) {
-	return WORLD_BOOK_PREFIX + chatToken;
-}
-function nextUid(entries) {
-	let max = 0;
-	for (const uid of Object.keys(entries)) {
-		const n = Number.parseInt(uid, 10);
-		if (Number.isFinite(n) && n > max) max = n;
-	}
-	return max + 1;
-}
-async function syncToWorldbook(session) {
-	const bookName = buildBookName(session.getChatToken());
+async function cleanupLegacyWorldbooks(session) {
 	const wb = session.worldbook;
-	if (!wb.listWorldbookNames().includes(bookName)) await wb.createWorldbook(bookName);
-	const entries = {};
-	try {
-		const existing = await wb.loadLorebook(bookName);
-		for (const [uidStr, entry] of Object.entries(existing.entries)) if (entry && entry.comment !== "CN_auto_generated") {
-			const uid = Number.parseInt(uidStr, 10);
-			if (Number.isFinite(uid)) entries[uid] = entry;
-		}
-	} catch (e) {
-		pushLog("warn", "worldbook", `加载现有书 ${bookName} 失败（视为无手动条目）: ${e instanceof Error ? e.message : String(e)}`);
-	}
-	const chronicleKeyCol = CHRONICLE_COLUMNS.key;
-	const chronicleSummaryCols = [CHRONICLE_COLUMNS.summary, CHRONICLE_COLUMNS.importantWord];
-	const tableNames = session.listTables();
-	for (const tableName of tableNames) {
-		const results = session.getTableRowsWithRowid(tableName);
-		if (results.length === 0) continue;
-		const result = results[0];
-		if (!result) continue;
-		if (tableName === "cn_chronicle") {
-			const placement = CHRONICLE_ENTRY_PLACEMENT;
-			for (let i = 0; i < result.rows.length; i++) {
-				const row = result.rows[i];
-				const keyCol = findKeyColumn(result.columns, tableName, row, chronicleKeyCol);
-				const summaryCol = findSummaryColumn(result.columns, tableName, row, chronicleSummaryCols);
-				const uid = nextUid(entries);
-				entries[uid] = {
-					uid,
-					key: [String(keyCol)],
-					content: buildChronicleContent(result.columns, row),
-					comment: "CN_auto_generated",
-					constant: false,
-					selective: true,
-					position: placement.position,
-					role: positionToRole(placement.position),
-					depth: placement.depth,
-					order: placement.order + i,
-					displayIndex: uid,
-					disable: false
-				};
-				entries[uid].keysecondary = [summaryCol].filter((s) => s.length > 0);
-			}
-		} else {
-			const tableDef = session.getTableDef(tableName);
-			const exportCfg = tableDef?.exportConfig;
-			if (exportCfg && !exportCfg.enabled) continue;
-			const placement = exportCfg?.entryPlacement ?? DEFAULT_ENTRY_PLACEMENT;
-			if (exportCfg && exportCfg.entryType === "keyword") {
-				const rows = result.rows;
-				let rowKeysList;
-				if (exportCfg.keywordMode === "ai_prompt") {
-					const cache = readKeywordsCache(session, tableName);
-					const tableFp = computeTableFingerprint(tableDef, result.columns);
-					const validCache = cache !== null && cache.tf === tableFp ? cache : null;
-					if (validCache === null || rows.some((row) => !entryMatches(validCache, tableDef, row))) try {
-						rowKeysList = await session.generateKeywordsForRows(tableName);
-						writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp);
-					} catch (e) {
-						pushLog("warn", "worldbook", `AI 生成行关键词失败 ${tableName}: ${e instanceof Error ? e.message : String(e)}`);
-						rowKeysList = rows.map((row) => validCache !== null && entryMatches(validCache, tableDef, row) ? entryKeywords(validCache, row) : []);
-					}
-					else rowKeysList = rows.map((row) => entryKeywords(validCache, row));
-				} else {
-					const keywordCol = exportCfg.keywordColumn;
-					rowKeysList = rows.map((row) => {
-						const val = keywordCol ? String(row[keywordCol] ?? "").trim() : "";
-						return val ? val.split(/[,，]/).map((k) => k.trim()).filter(Boolean) : [];
-					});
-				}
-				for (let i = 0; i < rows.length; i++) {
-					const keys = rowKeysList[i] ?? [];
-					if (keys.length === 0) continue;
-					const rowMarkdown = buildRowMarkdown(tableName, result.columns, rows[i]);
-					if (!rowMarkdown) continue;
-					const uid = nextUid(entries);
-					entries[uid] = {
-						uid,
-						key: keys,
-						content: rowMarkdown,
-						comment: "CN_auto_generated",
-						constant: false,
-						selective: true,
-						position: placement.position,
-						role: positionToRole(placement.position),
-						depth: placement.depth,
-						order: placement.order + i,
-						displayIndex: uid,
-						disable: false
-					};
-				}
-			} else {
-				const tableMarkdown = buildTableMarkdown(tableName, result.columns, result.rows);
-				if (!tableMarkdown) continue;
-				const uid = nextUid(entries);
-				entries[uid] = {
-					uid,
-					key: [tableName],
-					content: tableMarkdown,
-					comment: "CN_auto_generated",
-					constant: true,
-					selective: false,
-					position: placement.position,
-					role: positionToRole(placement.position),
-					depth: placement.depth,
-					order: placement.order,
-					displayIndex: uid,
-					disable: false
-				};
-			}
-		}
-	}
-	const data = { entries };
-	await wb.saveLorebook(bookName, data);
-	if (!wb.isAttachedToChat(bookName)) await wb.attachToChat(bookName);
-}
-function findKeyColumn(columns, tableName, row, chronicleKeyCol) {
-	const priorityCols = tableName === "cn_chronicle" ? [chronicleKeyCol, "key"].filter((v) => typeof v === "string" && v.length > 0) : [
-		"key",
-		"id",
-		"row_id",
-		columns[0] ?? ""
-	];
-	for (const col of priorityCols) {
-		const v = row[col];
-		if (v != null && String(v).trim().length > 0) return String(v);
-	}
-	return String(row.__rowid__ ?? "unknown");
-}
-function findSummaryColumn(columns, tableName, row, chronicleSummaryCols) {
-	const summaryCols = tableName === "cn_chronicle" ? [
-		...chronicleSummaryCols ?? [],
-		"chronicle_text",
-		"important_word"
-	] : [
-		"summary",
-		"desc",
-		"description",
-		"note",
-		columns[1] ?? ""
-	];
-	for (const col of summaryCols) {
-		const v = row[col];
-		if (v != null && String(v).trim().length > 0) {
-			const text = String(v);
-			return text.length > 80 ? text.slice(0, 80) + "..." : text;
-		}
-	}
-	return "";
-}
-function buildChronicleContent(columns, row) {
-	const filtered = columns.filter((c) => c !== "__rowid__");
-	const obj = {};
-	for (const col of filtered) obj[col] = row[col];
-	return JSON.stringify(obj);
-}
-function buildTableMarkdown(tableName, columns, rows) {
-	const filteredCols = columns.filter((c) => c !== "__rowid__");
-	if (filteredCols.length === 0) return "";
-	let md = `# ${tableName}\n\n`;
-	md += `| ${filteredCols.join(" | ")} |\n`;
-	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
-	for (const row of rows) {
-		const cells = filteredCols.map((c) => String(row[c] ?? ""));
-		md += `| ${cells.join(" | ")} |\n`;
-	}
-	return md;
-}
-function buildRowMarkdown(tableName, columns, row) {
-	const filteredCols = columns.filter((c) => c !== "__rowid__");
-	if (filteredCols.length === 0) return "";
-	let md = `# ${tableName}\n\n`;
-	md += `| ${filteredCols.join(" | ")} |\n`;
-	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
-	const cells = filteredCols.map((c) => String(row[c] ?? ""));
-	md += `| ${cells.join(" | ")} |\n`;
-	return md;
-}
-async function cleanupStaleBooks(session) {
-	const wb = session.worldbook;
-	const all = wb.listWorldbookNames();
-	const currentBook = buildBookName(session.getChatToken());
-	for (const name of all) if (name.startsWith("CN_Data_") && name !== currentBook) {
-		try {
-			const data = await wb.loadLorebook(name);
-			if (Object.values(data.entries).some((e) => e && e.comment !== "CN_auto_generated")) {
-				pushLog("warn", "worldbook", `保留含手动条目的书 ${name}，避免删除用户编辑`);
-				continue;
-			}
-		} catch (e) {
-			pushLog("warn", "worldbook", `检查世界书 ${name} 手动条目失败，跳过清理: ${e instanceof Error ? e.message : String(e)}`);
-			continue;
-		}
+	for (const name of wb.listWorldbookNames()) {
+		if (name !== "CranialNerve_WorldBook" && !name.startsWith("CN_Data_")) continue;
 		try {
 			await wb.deleteWorldbook(name);
+			pushLog("info", "worldbook", `已清理旧世界书 ${name}`);
 		} catch (e) {
-			pushLog("warn", "worldbook", `清理世界书失败: ${name} - ${e instanceof Error ? e.message : String(e)}`);
+			pushLog("warn", "worldbook", `清理旧世界书失败: ${name} - ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
-	try {
-		await wb.detachFromChat();
-	} catch (e) {
-		pushLog("warn", "worldbook", `detach 失败: ${e instanceof Error ? e.message : String(e)}`);
-	}
 }
-async function deleteAllCnBooks(session) {
+async function cleanupDebugWorldbook(session) {
 	const wb = session.worldbook;
-	const all = wb.listWorldbookNames();
-	for (const name of all) if (name.startsWith("CN_Data_")) try {
-		await wb.deleteWorldbook(name);
-	} catch (e) {
-		pushLog("warn", "worldbook", `删除世界书失败: ${name} - ${e instanceof Error ? e.message : String(e)}`);
-	}
+	if (!wb.listWorldbookNames().includes("CranialNerve_Debug")) return;
 	try {
-		await wb.detachFromChat();
+		await wb.deleteWorldbook(CN_DEBUG_BOOK_NAME);
+		pushLog("info", "worldbook", `已清理调试显形世界书 ${CN_DEBUG_BOOK_NAME}`);
 	} catch (e) {
-		pushLog("warn", "worldbook", `detach 失败: ${e instanceof Error ? e.message : String(e)}`);
+		pushLog("warn", "worldbook", `清理调试显形世界书失败: ${CN_DEBUG_BOOK_NAME} - ${e instanceof Error ? e.message : String(e)}`);
 	}
 }
 //#endregion
@@ -12721,7 +12543,7 @@ async function clearChatData(session) {
 	session.chat.writeChatMetadata("CN_TEMPLATE_ID", void 0);
 	session.chat.writeChatMetadata("CN_FILL_PROGRESS", void 0);
 	session.chat.writeChatMetadata("CN_CHRONICLE_KEYMAP", void 0);
-	await deleteAllCnBooks(session);
+	await cleanupLegacyWorldbooks(session);
 	await session.vectorIndexStore.remove(session.getChatToken());
 	await flushChatSave(session);
 }
@@ -12780,6 +12602,16 @@ function extractSeqFromFrame(session, floorIndex) {
 	}
 	return null;
 }
+/** 本楼层无帧时，紧邻下一楼（末批 user 楼层承载的帧）兜底读取。
+*  after-send 末批 SQL 帧锚定在刚发 user 楼层（userMsgId），其前一 AI 楼层在此找回同 seq。 */
+function extractSeqFromFrameWithFallback(session, floorIndex) {
+	const direct = extractSeqFromFrame(session, floorIndex);
+	if (direct != null) return direct;
+	const chat = session.chat.getChat();
+	const next = floorIndex + 1;
+	if (next < chat.length && chat[next] && chat[next].is_user && !chat[next].is_system) return extractSeqFromFrame(session, next);
+	return null;
+}
 /** 全局最大序号 = 映射表与全部楼层帧中纪要大序号的较大者，避免新分配与既有纪要冲突。 */
 function findGlobalMaxSeq(session, map) {
 	let max = 0;
@@ -12789,7 +12621,7 @@ function findGlobalMaxSeq(session, map) {
 	const chat = session.chat.getChat();
 	for (let i = 0; i < chat.length; i++) {
 		const msg = chat[i];
-		if (!msg || msg.is_user || msg.is_system) continue;
+		if (!msg || msg.is_system) continue;
 		const frame = repo.loadFrame(i);
 		if (!frame) continue;
 		for (const entry of frame.logEntries) for (const op of entry.operations) {
@@ -12817,7 +12649,7 @@ function findGlobalMaxSeq(session, map) {
 function lookupFloorSeq(session, floorIndex) {
 	const map = readKeymap(session);
 	if (map[floorIndex] != null) return map[floorIndex];
-	return extractSeqFromFrame(session, floorIndex);
+	return extractSeqFromFrameWithFallback(session, floorIndex);
 }
 /** 把该层已确认的 CN 序号写入映射（key 漂移后更新，使下次重填复用新 key）。 */
 function recordFloorSeq(session, floorIndex, seq) {
@@ -12835,7 +12667,7 @@ function resolveFloorSeq(session, floorIndex) {
 	const map = readKeymap(session);
 	const existing = map[floorIndex];
 	if (existing != null) return existing;
-	const fromFrame = extractSeqFromFrame(session, floorIndex);
+	const fromFrame = extractSeqFromFrameWithFallback(session, floorIndex);
 	if (fromFrame != null) {
 		map[floorIndex] = fromFrame;
 		writeKeymap(session, map);
@@ -12872,6 +12704,7 @@ function migrateChronicleKeymap(session) {
 var EVENT_CHAT_CHANGED = "chat_id_changed";
 var EVENT_CHAT_LOADED = "chatLoaded";
 var EVENT_CHAT_RENAMED = "chat_renamed";
+var EVENT_GENERATE_AFTER_COMBINE_PROMPTS = "generate_after_combine_prompts";
 var EVENT_GENERATION_ENDED = "generation_ended";
 var EVENT_GENERATION_AFTER_COMMANDS = "GENERATION_AFTER_COMMANDS";
 var EVENT_GENERATION_STARTED = "generation_started";
@@ -12883,6 +12716,8 @@ var EVENT_MESSAGE_SENT = "message_sent";
 var EVENT_MESSAGE_EDITED = "message_edited";
 var EVENT_MESSAGE_UPDATED = "message_updated";
 var EVENT_MORE_MESSAGES_LOADED = "more_messages_loaded";
+var EVENT_WORLDINFO_UPDATED = "worldinfo_updated";
+var EVENT_WORLDINFO_ENTRIES_LOADED = "worldinfo_entries_loaded";
 //#endregion
 //#region src/core/table/sql-executor.ts
 var ALLOWED_SQL_START = /^\s*(INSERT\b|UPDATE\b|DELETE\b|REPLACE\b)/i;
@@ -13080,7 +12915,7 @@ function interpolate(template, vars) {
 //#endregion
 //#region src/core/table/prompt-builder.ts
 function buildTableEditPrompt(core, options) {
-	const tableSection = options.tableDefs.filter((t) => !options.targetTables || options.targetTables.includes(t.name)).map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 10)).join("\n\n");
+	const tableSection = options.tableDefs.filter((t) => !options.targetTables || options.targetTables.includes(t.name)).map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 0)).join("\n\n");
 	const filled = cloneSegments(options.segments).map((s) => ({
 		...s,
 		content: interpolate(s.content, {
@@ -13133,11 +12968,15 @@ function formatTableForAI(core, table, chronicleSendLatestRows) {
 	return lines.join("\n");
 }
 function resolveRowLimit(table, chronicleSendLatestRows) {
-	if (table.name === "cn_chronicle") return chronicleSendLatestRows > 0 ? chronicleSendLatestRows : -1;
+	if (table.name === "cn_chronicle") return chronicleSendLatestRows;
 	const configured = table.updateConfig?.sendLatestRows;
 	return typeof configured === "number" ? configured : -1;
 }
 function applyRowLimit(allRows, limit) {
+	if (limit === 0) return {
+		rows: [],
+		note: ""
+	};
 	if (limit > 0 && allRows.length > limit) return {
 		rows: allRows.slice(-limit),
 		note: `Showing last ${limit} of ${allRows.length} entries`
@@ -13210,7 +13049,7 @@ function rewriteMergedSegment(content, scene) {
 	}).join("\n");
 }
 function buildMergedPrompt(core, options) {
-	const tableSection = options.tableDefs.filter((t) => !options.targetTables || options.targetTables.includes(t.name)).map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 10)).join("\n\n");
+	const tableSection = options.tableDefs.filter((t) => !options.targetTables || options.targetTables.includes(t.name)).map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 0)).join("\n\n");
 	const chronicleSection = formatTableForAI(core, options.chronicleTableDef, options.chronicleSendLatestRows);
 	const vars = {
 		format: SQL_EDIT_FORMAT,
@@ -13555,18 +13394,20 @@ function buildSearchableText(entry) {
 }
 //#endregion
 //#region src/core/chronicle.ts
-var VECTOR_TOP_K = 20;
 function createChronicleRecaller(ai, getEntries, vector, indexStore) {
 	return { async recall(ctx) {
 		const all = await getEntries();
 		if (all.length === 0) return [];
-		const keys = await filterRelevantKeys(ai, ctx, await prefilterByVector(vector, ctx, all, ctx.vectorEnabled ? await indexStore.ensureVectors(ctx.chatToken, all, vector, ctx.vectorConfig) : {
+		const keys = await filterRelevantKeys(ai, ctx, await prefilterByVector(vector, ctx, all, ctx.vectorEnabled && !!ctx.vectorConfig.embeddingEndpoint && !!ctx.vectorConfig.embeddingModel ? await indexStore.ensureVectors(ctx.chatToken, all, vector, ctx.vectorConfig, {
+			signal: ctx.signal,
+			timeoutMs: ctx.callOptions?.timeoutMs ?? 0
+		}) : {
 			version: 0,
 			chatToken: ctx.chatToken,
 			entries: []
 		}));
 		const recentKeys = getRecentKeys(all, ctx.recallRecentFixedInjectCount);
-		const mergedKeys = [.../* @__PURE__ */ new Set([...keys, ...recentKeys])];
+		const mergedKeys = [.../* @__PURE__ */ new Set([...recentKeys, ...keys])];
 		const referenceTime = resolveStoryNowTime(all) ?? ctx.currentTime;
 		const items = [];
 		for (const key of mergedKeys) {
@@ -13582,11 +13423,16 @@ function createChronicleRecaller(ai, getEntries, vector, indexStore) {
 	} };
 }
 async function prefilterByVector(vector, ctx, all, index) {
-	if (!ctx.vectorEnabled) return all;
-	if (!ctx.vectorConfig.embeddingEndpoint || !ctx.vectorConfig.embeddingModel) return all;
+	const candidateLimit = Math.max(1, ctx.recallCandidateCount || 50);
+	if (!ctx.vectorEnabled) return bm25Prefilter(all, ctx.userMessage, candidateLimit);
+	if (!ctx.vectorConfig.embeddingEndpoint || !ctx.vectorConfig.embeddingModel) return bm25Prefilter(all, ctx.userMessage, candidateLimit);
 	try {
-		const queryVec = (await vector.embed([ctx.userMessage], ctx.vectorConfig))[0];
-		if (!queryVec || queryVec.length === 0) return all;
+		const vectorOptions = {
+			signal: ctx.signal,
+			timeoutMs: ctx.callOptions?.timeoutMs ?? 0
+		};
+		const queryVec = (await vector.embed([ctx.userMessage], ctx.vectorConfig, vectorOptions))[0];
+		if (!queryVec || queryVec.length === 0) return bm25Prefilter(all, ctx.userMessage, candidateLimit);
 		const indexMap = new Map(index.entries.map((e) => [e.key, e.vector]));
 		const denseScored = all.map((entry) => {
 			const score = cosine(queryVec, indexMap.get(entry.key) ?? []);
@@ -13595,22 +13441,42 @@ async function prefilterByVector(vector, ctx, all, index) {
 				score,
 				denseScore: score
 			};
-		}).filter((s) => s.score >= ctx.recallMinScore).sort((a, b) => b.score - a.score).slice(0, Math.min(VECTOR_TOP_K, all.length));
+		}).filter((s) => s.score >= ctx.recallMinScore).sort((a, b) => b.score - a.score).slice(0, Math.min(candidateLimit, all.length));
 		const docs = all.map((e) => ({
 			key: e.key,
 			text: buildSearchableText(e)
 		}));
-		const fused = reciprocalRankFusion([denseScored, sparseSearchBm25(ctx.userMessage, docs, Math.min(VECTOR_TOP_K, all.length))], 60, Math.min(VECTOR_TOP_K, all.length));
+		const fused = reciprocalRankFusion([denseScored, sparseSearchBm25(ctx.userMessage, docs, Math.min(candidateLimit, all.length))], 60, Math.min(candidateLimit, all.length));
 		const fusedKeys = new Set(fused.map((f) => f.key));
 		const candidates = all.filter((e) => fusedKeys.has(e.key));
-		if (ctx.vectorConfig.rerankEndpoint && ctx.vectorConfig.rerankModel) {
+		if (candidates.length > 0 && ctx.vectorConfig.rerankEndpoint && ctx.vectorConfig.rerankModel) {
 			const candidateDocs = candidates.map((e) => buildSearchableText(e));
-			return (await vector.rerank(ctx.userMessage, candidateDocs, ctx.vectorConfig)).map((idx) => candidates[idx]).filter((e) => e != null);
+			const order = await vector.rerank(ctx.userMessage, candidateDocs, ctx.vectorConfig, vectorOptions);
+			const seen = /* @__PURE__ */ new Set();
+			const uniqueOrder = [];
+			for (const idx of order) {
+				if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length) continue;
+				if (seen.has(idx)) continue;
+				seen.add(idx);
+				uniqueOrder.push(idx);
+			}
+			return uniqueOrder.map((idx) => candidates[idx]).filter((e) => e != null);
 		}
 		return candidates;
-	} catch {
-		return all;
+	} catch (e) {
+		if (ctx.signal?.aborted) throw e;
+		return bm25Prefilter(all, ctx.userMessage, candidateLimit);
 	}
+}
+function bm25Prefilter(all, query, limit) {
+	if (all.length <= limit) return all;
+	const sparse = sparseSearchBm25(query, all.map((e) => ({
+		key: e.key,
+		text: buildSearchableText(e)
+	})), limit);
+	if (sparse.length === 0) return all.slice(-limit);
+	const byKey = new Map(all.map((e) => [e.key, e]));
+	return sparse.map((r) => byKey.get(r.key)).filter((e) => e != null);
 }
 function cosine(a, b) {
 	if (a.length === 0 || a.length !== b.length) return 0;
@@ -13629,15 +13495,24 @@ function cosine(a, b) {
 }
 function parseTimeMs(iso) {
 	if (!iso) return void 0;
-	const ms = new Date(iso).getTime();
+	const normalized = normalizeTimeString(iso);
+	const ms = normalized ? new Date(normalized).getTime() : NaN;
 	return Number.isNaN(ms) ? void 0 : ms;
 }
 function getRecentKeys(entries, count) {
 	if (count <= 0 || entries.length === 0) return [];
-	return [...entries].sort((a, b) => {
-		const ta = parseTimeMs(a.timeStart) ?? 0;
-		return (parseTimeMs(b.timeStart) ?? 0) - ta;
-	}).slice(0, count).map((e) => e.key);
+	const withTime = [];
+	const withoutTime = [];
+	for (const e of entries) {
+		const ms = parseTimeMs(e.timeStart);
+		if (ms === void 0) withoutTime.push(e.key);
+		else withTime.push({
+			key: e.key,
+			ms
+		});
+	}
+	withTime.sort((a, b) => b.ms - a.ms);
+	return [...withTime.map((t) => t.key), ...withoutTime].slice(0, count);
 }
 async function filterRelevantKeys(ai, ctx, all) {
 	const catalog = all.map((e) => ({
@@ -13685,15 +13560,19 @@ function extractJson(raw) {
 }
 //#endregion
 //#region src/core/chronicle/vector-index-store.ts
-var INDEX_VERSION = 3;
+var INDEX_VERSION = 4;
+var DEFAULT_EMBED_BATCH_SIZE = 50;
 function buildFingerprint(entry) {
-	const source = `${entry.key} ${entry.content.summary ?? ""} ${entry.content.location ?? ""} ${entry.content.importantWord ?? ""}`;
+	const source = `${entry.key} ${entry.content.summary ?? ""} ${entry.content.location ?? ""} ${entry.content.importantWord ?? ""}`;
 	let hash = 0;
 	for (let i = 0; i < source.length; i++) hash = hash * 31 + source.charCodeAt(i) | 0;
 	return hash.toString(36);
 }
+function sanitizeChatTokenForFile(chatToken) {
+	return chatToken.replace(/[^A-Za-z0-9_-]/g, "_");
+}
 function indexFileName(chatToken) {
-	return `CN_chronicle_index_${chatToken}.json`;
+	return `CN_chronicle_index_${sanitizeChatTokenForFile(chatToken)}.json`;
 }
 function createVectorIndexStore(fileStorage) {
 	return {
@@ -13735,11 +13614,33 @@ function createVectorIndexStore(fileStorage) {
 				pushLog("warn", "vector-index-store", `删除向量索引失败: ${e instanceof Error ? e.message : String(e)}`);
 			}
 		},
-		async ensureVectors(chatToken, entries, vector, vectorConfig) {
+		async migrate(oldToken, newToken) {
+			if (oldToken === newToken) return;
+			try {
+				const raw = await fileStorage.read(indexFileName(oldToken));
+				if (!raw) return;
+				if (await fileStorage.read(indexFileName(newToken))) {
+					await fileStorage.delete(indexFileName(oldToken));
+					return;
+				}
+				const parsed = JSON.parse(raw);
+				await fileStorage.save(indexFileName(newToken), JSON.stringify({
+					...parsed,
+					chatToken: newToken
+				}));
+				await fileStorage.delete(indexFileName(oldToken));
+			} catch (e) {
+				pushLog("warn", "vector-index-store", `迁移向量索引失败: ${e instanceof Error ? e.message : String(e)}`);
+			}
+		},
+		async ensureVectors(chatToken, entries, vector, vectorConfig, options) {
 			const index = await this.load(chatToken);
 			const indexMap = new Map(index.entries.map((e) => [e.key, e]));
 			let changed = false;
-			if (index.version !== INDEX_VERSION) {
+			const configModel = (vectorConfig.embeddingModel ?? "").trim();
+			const configEndpoint = (vectorConfig.embeddingEndpoint ?? "").trim();
+			const configChanged = configModel.length > 0 && configEndpoint.length > 0 && (index.embeddingModel !== configModel || index.embeddingEndpoint !== configEndpoint);
+			if (index.version !== INDEX_VERSION || configChanged) {
 				indexMap.clear();
 				changed = true;
 			}
@@ -13761,24 +13662,34 @@ function createVectorIndexStore(fileStorage) {
 			}
 			if (toEmbed.length > 0) {
 				changed = true;
-				try {
-					const vectors = await vector.embed(toEmbed.map((e) => e.text), vectorConfig);
-					toEmbed.forEach((item, i) => {
-						const vec = vectors[i];
-						if (!vec || vec.length === 0) return;
-						indexMap.set(item.key, {
-							key: item.key,
-							fingerprint: item.fingerprint,
-							vector: vec
+				if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+				const rawBatchSize = Number(vectorConfig.embeddingBatchSize);
+				const batchSize = Number.isFinite(rawBatchSize) && rawBatchSize >= 1 && rawBatchSize <= 200 ? Math.floor(rawBatchSize) : DEFAULT_EMBED_BATCH_SIZE;
+				for (let i = 0; i < toEmbed.length; i += batchSize) {
+					if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+					const batch = toEmbed.slice(i, i + batchSize);
+					try {
+						const vectors = await vector.embed(batch.map((e) => e.text), vectorConfig, options);
+						batch.forEach((item, j) => {
+							const vec = vectors[j];
+							if (!Array.isArray(vec) || vec.length === 0) return;
+							indexMap.set(item.key, {
+								key: item.key,
+								fingerprint: item.fingerprint,
+								vector: vec
+							});
 						});
-					});
-				} catch (e) {
-					pushLog("warn", "vector-index-store", `增量 embed 失败: ${e instanceof Error ? e.message : String(e)}`);
+					} catch (e) {
+						if (options?.signal?.aborted) throw e;
+						pushLog("warn", "vector-index-store", `增量 embed 失败: ${e instanceof Error ? e.message : String(e)}`);
+					}
 				}
 			}
 			const result = {
 				version: INDEX_VERSION,
 				chatToken,
+				embeddingModel: configModel,
+				embeddingEndpoint: configEndpoint,
 				entries: entries.map((e) => indexMap.get(e.key)).filter((e) => e != null)
 			};
 			if (changed) await this.save(chatToken, result);
@@ -13822,6 +13733,426 @@ function createWriteQueue() {
 			});
 		}
 	};
+}
+//#endregion
+//#region src/shared/fingerprint.ts
+function fnv1aHash$1(input) {
+	let hash = 2166136261;
+	for (let i = 0; i < input.length; i++) {
+		hash ^= input.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
+	}
+	return (hash >>> 0).toString(16);
+}
+//#endregion
+//#region src/core/keyword-cache.ts
+function keywordsFieldName(tableName) {
+	return KEYWORDS_FIELD_PREFIX + tableName;
+}
+function computeTableFingerprint(def, columns) {
+	const exportCfg = def?.exportConfig;
+	const promptText = (exportCfg?.keywordAiPrompt ?? []).map((s) => `${s.role}:${s.content}`).join("\n");
+	return fnv1aHash$1(JSON.stringify({
+		columns,
+		keywordMode: exportCfg?.keywordMode ?? "",
+		keywordColumn: exportCfg?.keywordColumn ?? "",
+		promptText
+	}));
+}
+function computeRowFingerprint(row) {
+	const parts = [];
+	for (const key of Object.keys(row)) {
+		if (key === "__rowid__") continue;
+		parts.push(`${key}=${String(row[key] ?? "")}`);
+	}
+	parts.sort();
+	return fnv1aHash$1(parts.join("|"));
+}
+function computeRowIdentity(def, row) {
+	const columns = def?.columns ?? [];
+	const pk = columns.find((c) => c.constraints?.primaryKey);
+	if (pk) {
+		const v = row[pk.name];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+	const first = columns[0];
+	if (first) {
+		const v = row[first.name];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+}
+function entryMatches(cache, def, row) {
+	const entry = cache.rows[String(row.__rowid__)];
+	if (!entry) return false;
+	const id = computeRowIdentity(def, row);
+	if (id != null && id.length > 0 && entry.id != null && entry.id.length > 0) return entry.id === id;
+	return entry.f === computeRowFingerprint(row);
+}
+function entryKeywords(cache, row) {
+	const entry = cache.rows[String(row.__rowid__)];
+	return entry ? entry.k : [];
+}
+function readKeywordsCache(session, tableName) {
+	const chat = session.chat.getChat();
+	const field = keywordsFieldName(tableName);
+	for (let i = chat.length - 1; i >= 0; i--) {
+		const extra = chat[i]?.extra;
+		if (!extra) continue;
+		const raw = extra[field];
+		if (typeof raw !== "string" || raw.length === 0) continue;
+		try {
+			const cache = JSON.parse(raw);
+			if (!cache || cache.v !== 1 || typeof cache.tf !== "string" || !cache.rows || typeof cache.rows !== "object") return null;
+			return cache;
+		} catch {
+			return null;
+		}
+	}
+	return null;
+}
+function writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp) {
+	if (!rowKeysList.some((keys) => keys.length > 0)) return;
+	const rowsMap = {};
+	const def = session.getTableDef(tableName);
+	for (let i = 0; i < rows.length; i++) {
+		const row = rows[i];
+		if (!row) continue;
+		const rowid = row.__rowid__;
+		if (rowid == null) continue;
+		rowsMap[String(rowid)] = {
+			k: rowKeysList[i] ?? [],
+			f: computeRowFingerprint(row),
+			id: computeRowIdentity(def, row)
+		};
+	}
+	const cache = {
+		v: 1,
+		tf: tableFp,
+		rows: rowsMap
+	};
+	const chat = session.chat.getChat();
+	const targetId = createFrameRepo(session.chat).findLatestFrameMessageId() ?? chat.length - 1;
+	if (targetId < 0 || targetId >= chat.length) return;
+	session.chat.writeMessageExtra(targetId, keywordsFieldName(tableName), JSON.stringify(cache));
+}
+//#endregion
+//#region src/core/worldbook/runtime-worldbook.ts
+var CN_RUNTIME_WORLD = "CN_RUNTIME";
+var CN_ENTRY_UID_BASE = 1e6;
+var CN_ENTRY_COMMENT = "CN_auto_generated";
+function positionToRole(position) {
+	if (position === "at_depth_as_user") return 1;
+	if (position === "at_depth_as_assistant") return 2;
+	return 0;
+}
+function composeTableEntries(source, rowKeysList, startUid, isChronicle, refTime, chatToken) {
+	const { tableName, columns, rows } = source;
+	const entries = [];
+	let uidCursor = startUid;
+	if (isChronicle) {
+		const placement = CHRONICLE_ENTRY_PLACEMENT;
+		const chronicleKeyCol = CHRONICLE_COLUMNS.key;
+		const chronicleSummaryCols = [CHRONICLE_COLUMNS.summary, CHRONICLE_COLUMNS.importantWord];
+		for (let i = 0; i < rows.length; i++) {
+			const row = rows[i];
+			const keyCol = findKeyColumn(columns, tableName, row, chronicleKeyCol);
+			const summaryCol = findSummaryColumn(columns, tableName, row, chronicleSummaryCols);
+			const uid = uidCursor++;
+			entries.push({
+				uid,
+				key: [String(keyCol)],
+				content: buildChronicleContent(columns, row, refTime, chatToken),
+				comment: CN_ENTRY_COMMENT,
+				constant: false,
+				selective: true,
+				position: normalizeWiPosition(placement.position),
+				role: positionToRole(placement.position),
+				depth: placement.depth,
+				order: placement.order + i,
+				displayIndex: uid,
+				disable: false,
+				keysecondary: [summaryCol].filter((s) => s.length > 0)
+			});
+		}
+		return entries;
+	}
+	const placement = source.def?.exportConfig?.entryPlacement ?? DEFAULT_ENTRY_PLACEMENT;
+	if (rowKeysList === null) {
+		const fallbackMarkdown = buildTableMarkdown(tableName, columns, rows);
+		if (!fallbackMarkdown) return entries;
+		const uid = uidCursor++;
+		entries.push({
+			uid,
+			key: [tableName],
+			content: fallbackMarkdown,
+			comment: CN_ENTRY_COMMENT,
+			constant: true,
+			selective: false,
+			position: normalizeWiPosition(placement.position),
+			role: positionToRole(placement.position),
+			depth: placement.depth,
+			order: placement.order,
+			displayIndex: uid,
+			disable: false
+		});
+		return entries;
+	}
+	for (let i = 0; i < rows.length; i++) {
+		const keys = rowKeysList[i] ?? [];
+		if (keys.length === 0) continue;
+		const rowMarkdown = buildRowMarkdown(tableName, columns, rows[i]);
+		if (!rowMarkdown) continue;
+		const uid = uidCursor++;
+		entries.push({
+			uid,
+			key: keys,
+			content: rowMarkdown,
+			comment: CN_ENTRY_COMMENT,
+			constant: false,
+			selective: true,
+			position: normalizeWiPosition(placement.position),
+			role: positionToRole(placement.position),
+			depth: placement.depth,
+			order: placement.order + i,
+			displayIndex: uid,
+			disable: false
+		});
+	}
+	return entries;
+}
+async function computeRowKeysList(session, tableName, def, columns, rows) {
+	const exportCfg = def?.exportConfig;
+	if (exportCfg?.keywordMode === "ai_prompt") {
+		const cache = readKeywordsCache(session, tableName);
+		const tableFp = computeTableFingerprint(def, columns);
+		const validCache = cache !== null && cache.tf === tableFp ? cache : null;
+		if (validCache === null || rows.some((row) => !entryMatches(validCache, def, row))) try {
+			const generated = await session.generateKeywordsForRows(tableName);
+			const rowKeysList = generated.some((keys) => keys.length > 0) ? generated : null;
+			if (rowKeysList !== null) writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp);
+			return rowKeysList;
+		} catch (e) {
+			pushLog("warn", "worldbook", `AI 生成行关键词失败 ${tableName}: ${e instanceof Error ? e.message : String(e)}`);
+			const fromCache = validCache !== null ? rows.map((row) => entryMatches(validCache, def, row) ? entryKeywords(validCache, row) : []) : null;
+			return fromCache !== null && !fromCache.some((keys) => keys.length > 0) ? null : fromCache;
+		}
+		const rowKeysList = rows.map((row) => entryKeywords(validCache, row));
+		if (!rowKeysList.some((keys) => keys.length > 0)) return null;
+		return rowKeysList;
+	}
+	const keywordCol = exportCfg?.keywordColumn;
+	return rows.map((row) => {
+		const val = keywordCol ? String(row[keywordCol] ?? "").trim() : "";
+		return val ? val.split(/[,，]/).map((k) => k.trim()).filter(Boolean) : [];
+	});
+}
+function computeRuntimeFingerprint(session) {
+	const parts = [];
+	for (const tableName of session.listTables()) {
+		const def = session.getTableDef(tableName);
+		const results = session.getTableRowsWithRowid(tableName);
+		const columns = results[0]?.columns ?? [];
+		const rows = results[0]?.rows ?? [];
+		const exportCfg = def?.exportConfig;
+		if (!(tableName === "cn_chronicle") && (!exportCfg || !exportCfg.enabled)) continue;
+		parts.push(`${tableName}|${computeTableFingerprint(def, columns)}`);
+		for (const row of rows) parts.push(computeRowFingerprint(row));
+	}
+	return fnv1aHash$1(parts.join("|"));
+}
+function createRuntimeWorldbookController() {
+	let registered = false;
+	let boundSession = null;
+	let cachedFp = null;
+	let cachedEntries = [];
+	let building = null;
+	async function doBuild(target) {
+		const fp = computeRuntimeFingerprint(target);
+		if (fp === cachedFp) return cachedEntries;
+		const entries = [];
+		let uidCursor = CN_ENTRY_UID_BASE;
+		for (const tableName of target.listTables()) {
+			const result = target.getTableRowsWithRowid(tableName)[0];
+			if (!result) continue;
+			const rows = result.rows;
+			if (rows.length === 0) continue;
+			const isChronicle = tableName === CHRONICLE_TABLE_NAME;
+			const def = target.getTableDef(tableName);
+			let rowKeysList = null;
+			if (!isChronicle) {
+				const exportCfg = def?.exportConfig;
+				if (exportCfg && !exportCfg.enabled) continue;
+				if (exportCfg && exportCfg.entryType === "keyword") {
+					rowKeysList = await computeRowKeysList(target, tableName, def, result.columns, rows);
+					if (rowKeysList === null && buildTableMarkdown(tableName, result.columns, rows)) pushLog("warn", "worldbook", `表 ${tableName} 无可用行关键词，整表降级为常量条目`);
+				}
+			}
+			let chronicleRefTime;
+			if (isChronicle) chronicleRefTime = resolveStoryNowTime(rows.map((r) => ({
+				key: String(r[CHRONICLE_COLUMNS.key] ?? ""),
+				timeStart: r[CHRONICLE_COLUMNS.timeStart] != null ? String(r[CHRONICLE_COLUMNS.timeStart]) : void 0,
+				timeEnd: r[CHRONICLE_COLUMNS.timeEnd] != null ? String(r[CHRONICLE_COLUMNS.timeEnd]) : void 0,
+				content: {}
+			}))) ?? (/* @__PURE__ */ new Date()).toISOString();
+			const composed = composeTableEntries({
+				tableName,
+				columns: result.columns,
+				rows,
+				def
+			}, rowKeysList, uidCursor, isChronicle, chronicleRefTime, target.getChatToken());
+			for (const e of composed) if (e.uid >= uidCursor) uidCursor = e.uid + 1;
+			entries.push(...composed);
+		}
+		cachedFp = fp;
+		cachedEntries = entries;
+		return entries;
+	}
+	async function build(target) {
+		if (building) return building;
+		building = doBuild(target).finally(() => {
+			building = null;
+		});
+		return building;
+	}
+	async function handler(...args) {
+		if (!boundSession) return;
+		const payload = args[0];
+		try {
+			if (!boundSession.isChatActive()) return;
+			const entries = await build(boundSession);
+			if (entries.length === 0) return;
+			const globalLore = payload?.globalLore;
+			if (!Array.isArray(globalLore)) return;
+			for (const e of entries) globalLore.push({
+				...e,
+				world: CN_RUNTIME_WORLD,
+				vectorized: false
+			});
+		} catch (e) {
+			pushLog("error", "worldbook", `运行时世界书注入失败: ${e instanceof Error ? e.message : String(e)}`);
+		}
+	}
+	return {
+		register(target) {
+			if (registered) {
+				pushLog("warn", "worldbook", "运行时世界书注入已注册，忽略重复注册");
+				return;
+			}
+			boundSession = target;
+			registered = true;
+			target.event.on(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
+			pushLog("info", "worldbook", "运行时世界书注入已注册");
+		},
+		unregister() {
+			if (!registered) return;
+			if (boundSession) boundSession.event.off(EVENT_WORLDINFO_ENTRIES_LOADED, handler);
+			registered = false;
+			boundSession = null;
+			cachedFp = null;
+			cachedEntries = [];
+			building = null;
+		},
+		build,
+		getEntries() {
+			return cachedEntries;
+		},
+		getFingerprint() {
+			return cachedFp;
+		},
+		isRegistered() {
+			return registered;
+		}
+	};
+}
+var singleton = null;
+function getRuntimeWorldbookController() {
+	if (!singleton) singleton = createRuntimeWorldbookController();
+	return singleton;
+}
+function registerRuntimeWorldbookInjection(session) {
+	getRuntimeWorldbookController().register(session);
+}
+function unregisterRuntimeWorldbookInjection() {
+	getRuntimeWorldbookController().unregister();
+}
+async function refreshRuntimeWorldbook(session) {
+	const count = (await getRuntimeWorldbookController().build(session)).length;
+	pushLog("info", "worldbook", `运行时世界书已刷新，条目数 ${count}`);
+	return count;
+}
+async function getRuntimeWorldbookEntries(session) {
+	return getRuntimeWorldbookController().build(session);
+}
+function findKeyColumn(columns, tableName, row, chronicleKeyCol) {
+	const priorityCols = tableName === "cn_chronicle" ? [chronicleKeyCol, "key"].filter((v) => typeof v === "string" && v.length > 0) : [
+		"key",
+		"id",
+		"row_id",
+		columns[0] ?? ""
+	];
+	for (const col of priorityCols) {
+		const v = row[col];
+		if (v != null && String(v).trim().length > 0) return String(v);
+	}
+	return String(row.__rowid__ ?? "unknown");
+}
+function findSummaryColumn(columns, tableName, row, chronicleSummaryCols) {
+	const summaryCols = tableName === "cn_chronicle" ? [
+		...chronicleSummaryCols ?? [],
+		"chronicle_text",
+		"important_word"
+	] : [
+		"summary",
+		"desc",
+		"description",
+		"note",
+		columns[1] ?? ""
+	];
+	for (const col of summaryCols) {
+		const v = row[col];
+		if (v != null && String(v).trim().length > 0) {
+			const text = String(v);
+			return text.length > 80 ? text.slice(0, 80) + "..." : text;
+		}
+	}
+	return "";
+}
+function buildChronicleContent(columns, row, refTime, chatToken) {
+	const filtered = columns.filter((c) => c !== "__rowid__");
+	const obj = {};
+	for (const col of filtered) obj[col] = row[col];
+	if (refTime && chatToken) {
+		const delta = computeTimeDelta(chatToken, {
+			key: String(row[CHRONICLE_COLUMNS.key] ?? ""),
+			timeStart: row[CHRONICLE_COLUMNS.timeStart] != null ? String(row[CHRONICLE_COLUMNS.timeStart]) : void 0,
+			timeEnd: row[CHRONICLE_COLUMNS.timeEnd] != null ? String(row[CHRONICLE_COLUMNS.timeEnd]) : void 0,
+			content: {}
+		}, refTime);
+		if (delta !== "时间不明") obj.relative_time = delta;
+	}
+	return JSON.stringify(obj);
+}
+function buildTableMarkdown(tableName, columns, rows) {
+	const filteredCols = columns.filter((c) => c !== "__rowid__");
+	if (filteredCols.length === 0) return "";
+	let md = `# ${tableName}\n\n`;
+	md += `| ${filteredCols.join(" | ")} |\n`;
+	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
+	for (const row of rows) {
+		const cells = filteredCols.map((c) => String(row[c] ?? ""));
+		md += `| ${cells.join(" | ")} |\n`;
+	}
+	return md;
+}
+function buildRowMarkdown(tableName, columns, row) {
+	const filteredCols = columns.filter((c) => c !== "__rowid__");
+	if (filteredCols.length === 0) return "";
+	let md = `# ${tableName}\n\n`;
+	md += `| ${filteredCols.join(" | ")} |\n`;
+	md += `|${filteredCols.map(() => "---").join("|")}|\n`;
+	const cells = filteredCols.map((c) => String(row[c] ?? ""));
+	md += `| ${cells.join(" | ")} |\n`;
+	return md;
 }
 //#endregion
 //#region src/shared/types/worldbook-scanner.ts
@@ -14199,7 +14530,8 @@ async function executeFillNow(session, opts) {
 		return {
 			ok: false,
 			attempts: 0,
-			error: "fill in progress"
+			error: "fill in progress",
+			errorCategory: "conflict"
 		};
 	}
 	const cfg = session.getConfig();
@@ -14210,13 +14542,15 @@ async function executeFillNow(session, opts) {
 	if (!preset) return {
 		ok: false,
 		attempts: 0,
-		error: "no active AI preset"
+		error: "no active AI preset",
+		errorCategory: "config"
 	};
 	const activeTables = (session.getTemplate()?.tables ?? []).filter((t) => t.enabled !== false);
 	if ((runMode === "table" || runMode === "merged") && activeTables.length === 0) return {
 		ok: false,
 		attempts: 0,
-		error: "no template loaded"
+		error: "no template loaded",
+		errorCategory: "config"
 	};
 	const config = session.getConfig();
 	const chatMessages = session.chat.getChat();
@@ -14252,18 +14586,22 @@ async function executeFillNow(session, opts) {
 	const aiIndices = [];
 	for (let i = 0; i < messagesToProcess.length; i++) if (!messagesToProcess[i].is_user && !messagesToProcess[i].is_system && !isGreetingFloor(chatMessages, messagesToProcess[i])) aiIndices.push(i);
 	const buckets = [];
+	const bucketEndsWithUser = [];
 	for (let i = 0; i < aiIndices.length; i += batchSize) {
 		const batchAi = aiIndices.slice(i, i + batchSize);
 		const firstAi = batchAi[0];
 		const lastAi = batchAi[batchAi.length - 1];
 		let start = firstAi;
 		if (start > 0 && messagesToProcess[start - 1].is_user) start = start - 1;
-		buckets.push(messagesToProcess.slice(start, lastAi + 1));
+		const endsWithUser = i + batchSize >= aiIndices.length && messagesToProcess.length > lastAi + 1;
+		buckets.push(messagesToProcess.slice(start, endsWithUser ? messagesToProcess.length : lastAi + 1));
+		bucketEndsWithUser.push(endsWithUser);
 	}
 	if (buckets.length === 0) return {
 		ok: false,
 		attempts: 0,
-		error: "no messages to fill"
+		error: "no messages to fill",
+		errorCategory: "conflict"
 	};
 	const totalBuckets = buckets.length;
 	const tableSegments = runMode === "table" || runMode === "merged" ? session.getActiveSegments("tableEdit") : [];
@@ -14468,7 +14806,7 @@ async function executeFillNow(session, opts) {
 					});
 					if (ops.length === 0) continue;
 					bucketOps.push(...ops);
-					if (session.chat.getChat() === chatRefAtBucket) session.persistAfterFill(floorId, ops);
+					if (session.chat.getChat() === chatRefAtBucket) session.persistAfterFill(bucketEndsWithUser[b] ? bucketFloor : floorId, ops);
 					else pushLog("warn", "fill", `聊天已切换，丢弃 bucket ${b + 1} 的落帧`);
 				}
 				if (session.chat.getChat() === chatRefAtBucket) session.finishFillBucket(bucketFloor);
@@ -14516,9 +14854,9 @@ async function executeFillNow(session, opts) {
 		if (runMode === "table" || runMode === "merged") tableCountSinceLastFill = 0;
 		if (runMode === "chronicle" || runMode === "merged") chronicleCountSinceLastFill = 0;
 		try {
-			await syncToWorldbook(session);
+			await refreshRuntimeWorldbook(session);
 		} catch (e) {
-			pushLog("error", "worldbook", `世界书同步失败: ${e instanceof Error ? e.message : String(e)}`);
+			pushLog("error", "worldbook", `刷新运行时世界书失败: ${e instanceof Error ? e.message : String(e)}`);
 		}
 		if (lastResult?.ok) try {
 			await session.chat.saveChat();
@@ -14574,6 +14912,12 @@ async function onGenerationEnded(session, opts) {
 	const lastAiLenNow = getLastAiLength(session);
 	if (!force && lastAiLenNow === lastAiLenAtStart) {
 		pushLog("info", "fill", `AI输出无新增（生成错误/中断）len=${lastAiLenNow}，跳过`);
+		resetGenerationStopped();
+		return;
+	}
+	const sp = SillyTavern?.getContext()?.streamingProcessor;
+	if (!force && sp && sp.isStopped && !sp.isFinished) {
+		pushLog("info", "fill", "生成错误中断（流式请求失败），跳过本轮纪要与表格更新");
 		resetGenerationStopped();
 		return;
 	}
@@ -14634,7 +14978,10 @@ async function onMessageSentForFill(session, userMsgId) {
 	const config = session.getConfig();
 	const tableActive = config.tableFill.autoFillTrigger === "after-send";
 	const chronicleActive = config.chronicleFill.autoFillTrigger === "after-send";
-	if (!tableActive && !chronicleActive) return;
+	if (!tableActive && !chronicleActive) return {
+		ok: true,
+		attempts: 0
+	};
 	const chat = session.chat.getChat();
 	let lastAiId = -1;
 	for (let i = userMsgId - 1; i >= 0; i--) {
@@ -14646,11 +14993,14 @@ async function onMessageSentForFill(session, userMsgId) {
 	}
 	if (lastAiId < 0) {
 		pushLog("info", "fill", "after-send：无上一轮 AI 回复，跳过");
-		return;
+		return {
+			ok: true,
+			attempts: 0
+		};
 	}
 	const fillCfg = tableActive ? config.tableFill : config.chronicleFill;
 	const sendContextDepth = fillCfg.contextDepth > 0 ? fillCfg.contextDepth : 10;
-	const upToLastAi = chat.slice(0, lastAiId + 1);
+	const upToLastAi = chat.slice(0, userMsgId + 1);
 	const sendAiIdx = [];
 	for (let i = 0; i < upToLastAi.length; i++) if (!upToLastAi[i].is_user && !upToLastAi[i].is_system && !isGreetingFloor(chat, upToLastAi[i])) sendAiIdx.push(i);
 	let baseLast = null;
@@ -14659,7 +15009,10 @@ async function onMessageSentForFill(session, userMsgId) {
 	const unfilledAiIdx = baseLast == null ? sendAiIdx : sendAiIdx.filter((idx) => idx > baseLast);
 	if (unfilledAiIdx.length === 0) {
 		pushLog("info", "fill", `after-send：上一轮已填，跳过 lastAiId=${lastAiId}`);
-		return;
+		return {
+			ok: true,
+			attempts: 0
+		};
 	}
 	const sendTake = Math.min(sendContextDepth, unfilledAiIdx.length);
 	let messages;
@@ -14673,32 +15026,29 @@ async function onMessageSentForFill(session, userMsgId) {
 		const template = session.getTemplate();
 		if (!template || (template.tables ?? []).filter((t) => t.enabled !== false).length === 0) {
 			pushLog("info", "fill", `after-send：无启用普通表，合并退化为只生成纪要 lastAiId=${lastAiId}`);
-			await executeFill(session, {
+			return executeFill(session, {
 				runMode: "chronicle",
 				messages,
 				skipFloors: 0
 			});
-			return;
 		}
-		pushLog("info", "fill", `after-send：合并填上一轮 lastAiId=${lastAiId}`);
-		await executeFill(session, {
+		pushLog("info", "fill", `after-send：合并填本轮 lastAiId=${lastAiId} userMsgId=${userMsgId}`);
+		return executeFill(session, {
 			runMode: "merged",
 			messages,
 			skipFloors: 0
 		});
-		return;
 	}
 	if (tableActive) {
-		pushLog("info", "fill", `after-send：填上一轮表 lastAiId=${lastAiId}`);
-		await executeFill(session, {
+		pushLog("info", "fill", `after-send：填本轮表 lastAiId=${lastAiId} userMsgId=${userMsgId}`);
+		return executeFill(session, {
 			runMode: "table",
 			messages,
 			skipFloors: 0
 		});
-		return;
 	}
-	pushLog("info", "fill", `after-send：生成上一轮纪要 lastAiId=${lastAiId}`);
-	await executeFill(session, {
+	pushLog("info", "fill", `after-send：生成本轮纪要 lastAiId=${lastAiId} userMsgId=${userMsgId}`);
+	return executeFill(session, {
 		runMode: "chronicle",
 		messages,
 		skipFloors: 0
@@ -14888,12 +15238,11 @@ async function buildWorldbookContext(session, scanText) {
 	} catch (e) {
 		pushLog("error", "worldbook", `读取角色世界书失败: ${charBookName}`);
 	}
-	const cnBookName = buildBookName(session.getChatToken());
 	try {
-		const data = await session.worldbook.loadLorebook(cnBookName);
-		for (const entry of Object.values(data.entries)) scanEntriesList.push(worldInfoToScanEntry(entry, cnBookName));
+		const cnEntries = await getRuntimeWorldbookEntries(session);
+		for (const entry of cnEntries) scanEntriesList.push(worldInfoToScanEntry(entry, CN_RUNTIME_WORLD));
 	} catch (e) {
-		pushLog("warn", "worldbook", `读取 CN 书 ${cnBookName} 失败: ${e instanceof Error ? e.message : String(e)}`);
+		pushLog("warn", "worldbook", `读取 CN 运行时条目失败: ${e instanceof Error ? e.message : String(e)}`);
 	}
 	if (scanEntriesList.length === 0) return "";
 	const ctx = getHostContext();
@@ -15055,6 +15404,21 @@ async function onPromptReady(session, targetUserIdx) {
 		return true;
 	}
 	pushLog("info", "recall", `开始召回 lastUserIdx=${lastUserIdx}`);
+	let hasChronicleRows = false;
+	try {
+		hasChronicleRows = (session.getTableRowsWithRowid("cn_chronicle")[0]?.rows?.length ?? 0) > 0;
+	} catch {
+		pushLog("warn", "recall", "读取纪要表失败，按无纪要处理");
+	}
+	if (!hasChronicleRows) {
+		session.chat.writeMessageExtra(lastUserIdx, OPENING_FIELD_PREFIX, true);
+		try {
+			await session.chat.saveChat();
+		} catch (e) {
+			pushLog("warn", "recall", `无纪要标记保存失败: ${e instanceof Error ? e.message : String(e)}`);
+		}
+		return true;
+	}
 	const userMessage = chat[lastUserIdx].mes;
 	const userName = getUserName();
 	const contextDepth = Math.max(1, config.recallContextDepth || 5);
@@ -15089,6 +15453,7 @@ async function onPromptReady(session, targetUserIdx) {
 		vectorEnabled: config.vectorEnabled,
 		vectorConfig: config.vector,
 		chatToken: session.getChatToken(),
+		recallCandidateCount: config.recallCandidateCount,
 		recallRecentFixedInjectCount: config.recallRecentFixedInjectCount,
 		recallMinScore: config.recallMinScore,
 		signal: combineSignals(session.getTaskAbortSignal(), progress?.abortSignal),
@@ -15102,6 +15467,12 @@ async function onPromptReady(session, targetUserIdx) {
 		const items = await session.getWriteQueue().enqueue(() => recaller.recall(recallCtx));
 		pushLog("info", "recall", `召回返回 items=${items.length}`);
 		if (items.length === 0) {
+			session.chat.writeMessageExtra(lastUserIdx, OPENING_FIELD_PREFIX, true);
+			try {
+				await session.chat.saveChat();
+			} catch (e) {
+				pushLog("warn", "recall", `召回空结果后保存失败: ${e instanceof Error ? e.message : String(e)}`);
+			}
 			progress?.close();
 			return true;
 		}
@@ -15249,6 +15620,9 @@ function parseRowKeywords(raw, expectedRows) {
 		return Array.from({ length: expectedRows }, () => []);
 	}
 }
+function stripChatFileSuffix(name) {
+	return name.replace(/\.jsonl$/i, "");
+}
 var CranialNerveSession = class {
 	core;
 	character;
@@ -15272,14 +15646,16 @@ var CranialNerveSession = class {
 	currentChatToken = null;
 	autoSwitchHandler = null;
 	reloadSeq = 0;
-	lastSnapshotIndex = null;
 	initFailed = false;
 	lastRecalledUserSendDate = null;
 	realGenerationPending = false;
 	regenerateFillPending = false;
+	fillFailedBeforeGeneration = false;
 	regenerateState = null;
 	taskAbortCtrl = new AbortController();
 	configWriteWarned = false;
+	dbLoadOk = false;
+	persistBlockedWarned = false;
 	constructor() {
 		this.core = new SqliteCore();
 		this.character = createCharacterGateway();
@@ -15301,6 +15677,8 @@ var CranialNerveSession = class {
 			this.tableEditor = new TableEditor(this.core, this.ai);
 			this.startAutoSwitch();
 			this.bindCoreEvents();
+			registerRuntimeWorldbookInjection(this);
+			await cleanupDebugWorldbook(this);
 			await this.reloadForChatChange();
 			this.initFailed = false;
 		} catch (e) {
@@ -15322,10 +15700,15 @@ var CranialNerveSession = class {
 				this.realGenerationPending = false;
 				if (this.regenerateState) {
 					const lastAiId = this.regenerateState.lastAiId;
+					const lastAiMes = this.regenerateState.lastAiMes;
 					this.regenerateState = null;
+					if (this.regenerateHasNoOutput(lastAiId, lastAiMes)) {
+						pushLog("warn", "session", "regenerate/swipe 失败或未产出，保留该楼数据，跳过自动重填");
+						return;
+					}
 					try {
 						if (lastAiId != null && this.syncBridge) {
-							this.syncBridge.getRepo().removeFrame(lastAiId);
+							this.syncBridge.getRepo().removeFramesFrom(lastAiId);
 							rollbackFillProgress(this, lastAiId);
 						}
 						await this.reloadForChatChange();
@@ -15356,16 +15739,21 @@ var CranialNerveSession = class {
 			this.realGenerationPending = true;
 			notifyDataChanged();
 			if (type === "regenerate" || type === "swipe") {
+				this.fillFailedBeforeGeneration = false;
 				pushLog("info", "session", "regenerate/swipe：延迟删除旧帧，生成成功后回退并填表，中止则保留数据");
 				const lastAiId = this.getLastAiMessageId();
 				if (lastAiId != null) {
-					this.regenerateState = { lastAiId };
+					const lastAiMes = this.chat.getChat()[lastAiId]?.mes ?? "";
+					this.regenerateState = {
+						lastAiId,
+						lastAiMes
+					};
 					this.regenerateFillPending = true;
 				}
 				return;
 			}
 		});
-		this.event.makeLast(EVENT_MESSAGE_SENT, (...args) => {
+		this.event.makeLast(EVENT_MESSAGE_SENT, async (...args) => {
 			const msgId = args[0];
 			if (typeof msgId !== "number") return;
 			if (isFillInProgress()) {
@@ -15381,14 +15769,31 @@ var CranialNerveSession = class {
 				return;
 			}
 			this.lastRecalledUserSendDate = sendDate ?? null;
+			try {
+				const fillResult = await onMessageSentForFill(this, msgId);
+				if (fillResult && !fillResult.ok) {
+					const category = fillResult.errorCategory;
+					if (!(fillResult.error === "aborted") && category !== "config" && category !== "conflict") {
+						this.fillFailedBeforeGeneration = true;
+						const failText = fillResult.error ?? "数据更新失败";
+						const notifier = this.progressNotifier;
+						(notifier?.(`CranialNerve ${failText}，本次发送已中止，请重新发送`))?.fail(failText);
+						return;
+					}
+				}
+			} catch (e) {
+				this.fillFailedBeforeGeneration = true;
+				const failText = e instanceof Error ? e.message : String(e);
+				const notifier = this.progressNotifier;
+				(notifier?.("CranialNerve 数据更新失败，本次发送已中止，请重新发送"))?.fail(failText);
+				pushLog("error", "session", `onMessageSentForFill error: ${failText}`);
+				return;
+			}
 			return onPromptReady(this, msgId).then((recalled) => {
 				if (!recalled) {
 					this.lastRecalledUserSendDate = null;
 					this.realGenerationPending = false;
 				}
-				onMessageSentForFill(this, msgId).catch((e) => {
-					pushLog("error", "session", `onMessageSentForFill error: ${e instanceof Error ? e.message : String(e)}`);
-				});
 			}).catch((e) => {
 				pushLog("error", "session", `onPromptReady error: ${e instanceof Error ? e.message : String(e)}`);
 			});
@@ -15396,6 +15801,17 @@ var CranialNerveSession = class {
 		this.event.on(EVENT_GENERATION_STARTED, () => {
 			resetGenerationStopped();
 			snapshotLastAiLength(this);
+		});
+		this.event.makeLast(EVENT_GENERATE_AFTER_COMBINE_PROMPTS, (...args) => {
+			if (!this.fillFailedBeforeGeneration) return;
+			this.fillFailedBeforeGeneration = false;
+			if (args[0]?.dryRun === true) return;
+			pushLog("warn", "session", "填表失败，中止本次 AI 生成");
+			try {
+				getHostContext().stopGeneration?.();
+			} catch (e) {
+				pushLog("error", "session", `stopGeneration 调用失败: ${e instanceof Error ? e.message : String(e)}`);
+			}
 		});
 		this.event.on(EVENT_GENERATION_STOPPED, () => {
 			markGenerationStopped();
@@ -15418,12 +15834,21 @@ var CranialNerveSession = class {
 		});
 		this.event.on(EVENT_CHAT_RENAMED, (...args) => {
 			const payload = args[0];
-			if (payload?.oldFileName && payload?.newFileName) this.renameWorldbook(payload.oldFileName, payload.newFileName).catch((e) => {
-				pushLog("error", "session", `世界书重命名失败: ${e instanceof Error ? e.message : String(e)}`);
-			});
+			if (payload?.oldFileName && payload?.newFileName) {
+				const oldToken = stripChatFileSuffix(payload.oldFileName);
+				const newToken = stripChatFileSuffix(payload.newFileName);
+				this.vectorIndexStore.migrate(oldToken, newToken).catch((e) => {
+					pushLog("error", "session", `向量索引迁移失败: ${e instanceof Error ? e.message : String(e)}`);
+				});
+			}
 		});
-		this.event.on(EVENT_MESSAGE_DELETED, () => {
+		this.event.on(EVENT_MESSAGE_DELETED, (...args) => {
 			pushLog("info", "session", "消息删除，重建内存库以回退数据");
+			if (this.syncBridge) {
+				const newLength = typeof args[0] === "number" ? args[0] : this.chat.getChat().length;
+				if (newLength <= 0) this.syncBridge.getRepo().removeAllFrames();
+				else if (this.dbLoadOk && this.syncBridge.countSnapshots() === 0) this.syncBridge.writeCheckpoint(newLength - 1, "migration", this.currentTemplateId ?? void 0);
+			}
 			this.reloadForChatChange().catch((e) => {
 				pushLog("error", "session", `删除消息后重建失败: ${e instanceof Error ? e.message : String(e)}`);
 			});
@@ -15562,8 +15987,14 @@ var CranialNerveSession = class {
 	async reloadForChatChange() {
 		const mySeq = ++this.reloadSeq;
 		const prevToken = this.currentChatToken;
+		try {
+			const ctx = getHostContext();
+			const chatId = ctx.chatId ?? ctx.getCurrentChatId?.();
+			if (chatId && typeof chatId === "string") this.currentChatToken = chatId;
+		} catch {}
 		this.lastRecalledUserSendDate = null;
 		this.realGenerationPending = false;
+		this.fillFailedBeforeGeneration = false;
 		this.abortCurrentTask();
 		await flushChatSave(this);
 		try {
@@ -15573,7 +16004,6 @@ var CranialNerveSession = class {
 		}
 		if (mySeq !== this.reloadSeq) return;
 		if (prevToken) clearTimeRegistration(prevToken);
-		this.currentChatToken = null;
 		this.core.dispose();
 		try {
 			await this.core.init();
@@ -15647,32 +16077,9 @@ var CranialNerveSession = class {
 	async setupWorldbook(mySeq) {
 		if (mySeq !== this.reloadSeq) return;
 		try {
-			await cleanupStaleBooks(this);
-			if (mySeq !== this.reloadSeq) return;
-			if (!this.hasValidChatToken()) {
-				pushLog("info", "session", "无有效 chatId，跳过世界书同步（仅清理残留）");
-				return;
-			}
-			await syncToWorldbook(this);
+			await cleanupLegacyWorldbooks(this);
 		} catch (e) {
 			pushLog("error", "session", `世界书初始化失败: ${e instanceof Error ? e.message : String(e)}`);
-		}
-	}
-	async renameWorldbook(oldToken, newToken) {
-		if (oldToken === newToken) return;
-		const wb = this.worldbook;
-		const oldName = buildBookName(oldToken);
-		const newName = buildBookName(newToken);
-		if (!wb.listWorldbookNames().includes(oldName)) return;
-		try {
-			const data = await wb.loadLorebook(oldName);
-			await wb.saveLorebook(newName, data);
-			await wb.deleteWorldbook(oldName);
-			this.currentChatToken = newToken;
-			await wb.attachToChat(newName);
-			pushLog("warn", "session", `世界书重命名: ${oldName} -> ${newName}`);
-		} catch (e) {
-			pushLog("error", "session", `世界书重命名失败: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 	initGameSession(template, id) {
@@ -15732,9 +16139,9 @@ var CranialNerveSession = class {
 				this.syncBridge.writeCheckpoint(targetId, "manual", this.currentTemplateId ?? void 0);
 			}
 			try {
-				await syncToWorldbook(this);
+				await refreshRuntimeWorldbook(this);
 			} catch (e) {
-				pushLog("error", "session", `reinitWithTemplate 同步世界书失败: ${e instanceof Error ? e.message : String(e)}`);
+				pushLog("error", "session", `reinitWithTemplate 刷新世界书失败: ${e instanceof Error ? e.message : String(e)}`);
 			}
 			await this.chat.saveChat().catch((e) => {
 				pushLog("warn", "session", `reinitWithTemplate 保存聊天失败: ${e instanceof Error ? e.message : String(e)}`);
@@ -15803,7 +16210,7 @@ var CranialNerveSession = class {
 	loadFromChat() {
 		if (!this.syncBridge) throw new Error("session not initialized");
 		const result = this.syncBridge.load(this.template ?? void 0);
-		this.lastSnapshotIndex = result.snapshotIndex;
+		this.dbLoadOk = result.ok;
 		if (!result.ok) {
 			pushLog("warn", "session", `数据库快照加载失败: ${result.warnings.join("; ")}`);
 			return false;
@@ -15831,10 +16238,25 @@ var CranialNerveSession = class {
 				break;
 			}
 		}
+		const criticalWarnings = (this.syncBridge?.lastLoadWarnings ?? []).filter((w) => w.includes("无 checkpoint") || w.includes("快照重建失败") || w.includes("帧数据损坏") || w.includes("回放 SQL 失败"));
+		let snapshotIndex = null;
+		let snapshotCount = 0;
+		if (this.syncBridge) {
+			const repo = this.syncBridge.getRepo();
+			snapshotCount = repo.countFrames();
+			const latest = repo.findLatestFrameMessageId();
+			if (latest != null) {
+				for (let i = latest; i >= 0; i--) if (repo.loadFrame(i)?.checkpoint?.data) {
+					snapshotIndex = i;
+					break;
+				}
+			}
+		}
 		return {
-			snapshotIndex: this.lastSnapshotIndex,
-			snapshotCount: this.syncBridge?.countSnapshots() ?? 0,
-			lastAiIndex
+			snapshotIndex,
+			snapshotCount,
+			lastAiIndex,
+			criticalWarnings
 		};
 	}
 	listSnapshotIndices() {
@@ -15871,24 +16293,36 @@ var CranialNerveSession = class {
 	recoverSnapshotAt(index) {
 		if (!this.syncBridge) throw new Error("session not initialized");
 		const result = this.syncBridge.loadSnapshotAt(index);
-		this.lastSnapshotIndex = result.snapshotIndex;
 		if (!result.ok) {
 			pushLog("warn", "session", `手动恢复快照失败: ${result.warnings.join("; ")}`);
 			return false;
 		}
+		this.dbLoadOk = true;
 		const lastMsgId = this.chat.getChat().length - 1;
 		if (lastMsgId >= 0) this.syncBridge.writeCheckpoint(lastMsgId, "manual", this.currentTemplateId ?? void 0);
 		notifyDataChanged();
 		this.toastNotifier?.info(`已恢复到第 ${index + 1} 楼状态并保存`);
 		return true;
 	}
+	guardPersist() {
+		if (this.dbLoadOk) return true;
+		if ((this.syncBridge?.countSnapshots() ?? 0) === 0) return true;
+		pushLog("error", "session", "数据库快照加载失败（无 checkpoint 基线），已拒绝写入，避免空库覆盖旧帧");
+		if (!this.persistBlockedWarned) {
+			this.persistBlockedWarned = true;
+			this.toastNotifier?.warning("数据库加载失败，已暂停写入保护数据。请查看 Debug 页日志或导出快照备份。");
+		}
+		return false;
+	}
 	saveToChat(messageId) {
 		if (!this.syncBridge) throw new Error("session not initialized");
+		if (!this.guardPersist()) return;
 		const cfg = this.config.read();
 		this.ensureBoundTemplate();
 		this.syncBridge.persistManual(messageId, {
 			strategy: cfg.snapshotStrategy,
 			retainFloors: cfg.retainFloors,
+			interval: cfg.checkpointInterval,
 			templateId: this.currentTemplateId ?? void 0
 		});
 		notifyDataChanged();
@@ -15933,6 +16367,7 @@ var CranialNerveSession = class {
 	}
 	persistAfterFill(messageId, operations) {
 		if (!this.syncBridge) return;
+		if (!this.guardPersist()) return;
 		const repo = this.getSyncBridgeRepo();
 		if (!repo) return;
 		const cfg = this.config.read();
@@ -15946,6 +16381,7 @@ var CranialNerveSession = class {
 	}
 	finishFillBucket(lastFloor) {
 		if (!this.syncBridge) return;
+		if (!this.guardPersist()) return;
 		const cfg = this.config.read();
 		if (cfg.snapshotStrategy === "latest-only") return;
 		const repo = this.getSyncBridgeRepo();
@@ -15966,6 +16402,24 @@ var CranialNerveSession = class {
 		}
 		return null;
 	}
+	regenerateHasNoOutput(lastAiId, lastAiMes) {
+		const sp = SillyTavern?.getContext()?.streamingProcessor;
+		if (sp && sp.isStopped && !sp.isFinished) return true;
+		const chat = this.chat.getChat();
+		let curLastAiId = -1;
+		let curLastAiMes = "";
+		for (let i = chat.length - 1; i >= 0; i--) {
+			const msg = chat[i];
+			if (msg && !msg.is_user && !msg.is_system) {
+				curLastAiId = i;
+				curLastAiMes = msg.mes ?? "";
+				break;
+			}
+		}
+		if (curLastAiId < lastAiId) return true;
+		if (curLastAiId === lastAiId && curLastAiMes === lastAiMes) return true;
+		return false;
+	}
 	getLastUserIdx() {
 		const chat = this.chat.getChat();
 		for (let i = chat.length - 1; i >= 0; i--) {
@@ -15976,6 +16430,7 @@ var CranialNerveSession = class {
 	}
 	appendManualLog(statements, params) {
 		if (!this.syncBridge) return;
+		if (!this.guardPersist()) return;
 		const targetId = this.getLastAiMessageId();
 		if (targetId == null) return;
 		this.syncBridge.appendManualSqlLog(targetId, statements, params);
@@ -16159,12 +16614,15 @@ var CranialNerveSession = class {
 			cfg.chronicleTableDef = def;
 			this.saveConfig(cfg);
 			const lastMsgId = this.chat.getChat().length - 1;
-			if (lastMsgId >= 0) this.saveToChat(lastMsgId);
+			if (lastMsgId >= 0 && this.syncBridge) {
+				this.ensureBoundTemplate();
+				this.syncBridge.writeCheckpoint(lastMsgId, "manual", this.currentTemplateId ?? void 0);
+			}
 			try {
-				await syncToWorldbook(this);
+				await refreshRuntimeWorldbook(this);
 				await this.chat.saveChat();
 			} catch (e) {
-				pushLog("error", "session", `applyChronicleTableDef 同步失败: ${e instanceof Error ? e.message : String(e)}`);
+				pushLog("error", "session", `applyChronicleTableDef 刷新世界书失败: ${e instanceof Error ? e.message : String(e)}`);
 			}
 			notifyDataChanged();
 		});
@@ -16211,7 +16669,7 @@ function injectStyle() {
 	const s = document.createElement("style");
 	s.id = "cn_toast_style";
 	s.textContent = `
-.cn-toast-vp{position:fixed;top:16px;right:16px;z-index:var(--cn-z-toast);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.cn-toast-vp{position:fixed;top:56px;right:16px;z-index:var(--cn-z-toast);display:flex;flex-direction:column;gap:10px;pointer-events:none}
 .cn-toast{display:flex;flex-direction:column;width:360px;max-width:calc(100vw-32px);border-radius:10px;box-shadow:0 6px 24px rgba(16,42,28,.16);overflow:hidden;pointer-events:auto;opacity:0;transform:translateX(16px);transition:opacity .25s ease,transform .25s ease;font-family:'Segoe UI Variable Text','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'HarmonyOS Sans SC','MiSans','Source Han Sans SC','PingFang SC','Microsoft YaHei',sans-serif}
 .cn-toast--show{opacity:1;transform:translateX(0)}
 .cn-toast__hd{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid #d8e4db;border-bottom:0;border-radius:10px 10px 0 0;font-size:13px;font-weight:600;color:#1e2c24}
@@ -16357,6 +16815,25 @@ var toast = {
 var recall_card_default = ":host {\n  display: block;\n  margin: 0 0 6px 0;\n  font-family: 'Segoe UI Variable Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;\n}\n\n.cn-recall-card {\n  display: block;\n  border: 1px solid #d8e4db;\n  border-radius: 10px;\n  overflow: hidden;\n  background: #ffffff;\n  box-shadow:\n    0 1px 2px rgba(16, 42, 28, 0.05),\n    0 4px 14px rgba(12, 94, 60, 0.07);\n  font-size: 13px;\n  line-height: 1.65;\n  color: #1e2c24;\n}\n\n.cn-recall-card__head {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: linear-gradient(to bottom, #f0f9f4, #e6f2ec);\n  border-bottom: 1px solid #d8e4db;\n}\n\n.cn-recall-card__icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  border-radius: 6px;\n  background: #def3e6;\n  color: #128252;\n  font-size: 11px;\n  flex-shrink: 0;\n}\n\n.cn-recall-card__brand {\n  font-weight: 600;\n  color: #0a5737;\n  font-size: 12.5px;\n  letter-spacing: 0.4px;\n}\n\n.cn-recall-card__count {\n  margin-left: auto;\n  font-size: 10.5px;\n  letter-spacing: 0.5px;\n  color: #54675c;\n  background: #ffffff;\n  border: 1px solid #c9e9d6;\n  padding: 1px 8px;\n  border-radius: 999px;\n}\n\n.cn-recall-tabs {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  gap: 2px;\n  padding: 4px;\n  background: #f0f9f4;\n  border-bottom: 1px solid #d8e4db;\n}\n\n.cn-recall-tabs__radio {\n  display: none;\n}\n\n.cn-recall-tab {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  padding: 5px 11px;\n  cursor: pointer;\n  border-radius: 999px;\n  background: transparent;\n  min-width: 0;\n  transition:\n    background 0.15s ease,\n    box-shadow 0.15s ease;\n  user-select: none;\n}\n\n.cn-recall-tab:hover {\n  background: rgba(255, 255, 255, 0.65);\n}\n\n.cn-recall-tabs__radio:checked + .cn-recall-tab {\n  background: #ffffff;\n  box-shadow: 0 1px 2px rgba(16, 42, 28, 0.1);\n}\n\n.cn-recall-tab__key {\n  font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'Sarasa Mono SC', Consolas, monospace;\n  font-weight: 600;\n  font-size: 12px;\n  color: #1e2c24;\n}\n\n.cn-recall-tabs__radio:checked + .cn-recall-tab .cn-recall-tab__key {\n  color: #128252;\n}\n\n.cn-recall-tab__time {\n  font-size: 10.5px;\n  color: #8ca196;\n  white-space: nowrap;\n}\n\n.cn-recall-panel {\n  display: none;\n  width: 100%;\n  padding: 9px 12px 11px;\n  border-top: 1px solid #e3ede6;\n  order: 1;\n}\n\n.cn-recall-tabs__radio:checked + .cn-recall-tab + .cn-recall-panel {\n  display: block;\n  animation: cn-recall-panel-in 0.16s ease-out;\n}\n\n@keyframes cn-recall-panel-in {\n  from {\n    opacity: 0;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}\n\n.cn-recall-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-bottom: 7px;\n}\n\n.cn-recall-meta__chip {\n  display: inline-flex;\n  align-items: baseline;\n  gap: 5px;\n  background: #f0f9f4;\n  border: 1px solid #c9e9d6;\n  border-radius: 7px;\n  padding: 1px 8px;\n  font-size: 11px;\n  color: #54675c;\n  word-break: break-word;\n}\n\n.cn-recall-meta__label {\n  font-size: 9.5px;\n  letter-spacing: 1px;\n  color: #8ca196;\n}\n\n.cn-recall-summary {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.75;\n  color: #33463b;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n.cn-recall-summary + .cn-recall-quote {\n  margin-top: 7px;\n}\n\n.cn-recall-quote {\n  margin: 0;\n  padding: 5px 10px;\n  background: #f6fbf8;\n  border-left: 2px solid #30b57a;\n  border-radius: 0 7px 7px 0;\n  font-size: 12.5px;\n  line-height: 1.7;\n  color: #54675c;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n.cn-recall-quote::before {\n  content: '“';\n  color: #30b57a;\n}\n\n.cn-recall-quote::after {\n  content: '”';\n  color: #30b57a;\n}\n\n.cn-recall-card__message {\n  display: block;\n  padding: 8px 12px 10px;\n  border-top: 1px solid #e3ede6;\n  background: #f6fbf8;\n  font-size: 13px;\n  line-height: 1.75;\n  white-space: pre-wrap;\n  word-break: break-word;\n  color: #1e2c24;\n}\n\n.cn-recall-card__tag {\n  display: inline-block;\n  margin: 0 6px 0 0;\n  font-size: 9.5px;\n  letter-spacing: 2px;\n  color: #8ca196;\n  vertical-align: 2px;\n}\n\n.cn-recall-card__faded {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 10px;\n  padding: 28px 12px;\n  background: #f6fbf8;\n  border-top: 1px solid #e3ede6;\n  border-bottom: 1px solid #e3ede6;\n}\n\n.cn-recall-card__faded-icon {\n  color: #c3d4c7;\n  width: 22px;\n  height: 22px;\n  flex-shrink: 0;\n}\n\n.cn-recall-card__faded-text {\n  font-size: 12px;\n  font-style: italic;\n  letter-spacing: 3px;\n  color: #8ca196;\n}\n\n.cn-recall-card__opening {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 10px;\n  padding: 28px 12px;\n  background: #f6fbf8;\n  border-top: 1px solid #e3ede6;\n  border-bottom: 1px solid #e3ede6;\n}\n\n.cn-recall-card__opening-icon {\n  color: #35b37a;\n  width: 22px;\n  height: 22px;\n  flex-shrink: 0;\n}\n\n.cn-recall-card__opening-text {\n  font-size: 12px;\n  font-style: italic;\n  letter-spacing: 3px;\n  color: #8ca196;\n}\n";
 //#endregion
 //#region src/ui/recall-card/template.ts
+function recomputeTimeDeltas(payload, referenceTime, chatToken) {
+	return {
+		v: 1,
+		items: payload.items.map((item) => recomputeItemDelta(item, referenceTime, chatToken))
+	};
+}
+function recomputeItemDelta(item, referenceTime, chatToken) {
+	const delta = computeTimeDelta(chatToken, {
+		key: item.key,
+		timeStart: item.timeStart.length > 0 ? item.timeStart : void 0,
+		timeEnd: item.timeEnd.length > 0 ? item.timeEnd : void 0,
+		content: {}
+	}, referenceTime);
+	if (delta === "时间不明") return item;
+	return {
+		...item,
+		timeDeltaText: delta
+	};
+}
 function escapeHtml$1(text) {
 	return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -16384,7 +16861,7 @@ function buildRecallCardHtml(payload, userText, faded = false) {
 			tabsHtml += `<span class="cn-recall-tab__key">${escapeHtml$1(item.key)}</span>`;
 			tabsHtml += `<span class="cn-recall-tab__time">${escapeHtml$1(item.timeDeltaText)}</span>`;
 			tabsHtml += `</label>`;
-			const timeRange = [item.timeStart, item.timeEnd].filter((s) => s.length > 0);
+			const timeRange = [formatDisplayTime(item.timeStart), formatDisplayTime(item.timeEnd)].filter((s) => !!s);
 			let meta = "";
 			if (timeRange.length > 0) meta += `<span class="cn-recall-meta__chip"><span class="cn-recall-meta__label">时间</span>${escapeHtml$1(timeRange.join(" ~ "))}</span>`;
 			if (item.location.length > 0) meta += `<span class="cn-recall-meta__chip"><span class="cn-recall-meta__label">地点</span>${escapeHtml$1(item.location)}</span>`;
@@ -16414,6 +16891,18 @@ function installRecallRenderer(session) {
 			return parseRecallPayload(session.chat.readMessageExtra(msgId, RECALL_FIELD_PREFIX));
 		} catch {
 			return null;
+		}
+	};
+	const computeStoryNowTime = () => {
+		try {
+			return resolveStoryNowTime((session.getTableRowsWithRowid("cn_chronicle")[0]?.rows ?? []).map((r) => ({
+				key: String(r[CHRONICLE_COLUMNS.key] ?? ""),
+				timeStart: r[CHRONICLE_COLUMNS.timeStart] != null ? String(r[CHRONICLE_COLUMNS.timeStart]) : void 0,
+				timeEnd: r[CHRONICLE_COLUMNS.timeEnd] != null ? String(r[CHRONICLE_COLUMNS.timeEnd]) : void 0,
+				content: {}
+			}))) ?? (/* @__PURE__ */ new Date()).toISOString();
+		} catch {
+			return (/* @__PURE__ */ new Date()).toISOString();
 		}
 	};
 	const removeHost = (mesText) => {
@@ -16455,7 +16944,7 @@ function installRecallRenderer(session) {
 		const payload = session.getConfig().recallEnabled ? readPayload(msgId) : null;
 		if (mesText.querySelector("#curEditTextarea")) return;
 		if (!payload) {
-			if (isFirstUserFloorAfterGreeting(chat, msgId)) {
+			if (Boolean(session.chat.readMessageExtra(msgId, OPENING_FIELD_PREFIX)) && isFirstUserFloorAfterGreeting(chat, msgId)) {
 				removeHost(mesText);
 				const userText = stripKeyLineFromMes(String(msg.mes ?? ""));
 				mesEl.classList.add(FLOOR_CLASS);
@@ -16467,7 +16956,8 @@ function installRecallRenderer(session) {
 		const fadeMin = resolveFadeMinDepth(session.getConfig().recallFadeMinDepth);
 		const faded = fadeMin > 0 && depth >= fadeMin;
 		removeHost(mesText);
-		const innerHtml = buildRecallCardHtml(payload, stripKeyLineFromMes(String(msg.mes ?? "")), faded);
+		const userText = stripKeyLineFromMes(String(msg.mes ?? ""));
+		const innerHtml = buildRecallCardHtml(faded ? payload : recomputeTimeDeltas(payload, computeStoryNowTime(), session.getChatToken()), userText, faded);
 		mesEl.classList.add(FLOOR_CLASS);
 		mesText.prepend(makeHost(innerHtml));
 	}
@@ -18610,11 +19100,12 @@ function applyDefaults(c) {
 	c.chronicleFill.batchSize = 10;
 	c.chronicleFill.skipFloors = 0;
 	c.chronicleFill.maxRetries = 3;
-	c.chronicleFill.chronicleSendLatestRows = 10;
+	c.chronicleFill.chronicleSendLatestRows = 0;
 	c.chronicleFill.manualUpdateContextDepth = null;
 	c.chronicleFill.manualUpdateBatchSize = null;
 	c.recallEnabled = true;
 	c.maxRecallItems = 25;
+	c.recallCandidateCount = 50;
 	c.recallContextDepth = 5;
 	c.recallRecentFixedInjectCount = 5;
 	c.recallMinScore = .45;
@@ -18632,6 +19123,7 @@ function applyDefaults(c) {
 		embeddingEndpoint: "",
 		embeddingApiKey: "",
 		embeddingModel: "",
+		embeddingBatchSize: 50,
 		rerankEndpoint: "",
 		rerankApiKey: "",
 		rerankModel: ""
@@ -18689,6 +19181,21 @@ var useFillStatusStore = defineStore("cn-fill-status", () => {
 		bumpDataVersion
 	};
 });
+//#endregion
+//#region src/ui/snapshot-diag.ts
+function buildSnapshotWarnings(diag) {
+	const out = [];
+	if (diag.snapshotCount === 0) return out;
+	if (diag.criticalWarnings.length > 0) {
+		for (const w of diag.criticalWarnings) out.push(`数据库回放异常：${w}`);
+		return out;
+	}
+	if (diag.snapshotIndex == null && diag.lastAiIndex != null) {
+		out.push("未找到数据库快照，表数据可能已随删除消息丢失");
+		return out;
+	}
+	return out;
+}
 //#endregion
 //#region src/ui/pages/Welcome.vue?vue&type=script&setup=true&lang.ts
 var _hoisted_1$11 = { class: "welcome-root" };
@@ -18807,12 +19314,7 @@ var Welcome_default = /* @__PURE__ */ defineComponent({
 		}
 		function checkSnapshotRollback() {
 			const diag = session.getLoadDiagnostic();
-			if (diag.snapshotCount === 0) return;
-			if (diag.snapshotIndex == null && diag.lastAiIndex != null) {
-				pushLog("warn", "snapshot", "未找到数据库快照，表数据可能已随删除消息丢失");
-				return;
-			}
-			if (diag.snapshotIndex != null && diag.lastAiIndex != null && diag.snapshotIndex < diag.lastAiIndex) pushLog("warn", "snapshot", `数据库已回退到第 ${diag.snapshotIndex + 1} 楼的快照（最近 AI 消息在第 ${diag.lastAiIndex + 1} 楼），期间填表数据可能丢失`);
+			for (const w of buildSnapshotWarnings(diag)) pushLog("warn", "snapshot", w);
 		}
 		function resetDefaults() {
 			const c = session.getConfig();
@@ -18968,48 +19470,49 @@ var _hoisted_46$4 = { class: "model-row" };
 var _hoisted_47$4 = { class: "cn-field" };
 var _hoisted_48$4 = { class: "cn-field" };
 var _hoisted_49$4 = { class: "cn-field" };
-var _hoisted_50$4 = { class: "model-row" };
-var _hoisted_51$4 = { class: "cn-modal model-picker-modal" };
-var _hoisted_52$3 = { class: "cn-modal__head" };
-var _hoisted_53$3 = { class: "model-picker__search" };
-var _hoisted_54$3 = { class: "model-picker__list" };
-var _hoisted_55$3 = ["onClick"];
-var _hoisted_56$3 = { class: "model-picker__name" };
-var _hoisted_57$3 = {
-	key: 0,
-	class: "fa-solid fa-check model-picker__check"
-};
+var _hoisted_50$4 = { class: "cn-field" };
+var _hoisted_51$4 = { class: "model-row" };
+var _hoisted_52$3 = { class: "cn-modal model-picker-modal" };
+var _hoisted_53$3 = { class: "cn-modal__head" };
+var _hoisted_54$3 = { class: "model-picker__search" };
+var _hoisted_55$3 = { class: "model-picker__list" };
+var _hoisted_56$3 = ["onClick"];
+var _hoisted_57$3 = { class: "model-picker__name" };
 var _hoisted_58$3 = {
 	key: 0,
+	class: "fa-solid fa-check model-picker__check"
+};
+var _hoisted_59$3 = {
+	key: 0,
 	class: "cn-empty",
 	style: { "padding": "24px 0" }
 };
-var _hoisted_59$3 = { class: "cn-modal model-picker-modal" };
-var _hoisted_60$3 = { class: "cn-modal__head" };
-var _hoisted_61$3 = { class: "model-picker__search" };
-var _hoisted_62$3 = { class: "model-picker__list" };
-var _hoisted_63$3 = ["onClick"];
-var _hoisted_64$2 = { class: "model-picker__name" };
-var _hoisted_65$2 = {
-	key: 0,
-	class: "fa-solid fa-check model-picker__check"
-};
+var _hoisted_60$3 = { class: "cn-modal model-picker-modal" };
+var _hoisted_61$3 = { class: "cn-modal__head" };
+var _hoisted_62$3 = { class: "model-picker__search" };
+var _hoisted_63$3 = { class: "model-picker__list" };
+var _hoisted_64$3 = ["onClick"];
+var _hoisted_65$2 = { class: "model-picker__name" };
 var _hoisted_66$2 = {
 	key: 0,
+	class: "fa-solid fa-check model-picker__check"
+};
+var _hoisted_67$2 = {
+	key: 0,
 	class: "cn-empty",
 	style: { "padding": "24px 0" }
 };
-var _hoisted_67$2 = { class: "cn-modal model-picker-modal" };
-var _hoisted_68$2 = { class: "cn-modal__head" };
-var _hoisted_69$2 = { class: "model-picker__search" };
-var _hoisted_70$2 = { class: "model-picker__list" };
-var _hoisted_71$2 = ["onClick"];
-var _hoisted_72$2 = { class: "model-picker__name" };
-var _hoisted_73$2 = {
+var _hoisted_68$2 = { class: "cn-modal model-picker-modal" };
+var _hoisted_69$2 = { class: "cn-modal__head" };
+var _hoisted_70$2 = { class: "model-picker__search" };
+var _hoisted_71$2 = { class: "model-picker__list" };
+var _hoisted_72$2 = ["onClick"];
+var _hoisted_73$2 = { class: "model-picker__name" };
+var _hoisted_74$2 = {
 	key: 0,
 	class: "fa-solid fa-check model-picker__check"
 };
-var _hoisted_74$2 = {
+var _hoisted_75$2 = {
 	key: 0,
 	class: "cn-empty",
 	style: { "padding": "24px 0" }
@@ -19293,7 +19796,7 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 		}
 		return (_ctx, _cache) => {
 			return openBlock(), createElementBlock(Fragment, null, [
-				createBaseVNode("div", _hoisted_1$10, [createBaseVNode("div", _hoisted_2$10, [createBaseVNode("div", _hoisted_3$10, [_cache[39] || (_cache[39] = createBaseVNode("div", { class: "cn-card__head" }, [createBaseVNode("span", null, "API 预设")], -1)), createBaseVNode("div", _hoisted_4$10, [
+				createBaseVNode("div", _hoisted_1$10, [createBaseVNode("div", _hoisted_2$10, [createBaseVNode("div", _hoisted_3$10, [_cache[40] || (_cache[40] = createBaseVNode("div", { class: "cn-card__head" }, [createBaseVNode("span", null, "API 预设")], -1)), createBaseVNode("div", _hoisted_4$10, [
 					(openBlock(true), createElementBlock(Fragment, null, renderList(presets.value, (p) => {
 						return openBlock(), createElementBlock("button", {
 							key: p.id,
@@ -19301,33 +19804,33 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							onClick: ($event) => selectPreset(p.id)
 						}, [createBaseVNode("span", _hoisted_6$9, toDisplayString(p.name), 1), p.id === activeId.value ? (openBlock(), createElementBlock("i", _hoisted_7$8)) : createCommentVNode("", true)], 10, _hoisted_5$10);
 					}), 128)),
-					drafting.value ? (openBlock(), createElementBlock("button", _hoisted_8$7, [..._cache[36] || (_cache[36] = [createBaseVNode("span", { class: "api-preset-item__name" }, "※ 新建（未保存）", -1)])])) : createCommentVNode("", true),
+					drafting.value ? (openBlock(), createElementBlock("button", _hoisted_8$7, [..._cache[37] || (_cache[37] = [createBaseVNode("span", { class: "api-preset-item__name" }, "※ 新建（未保存）", -1)])])) : createCommentVNode("", true),
 					createBaseVNode("button", {
 						class: "api-preset-list__new",
 						onClick: createPreset
-					}, [..._cache[37] || (_cache[37] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode(" 新建预设 ", -1)])]),
+					}, [..._cache[38] || (_cache[38] = [createBaseVNode("i", { class: "fa-solid fa-plus" }, null, -1), createTextVNode(" 新建预设 ", -1)])]),
 					!drafting.value && presets.value.length > 1 ? (openBlock(), createElementBlock("button", {
 						key: 1,
 						class: "api-preset-list__del",
 						onClick: deletePreset
-					}, [..._cache[38] || (_cache[38] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1), createTextVNode(" 删除当前 ", -1)])])) : createCommentVNode("", true)
-				])]), createBaseVNode("div", _hoisted_9$6, [_cache[60] || (_cache[60] = createBaseVNode("div", { class: "cn-card__head" }, [createBaseVNode("span", null, "编辑预设"), createBaseVNode("span", { class: "api-head-desc" }, "配置 AI 连接参数，支持 OpenAI 兼容格式")], -1)), createBaseVNode("div", _hoisted_10$6, [presets.value.length === 0 && !drafting.value ? (openBlock(), createElementBlock("div", _hoisted_11$6, " 暂无 API 预设，请点击左侧「新建预设」 ")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-					createBaseVNode("div", _hoisted_12$6, [createBaseVNode("div", _hoisted_13$6, [_cache[40] || (_cache[40] = createBaseVNode("label", { class: "cn-field__label" }, "预设名称", -1)), withDirectives(createBaseVNode("input", {
+					}, [..._cache[39] || (_cache[39] = [createBaseVNode("i", { class: "fa-solid fa-trash" }, null, -1), createTextVNode(" 删除当前 ", -1)])])) : createCommentVNode("", true)
+				])]), createBaseVNode("div", _hoisted_9$6, [_cache[61] || (_cache[61] = createBaseVNode("div", { class: "cn-card__head" }, [createBaseVNode("span", null, "编辑预设"), createBaseVNode("span", { class: "api-head-desc" }, "配置 AI 连接参数，支持 OpenAI 兼容格式")], -1)), createBaseVNode("div", _hoisted_10$6, [presets.value.length === 0 && !drafting.value ? (openBlock(), createElementBlock("div", _hoisted_11$6, " 暂无 API 预设，请点击左侧「新建预设」 ")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+					createBaseVNode("div", _hoisted_12$6, [createBaseVNode("div", _hoisted_13$6, [_cache[41] || (_cache[41] = createBaseVNode("label", { class: "cn-field__label" }, "预设名称", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						"onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => editing.value.name = $event),
 						placeholder: "例如: OpenAI GPT-4o"
-					}, null, 512), [[vModelText, editing.value.name]])]), createBaseVNode("div", _hoisted_14$6, [_cache[41] || (_cache[41] = createBaseVNode("label", { class: "cn-field__label" }, "baseURL", -1)), withDirectives(createBaseVNode("input", {
+					}, null, 512), [[vModelText, editing.value.name]])]), createBaseVNode("div", _hoisted_14$6, [_cache[42] || (_cache[42] = createBaseVNode("label", { class: "cn-field__label" }, "baseURL", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						"onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => editing.value.baseURL = $event),
 						placeholder: "https://api.openai.com/v1"
 					}, null, 512), [[vModelText, editing.value.baseURL]])])]),
-					createBaseVNode("div", _hoisted_15$6, [_cache[42] || (_cache[42] = createBaseVNode("label", { class: "cn-field__label" }, "apiKey", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_15$6, [_cache[43] || (_cache[43] = createBaseVNode("label", { class: "cn-field__label" }, "apiKey", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						type: "password",
 						"onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => editing.value.apiKey = $event),
 						placeholder: "sk-..."
 					}, null, 512), [[vModelText, editing.value.apiKey]])]),
-					createBaseVNode("div", _hoisted_16$6, [_cache[43] || (_cache[43] = createBaseVNode("label", { class: "cn-field__label" }, "model", -1)), createBaseVNode("div", _hoisted_17$6, [withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_16$6, [_cache[44] || (_cache[44] = createBaseVNode("label", { class: "cn-field__label" }, "model", -1)), createBaseVNode("div", _hoisted_17$6, [withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						"onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => editing.value.model = $event),
 						placeholder: "gpt-4o",
@@ -19336,9 +19839,9 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 						class: "cn-btn cn-btn--sm",
 						onClick: fetchModels
 					}, "获取模型列表")])]),
-					_cache[58] || (_cache[58] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
+					_cache[59] || (_cache[59] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
 					createBaseVNode("div", _hoisted_18$6, [
-						createBaseVNode("div", _hoisted_19$6, [_cache[44] || (_cache[44] = createBaseVNode("label", { class: "cn-field__label" }, "maxTokens", -1)), withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_19$6, [_cache[45] || (_cache[45] = createBaseVNode("label", { class: "cn-field__label" }, "maxTokens", -1)), withDirectives(createBaseVNode("input", {
 							class: "cn-input cn-input--nospin",
 							type: "number",
 							"onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => editing.value.maxTokens = $event),
@@ -19349,13 +19852,13 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							void 0,
 							{ number: true }
 						]])]),
-						createBaseVNode("div", _hoisted_20$6, [_cache[45] || (_cache[45] = createBaseVNode("label", { class: "cn-field__label" }, "seed", -1)), withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_20$6, [_cache[46] || (_cache[46] = createBaseVNode("label", { class: "cn-field__label" }, "seed", -1)), withDirectives(createBaseVNode("input", {
 							class: "cn-input cn-input--nospin",
 							type: "number",
 							"onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => seedInput.value = $event),
 							placeholder: "默认（随机）"
 						}, null, 512), [[vModelText, seedInput.value]])]),
-						createBaseVNode("div", _hoisted_21$5, [_cache[46] || (_cache[46] = createBaseVNode("label", { class: "cn-field__label" }, "temperature", -1)), createBaseVNode("div", _hoisted_22$5, [withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_21$5, [_cache[47] || (_cache[47] = createBaseVNode("label", { class: "cn-field__label" }, "temperature", -1)), createBaseVNode("div", _hoisted_22$5, [withDirectives(createBaseVNode("input", {
 							type: "range",
 							min: "0",
 							max: "2",
@@ -19381,7 +19884,7 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							void 0,
 							{ number: true }
 						]])])]),
-						createBaseVNode("div", _hoisted_23$5, [_cache[47] || (_cache[47] = createBaseVNode("label", { class: "cn-field__label" }, "topP", -1)), createBaseVNode("div", _hoisted_24$5, [withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_23$5, [_cache[48] || (_cache[48] = createBaseVNode("label", { class: "cn-field__label" }, "topP", -1)), createBaseVNode("div", _hoisted_24$5, [withDirectives(createBaseVNode("input", {
 							type: "range",
 							min: "0",
 							max: "1",
@@ -19407,7 +19910,7 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							void 0,
 							{ number: true }
 						]])])]),
-						createBaseVNode("div", _hoisted_25$5, [_cache[48] || (_cache[48] = createBaseVNode("label", { class: "cn-field__label" }, "frequencyPenalty", -1)), createBaseVNode("div", _hoisted_26$5, [withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_25$5, [_cache[49] || (_cache[49] = createBaseVNode("label", { class: "cn-field__label" }, "frequencyPenalty", -1)), createBaseVNode("div", _hoisted_26$5, [withDirectives(createBaseVNode("input", {
 							type: "range",
 							min: "-2",
 							max: "2",
@@ -19433,7 +19936,7 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							void 0,
 							{ number: true }
 						]])])]),
-						createBaseVNode("div", _hoisted_27$5, [_cache[49] || (_cache[49] = createBaseVNode("label", { class: "cn-field__label" }, "presencePenalty", -1)), createBaseVNode("div", _hoisted_28$5, [withDirectives(createBaseVNode("input", {
+						createBaseVNode("div", _hoisted_27$5, [_cache[50] || (_cache[50] = createBaseVNode("label", { class: "cn-field__label" }, "presencePenalty", -1)), createBaseVNode("div", _hoisted_28$5, [withDirectives(createBaseVNode("input", {
 							type: "range",
 							min: "-2",
 							max: "2",
@@ -19465,37 +19968,37 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 							type: "checkbox",
 							"onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => editing.value.stream = $event)
 						}, null, 512), [[vModelCheckbox, editing.value.stream]]),
-						_cache[50] || (_cache[50] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1)),
-						_cache[51] || (_cache[51] = createBaseVNode("span", { class: "cn-switch__label" }, "流式输出 (stream)", -1))
+						_cache[51] || (_cache[51] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1)),
+						_cache[52] || (_cache[52] = createBaseVNode("span", { class: "cn-switch__label" }, "流式输出 (stream)", -1))
 					]), createBaseVNode("label", _hoisted_31$5, [
 						createBaseVNode("input", {
 							type: "checkbox",
 							checked: editing.value.responseFormat === "json_object",
 							onChange: _cache[15] || (_cache[15] = ($event) => editing.value.responseFormat = $event.target.checked ? "json_object" : "none")
 						}, null, 40, _hoisted_32$5),
-						_cache[52] || (_cache[52] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1)),
-						_cache[53] || (_cache[53] = createBaseVNode("span", { class: "cn-switch__label" }, "JSON 输出模式 (json_object)", -1))
+						_cache[53] || (_cache[53] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1)),
+						_cache[54] || (_cache[54] = createBaseVNode("span", { class: "cn-switch__label" }, "JSON 输出模式 (json_object)", -1))
 					])]),
-					_cache[59] || (_cache[59] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
+					_cache[60] || (_cache[60] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
 					createBaseVNode("button", {
 						class: "api-advanced-toggle",
 						onClick: _cache[16] || (_cache[16] = ($event) => advancedOpen.value = !advancedOpen.value)
-					}, [createBaseVNode("i", { class: normalizeClass(["fa-solid fa-chevron-right api-advanced-toggle__icon", { "api-advanced-toggle__icon--open": advancedOpen.value }]) }, null, 2), _cache[54] || (_cache[54] = createTextVNode(" 高级配置 ", -1))]),
+					}, [createBaseVNode("i", { class: normalizeClass(["fa-solid fa-chevron-right api-advanced-toggle__icon", { "api-advanced-toggle__icon--open": advancedOpen.value }]) }, null, 2), _cache[55] || (_cache[55] = createTextVNode(" 高级配置 ", -1))]),
 					createVNode(Transition, { name: "cn-fold" }, {
 						default: withCtx(() => [advancedOpen.value ? (openBlock(), createElementBlock("div", _hoisted_33$5, [
-							createBaseVNode("div", _hoisted_34$5, [_cache[55] || (_cache[55] = createBaseVNode("label", { class: "cn-field__label" }, "附加请求体", -1)), withDirectives(createBaseVNode("textarea", {
+							createBaseVNode("div", _hoisted_34$5, [_cache[56] || (_cache[56] = createBaseVNode("label", { class: "cn-field__label" }, "附加请求体", -1)), withDirectives(createBaseVNode("textarea", {
 								class: "cn-textarea",
 								"onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => editing.value.customIncludeBody = $event),
 								rows: "3",
 								placeholder: "{\"key\": \"value\"}"
 							}, null, 512), [[vModelText, editing.value.customIncludeBody]])]),
-							createBaseVNode("div", _hoisted_35$5, [_cache[56] || (_cache[56] = createBaseVNode("label", { class: "cn-field__label" }, "排除请求体", -1)), withDirectives(createBaseVNode("textarea", {
+							createBaseVNode("div", _hoisted_35$5, [_cache[57] || (_cache[57] = createBaseVNode("label", { class: "cn-field__label" }, "排除请求体", -1)), withDirectives(createBaseVNode("textarea", {
 								class: "cn-textarea",
 								"onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => editing.value.customExcludeBody = $event),
 								rows: "2",
 								placeholder: "每行一个 key"
 							}, null, 512), [[vModelText, editing.value.customExcludeBody]])]),
-							createBaseVNode("div", _hoisted_36$4, [_cache[57] || (_cache[57] = createBaseVNode("label", { class: "cn-field__label" }, "附加请求标头", -1)), withDirectives(createBaseVNode("textarea", {
+							createBaseVNode("div", _hoisted_36$4, [_cache[58] || (_cache[58] = createBaseVNode("label", { class: "cn-field__label" }, "附加请求标头", -1)), withDirectives(createBaseVNode("textarea", {
 								class: "cn-textarea",
 								"onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => editing.value.customIncludeHeaders = $event),
 								rows: "3",
@@ -19522,26 +20025,26 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 						}, "取消")) : createCommentVNode("", true)
 					])
 				], 64))])])]), createBaseVNode("div", _hoisted_39$4, [createBaseVNode("div", _hoisted_40$4, [
-					_cache[62] || (_cache[62] = createBaseVNode("span", null, "向量检索", -1)),
-					_cache[63] || (_cache[63] = createBaseVNode("span", { class: "api-head-desc" }, "选开，需单独配置 Embedding API", -1)),
+					_cache[63] || (_cache[63] = createBaseVNode("span", null, "向量检索", -1)),
+					_cache[64] || (_cache[64] = createBaseVNode("span", { class: "api-head-desc" }, "选开，需单独配置 Embedding API", -1)),
 					createBaseVNode("label", _hoisted_41$4, [withDirectives(createBaseVNode("input", {
 						type: "checkbox",
 						"onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => vectorEnabled.value = $event),
 						onChange: saveVector
-					}, null, 544), [[vModelCheckbox, vectorEnabled.value]]), _cache[61] || (_cache[61] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])
+					}, null, 544), [[vModelCheckbox, vectorEnabled.value]]), _cache[62] || (_cache[62] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])
 				]), createBaseVNode("div", _hoisted_42$4, [
-					createBaseVNode("div", _hoisted_43$4, [_cache[64] || (_cache[64] = createBaseVNode("label", { class: "cn-field__label" }, "endpoint", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_43$4, [_cache[65] || (_cache[65] = createBaseVNode("label", { class: "cn-field__label" }, "endpoint", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						"onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => vector.value.embeddingEndpoint = $event),
-						placeholder: "https://api.openai.com/v1/embeddings"
+						placeholder: "填 baseURL 如 https://api.openai.com/v1，自动拼 /embeddings"
 					}, null, 512), [[vModelText, vector.value.embeddingEndpoint]])]),
-					createBaseVNode("div", _hoisted_44$4, [_cache[65] || (_cache[65] = createBaseVNode("label", { class: "cn-field__label" }, "apiKey", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_44$4, [_cache[66] || (_cache[66] = createBaseVNode("label", { class: "cn-field__label" }, "apiKey", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						type: "password",
 						"onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => vector.value.embeddingApiKey = $event),
 						placeholder: "sk-..."
 					}, null, 512), [[vModelText, vector.value.embeddingApiKey]])]),
-					createBaseVNode("div", _hoisted_45$4, [_cache[66] || (_cache[66] = createBaseVNode("label", { class: "cn-field__label" }, "model", -1)), createBaseVNode("div", _hoisted_46$4, [withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_45$4, [_cache[67] || (_cache[67] = createBaseVNode("label", { class: "cn-field__label" }, "model", -1)), createBaseVNode("div", _hoisted_46$4, [withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						"onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => vector.value.embeddingModel = $event),
 						placeholder: "text-embedding-3-small",
@@ -19550,21 +20053,36 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 						class: "cn-btn cn-btn--sm",
 						onClick: fetchVectorModels
 					}, "获取模型列表")])]),
-					_cache[70] || (_cache[70] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
-					createBaseVNode("div", _hoisted_47$4, [_cache[67] || (_cache[67] = createBaseVNode("label", { class: "cn-field__label" }, "rerank endpoint", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_47$4, [_cache[68] || (_cache[68] = createBaseVNode("label", { class: "cn-field__label" }, "分批大小", -1)), withDirectives(createBaseVNode("input", {
+						class: "cn-input cn-input--nospin",
+						type: "number",
+						min: "1",
+						max: "200",
+						step: "1",
+						"onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => vector.value.embeddingBatchSize = $event),
+						placeholder: "50",
+						onChange: saveVector
+					}, null, 544), [[
+						vModelText,
+						vector.value.embeddingBatchSize,
+						void 0,
+						{ number: true }
+					]])]),
+					_cache[72] || (_cache[72] = createBaseVNode("div", { class: "api-section-divider" }, null, -1)),
+					createBaseVNode("div", _hoisted_48$4, [_cache[69] || (_cache[69] = createBaseVNode("label", { class: "cn-field__label" }, "rerank endpoint", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
-						"onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => vector.value.rerankEndpoint = $event),
-						placeholder: "可选"
+						"onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => vector.value.rerankEndpoint = $event),
+						placeholder: "可选，填 baseURL 自动拼 /rerank"
 					}, null, 512), [[vModelText, vector.value.rerankEndpoint]])]),
-					createBaseVNode("div", _hoisted_48$4, [_cache[68] || (_cache[68] = createBaseVNode("label", { class: "cn-field__label" }, "rerank apiKey", -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_49$4, [_cache[70] || (_cache[70] = createBaseVNode("label", { class: "cn-field__label" }, "rerank apiKey", -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input",
 						type: "password",
-						"onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => vector.value.rerankApiKey = $event),
+						"onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => vector.value.rerankApiKey = $event),
 						placeholder: "可选"
 					}, null, 512), [[vModelText, vector.value.rerankApiKey]])]),
-					createBaseVNode("div", _hoisted_49$4, [_cache[69] || (_cache[69] = createBaseVNode("label", { class: "cn-field__label" }, "rerank model", -1)), createBaseVNode("div", _hoisted_50$4, [withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_50$4, [_cache[71] || (_cache[71] = createBaseVNode("label", { class: "cn-field__label" }, "rerank model", -1)), createBaseVNode("div", _hoisted_51$4, [withDirectives(createBaseVNode("input", {
 						class: "cn-input",
-						"onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => vector.value.rerankModel = $event),
+						"onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => vector.value.rerankModel = $event),
 						placeholder: "rerank-multilingual-v3.0",
 						style: { "flex": "1" }
 					}, null, 512), [[vModelText, vector.value.rerankModel]]), createBaseVNode("button", {
@@ -19580,24 +20098,24 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 					default: withCtx(() => [modelPickerVisible.value ? (openBlock(), createElementBlock("div", {
 						key: 0,
 						class: "cn-modal-mask",
-						onClick: _cache[29] || (_cache[29] = withModifiers(($event) => modelPickerVisible.value = false, ["self"]))
-					}, [createBaseVNode("div", _hoisted_51$4, [
-						createBaseVNode("div", _hoisted_52$3, [createBaseVNode("span", null, "选择模型 - 共 " + toDisplayString(models.value.length) + " 个", 1), createBaseVNode("button", {
+						onClick: _cache[30] || (_cache[30] = withModifiers(($event) => modelPickerVisible.value = false, ["self"]))
+					}, [createBaseVNode("div", _hoisted_52$3, [
+						createBaseVNode("div", _hoisted_53$3, [createBaseVNode("span", null, "选择模型 - 共 " + toDisplayString(models.value.length) + " 个", 1), createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm cn-btn--text",
-							onClick: _cache[27] || (_cache[27] = ($event) => modelPickerVisible.value = false)
-						}, [..._cache[71] || (_cache[71] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
-						createBaseVNode("div", _hoisted_53$3, [withDirectives(createBaseVNode("input", {
+							onClick: _cache[28] || (_cache[28] = ($event) => modelPickerVisible.value = false)
+						}, [..._cache[73] || (_cache[73] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
+						createBaseVNode("div", _hoisted_54$3, [withDirectives(createBaseVNode("input", {
 							class: "cn-input",
-							"onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => modelSearch.value = $event),
+							"onUpdate:modelValue": _cache[29] || (_cache[29] = ($event) => modelSearch.value = $event),
 							placeholder: "搜索模型…"
 						}, null, 512), [[vModelText, modelSearch.value]])]),
-						createBaseVNode("div", _hoisted_54$3, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredModels.value, (m) => {
+						createBaseVNode("div", _hoisted_55$3, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredModels.value, (m) => {
 							return openBlock(), createElementBlock("button", {
 								key: m,
 								class: normalizeClass(["model-picker__item", { "model-picker__item--picked": m === editing.value.model }]),
 								onClick: ($event) => pickModel(m)
-							}, [createBaseVNode("span", _hoisted_56$3, toDisplayString(m), 1), m === editing.value.model ? (openBlock(), createElementBlock("i", _hoisted_57$3)) : createCommentVNode("", true)], 10, _hoisted_55$3);
-						}), 128)), filteredModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_58$3, toDisplayString(modelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
+							}, [createBaseVNode("span", _hoisted_57$3, toDisplayString(m), 1), m === editing.value.model ? (openBlock(), createElementBlock("i", _hoisted_58$3)) : createCommentVNode("", true)], 10, _hoisted_56$3);
+						}), 128)), filteredModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_59$3, toDisplayString(modelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
 					])])) : createCommentVNode("", true)]),
 					_: 1
 				}),
@@ -19605,24 +20123,24 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 					default: withCtx(() => [vectorPickerVisible.value ? (openBlock(), createElementBlock("div", {
 						key: 0,
 						class: "cn-modal-mask",
-						onClick: _cache[32] || (_cache[32] = withModifiers(($event) => vectorPickerVisible.value = false, ["self"]))
-					}, [createBaseVNode("div", _hoisted_59$3, [
-						createBaseVNode("div", _hoisted_60$3, [createBaseVNode("span", null, "选择 Embedding 模型 - 共 " + toDisplayString(vectorModels.value.length) + " 个", 1), createBaseVNode("button", {
+						onClick: _cache[33] || (_cache[33] = withModifiers(($event) => vectorPickerVisible.value = false, ["self"]))
+					}, [createBaseVNode("div", _hoisted_60$3, [
+						createBaseVNode("div", _hoisted_61$3, [createBaseVNode("span", null, "选择 Embedding 模型 - 共 " + toDisplayString(vectorModels.value.length) + " 个", 1), createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm cn-btn--text",
-							onClick: _cache[30] || (_cache[30] = ($event) => vectorPickerVisible.value = false)
-						}, [..._cache[72] || (_cache[72] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
-						createBaseVNode("div", _hoisted_61$3, [withDirectives(createBaseVNode("input", {
+							onClick: _cache[31] || (_cache[31] = ($event) => vectorPickerVisible.value = false)
+						}, [..._cache[74] || (_cache[74] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
+						createBaseVNode("div", _hoisted_62$3, [withDirectives(createBaseVNode("input", {
 							class: "cn-input",
-							"onUpdate:modelValue": _cache[31] || (_cache[31] = ($event) => vectorModelSearch.value = $event),
+							"onUpdate:modelValue": _cache[32] || (_cache[32] = ($event) => vectorModelSearch.value = $event),
 							placeholder: "搜索模型…"
 						}, null, 512), [[vModelText, vectorModelSearch.value]])]),
-						createBaseVNode("div", _hoisted_62$3, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredVectorModels.value, (m) => {
+						createBaseVNode("div", _hoisted_63$3, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredVectorModels.value, (m) => {
 							return openBlock(), createElementBlock("button", {
 								key: m,
 								class: normalizeClass(["model-picker__item", { "model-picker__item--picked": m === vector.value.embeddingModel }]),
 								onClick: ($event) => pickVectorModel(m)
-							}, [createBaseVNode("span", _hoisted_64$2, toDisplayString(m), 1), m === vector.value.embeddingModel ? (openBlock(), createElementBlock("i", _hoisted_65$2)) : createCommentVNode("", true)], 10, _hoisted_63$3);
-						}), 128)), filteredVectorModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_66$2, toDisplayString(vectorModelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
+							}, [createBaseVNode("span", _hoisted_65$2, toDisplayString(m), 1), m === vector.value.embeddingModel ? (openBlock(), createElementBlock("i", _hoisted_66$2)) : createCommentVNode("", true)], 10, _hoisted_64$3);
+						}), 128)), filteredVectorModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_67$2, toDisplayString(vectorModelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
 					])])) : createCommentVNode("", true)]),
 					_: 1
 				}),
@@ -19630,24 +20148,24 @@ var ApiConfig_default = /* @__PURE__ */ defineComponent({
 					default: withCtx(() => [rerankPickerVisible.value ? (openBlock(), createElementBlock("div", {
 						key: 0,
 						class: "cn-modal-mask",
-						onClick: _cache[35] || (_cache[35] = withModifiers(($event) => rerankPickerVisible.value = false, ["self"]))
-					}, [createBaseVNode("div", _hoisted_67$2, [
-						createBaseVNode("div", _hoisted_68$2, [createBaseVNode("span", null, "选择 Rerank 模型 - 共 " + toDisplayString(rerankModels.value.length) + " 个", 1), createBaseVNode("button", {
+						onClick: _cache[36] || (_cache[36] = withModifiers(($event) => rerankPickerVisible.value = false, ["self"]))
+					}, [createBaseVNode("div", _hoisted_68$2, [
+						createBaseVNode("div", _hoisted_69$2, [createBaseVNode("span", null, "选择 Rerank 模型 - 共 " + toDisplayString(rerankModels.value.length) + " 个", 1), createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm cn-btn--text",
-							onClick: _cache[33] || (_cache[33] = ($event) => rerankPickerVisible.value = false)
-						}, [..._cache[73] || (_cache[73] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
-						createBaseVNode("div", _hoisted_69$2, [withDirectives(createBaseVNode("input", {
+							onClick: _cache[34] || (_cache[34] = ($event) => rerankPickerVisible.value = false)
+						}, [..._cache[75] || (_cache[75] = [createBaseVNode("i", { class: "fa-solid fa-xmark" }, null, -1)])])]),
+						createBaseVNode("div", _hoisted_70$2, [withDirectives(createBaseVNode("input", {
 							class: "cn-input",
-							"onUpdate:modelValue": _cache[34] || (_cache[34] = ($event) => rerankModelSearch.value = $event),
+							"onUpdate:modelValue": _cache[35] || (_cache[35] = ($event) => rerankModelSearch.value = $event),
 							placeholder: "搜索模型…"
 						}, null, 512), [[vModelText, rerankModelSearch.value]])]),
-						createBaseVNode("div", _hoisted_70$2, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredRerankModels.value, (m) => {
+						createBaseVNode("div", _hoisted_71$2, [(openBlock(true), createElementBlock(Fragment, null, renderList(filteredRerankModels.value, (m) => {
 							return openBlock(), createElementBlock("button", {
 								key: m,
 								class: normalizeClass(["model-picker__item", { "model-picker__item--picked": m === vector.value.rerankModel }]),
 								onClick: ($event) => pickRerankModel(m)
-							}, [createBaseVNode("span", _hoisted_72$2, toDisplayString(m), 1), m === vector.value.rerankModel ? (openBlock(), createElementBlock("i", _hoisted_73$2)) : createCommentVNode("", true)], 10, _hoisted_71$2);
-						}), 128)), filteredRerankModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_74$2, toDisplayString(rerankModelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
+							}, [createBaseVNode("span", _hoisted_73$2, toDisplayString(m), 1), m === vector.value.rerankModel ? (openBlock(), createElementBlock("i", _hoisted_74$2)) : createCommentVNode("", true)], 10, _hoisted_72$2);
+						}), 128)), filteredRerankModels.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_75$2, toDisplayString(rerankModelSearch.value ? "无匹配模型" : "无模型"), 1)) : createCommentVNode("", true)])
 					])])) : createCommentVNode("", true)]),
 					_: 1
 				})
@@ -20451,7 +20969,7 @@ var Tables_default = /* @__PURE__ */ defineComponent({
 		async function persistChanges() {
 			const lastMsgId = session.chat.getChat().length - 1;
 			if (lastMsgId >= 0) session.saveToChat(lastMsgId);
-			await syncToWorldbook(session);
+			await refreshRuntimeWorldbook(session);
 			scheduleChatSave(session);
 		}
 		async function deleteRow(row) {
@@ -20805,7 +21323,7 @@ var Chronicle_default = /* @__PURE__ */ defineComponent({
 		async function persistChanges() {
 			const lastMsgId = session.chat.getChat().length - 1;
 			if (lastMsgId >= 0) session.saveToChat(lastMsgId);
-			await syncToWorldbook(session);
+			await refreshRuntimeWorldbook(session);
 			scheduleChatSave(session);
 		}
 		function addRow() {
@@ -48215,7 +48733,7 @@ var _hoisted_61$2 = {
 };
 var _hoisted_62$2 = { class: "tpl-row" };
 var _hoisted_63$2 = { class: "tpl-field" };
-var _hoisted_64$1 = ["onUpdate:modelValue"];
+var _hoisted_64$2 = ["onUpdate:modelValue"];
 var _hoisted_65$1 = { class: "tpl-field" };
 var _hoisted_66$1 = ["onUpdate:modelValue"];
 var _hoisted_67$1 = { class: "tpl-section" };
@@ -48247,7 +48765,7 @@ var _hoisted_74$1 = {
 	style: { "flex": "0 0 180px" }
 };
 var _hoisted_75$1 = ["onChange"];
-var _hoisted_76 = ["selected"];
+var _hoisted_76$1 = ["selected"];
 var _hoisted_77 = ["selected"];
 var _hoisted_78 = ["onChange"];
 var _hoisted_79 = ["selected"];
@@ -49313,7 +49831,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									class: "cn-input",
 									"onUpdate:modelValue": ($event) => table.name = $event,
 									placeholder: "snake_case"
-								}, null, 8, _hoisted_64$1), [[vModelText, table.name]])]), createBaseVNode("div", _hoisted_65$1, [_cache[46] || (_cache[46] = createBaseVNode("label", { class: "tpl-label" }, "中文表名", -1)), withDirectives(createBaseVNode("input", {
+								}, null, 8, _hoisted_64$2), [[vModelText, table.name]])]), createBaseVNode("div", _hoisted_65$1, [_cache[46] || (_cache[46] = createBaseVNode("label", { class: "tpl-label" }, "中文表名", -1)), withDirectives(createBaseVNode("input", {
 									class: "cn-input",
 									"onUpdate:modelValue": ($event) => table.displayName = $event,
 									placeholder: "给 AI 看的表名"
@@ -49342,7 +49860,7 @@ var PromptConfig_default = /* @__PURE__ */ defineComponent({
 									}, [createBaseVNode("option", {
 										value: "constant",
 										selected: (table.exportConfig?.entryType ?? "constant") === "constant"
-									}, " 常量（始终注入） ", 8, _hoisted_76), createBaseVNode("option", {
+									}, " 常量（始终注入） ", 8, _hoisted_76$1), createBaseVNode("option", {
 										value: "keyword",
 										selected: table.exportConfig?.entryType === "keyword"
 									}, " 关键词（召回触发） ", 8, _hoisted_77)], 40, _hoisted_75$1)]),
@@ -49745,6 +50263,7 @@ var useDebugStore = defineStore("cn-debug", () => {
 	const debugMode = /* @__PURE__ */ ref(false);
 	const expandedTraceId = /* @__PURE__ */ ref(null);
 	const activePanel = /* @__PURE__ */ ref("logs");
+	const worldbookVisible = /* @__PURE__ */ ref(false);
 	let unsubscribe = null;
 	const tagOptions = computed(() => {
 		const tags = new Set(logs.value.map((l) => l.tag));
@@ -49773,10 +50292,8 @@ var useDebugStore = defineStore("cn-debug", () => {
 		return getAllPromptTraces().find((t) => t.id === traceId) ?? null;
 	});
 	const worldbookStatus = /* @__PURE__ */ ref({
-		cnName: "",
-		cnExists: false,
-		staleCount: 0,
-		totalBooks: 0
+		totalBooks: 0,
+		runtimeEntries: 0
 	});
 	const tableStatus = /* @__PURE__ */ ref({
 		tableCount: 0,
@@ -49805,14 +50322,10 @@ var useDebugStore = defineStore("cn-debug", () => {
 	function refresh() {
 		logs.value = getAllLogs();
 		chatActive.value = session.isChatActive();
-		const wb = session.worldbook;
-		const cnName = buildBookName(session.getChatToken());
-		const all = wb.listWorldbookNames();
+		const all = session.worldbook.listWorldbookNames();
 		worldbookStatus.value = {
-			cnName,
-			cnExists: all.includes(cnName),
-			staleCount: all.filter((n) => n.startsWith("CN_Data_") && n !== cnName).length,
-			totalBooks: all.length
+			totalBooks: all.length,
+			runtimeEntries: getRuntimeWorldbookController().getEntries().length
 		};
 		const tables = session.listTables();
 		let chronicleCount = 0;
@@ -49868,20 +50381,41 @@ var useDebugStore = defineStore("cn-debug", () => {
 		a.click();
 		URL.revokeObjectURL(url);
 	}
-	async function forceCleanupBooks() {
+	async function exportDebugWorldbook() {
+		const entries = await getRuntimeWorldbookController().build(session);
+		const entryMap = {};
+		for (const e of entries) entryMap[e.uid] = e;
+		await session.worldbook.saveWorldbook(CN_DEBUG_BOOK_NAME, entryMap);
+	}
+	async function toggleWorldbookVisible() {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false;
+			try {
+				await session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME);
+				pushLog("info", "debug", "已关闭世界书显形，删除临时世界书");
+			} catch (e) {
+				pushLog("warn", "debug", `删除显形世界书失败: ${e instanceof Error ? e.message : String(e)}`);
+			}
+			return;
+		}
+		worldbookVisible.value = true;
 		try {
-			await session.runWrite(() => cleanupStaleBooks(session));
-			pushLog("warn", "debug", "已执行强制清理世界书");
+			await exportDebugWorldbook();
+			pushLog("info", "debug", "已导出世界书显形");
+			toast.info("已导出世界书到酒馆，可在世界书列表中查看");
 		} catch (e) {
-			pushLog("error", "debug", `强制清理失败: ${e instanceof Error ? e.message : String(e)}`);
+			worldbookVisible.value = false;
+			pushLog("error", "debug", `导出世界书失败: ${e instanceof Error ? e.message : String(e)}`);
+			toast.error(`导出世界书失败: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 	async function forceSyncBooks() {
 		try {
-			await session.runWrite(() => syncToWorldbook(session));
-			pushLog("warn", "debug", "已执行强制同步世界书");
+			const count = await refreshRuntimeWorldbook(session);
+			if (worldbookVisible.value) await exportDebugWorldbook();
+			pushLog("warn", "debug", `已执行强制刷新运行时世界书，条目数 ${count}`);
 		} catch (e) {
-			pushLog("error", "debug", `强制同步失败: ${e instanceof Error ? e.message : String(e)}`);
+			pushLog("error", "debug", `强制刷新失败: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 	async function resetChatData() {
@@ -49907,6 +50441,21 @@ var useDebugStore = defineStore("cn-debug", () => {
 	function toggleLogExpand(traceId) {
 		expandedTraceId.value = expandedTraceId.value === traceId ? null : traceId;
 	}
+	async function onWorldInfoSaved() {
+		try {
+			await session.worldbook.refreshWorldInfoList();
+		} catch {
+			return;
+		}
+		refresh();
+	}
+	function onChatChanged() {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false;
+			session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => void 0);
+		}
+		refresh();
+	}
 	onMounted(() => {
 		debugMode.value = isDebugMode();
 		levelFilter.value = debugMode.value ? "debug" : "warn";
@@ -49918,10 +50467,14 @@ var useDebugStore = defineStore("cn-debug", () => {
 			}
 			refresh();
 		});
+		session.event.on(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved);
+		session.event.on(EVENT_CHAT_CHANGED, onChatChanged);
 	});
 	onBeforeUnmount(() => {
 		unsubscribe?.();
 		unsubscribe = null;
+		session.event.off(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved);
+		session.event.off(EVENT_CHAT_CHANGED, onChatChanged);
 	});
 	return {
 		logs,
@@ -49946,11 +50499,12 @@ var useDebugStore = defineStore("cn-debug", () => {
 		expandedTraceId,
 		expandedTrace,
 		activePanel,
+		worldbookVisible,
+		toggleWorldbookVisible,
 		refresh,
 		setPaused,
 		clearAll,
 		exportLogs,
-		forceCleanupBooks,
 		forceSyncBooks,
 		resetChatData,
 		toggleDebugMode,
@@ -50010,42 +50564,43 @@ var _hoisted_30$1 = { class: "cn-card__body" };
 var _hoisted_31$1 = { class: "debug-status-item" };
 var _hoisted_32$1 = { class: "debug-status-item__value" };
 var _hoisted_33$1 = { class: "debug-status-item" };
-var _hoisted_34$1 = { class: "debug-status-item" };
+var _hoisted_34$1 = { class: "debug-status-item__value" };
 var _hoisted_35$1 = { class: "debug-status-item" };
-var _hoisted_36$1 = { class: "debug-status-item__value" };
-var _hoisted_37$1 = { class: "debug-status-actions" };
-var _hoisted_38$1 = { class: "cn-card" };
-var _hoisted_39$1 = { class: "cn-card__body" };
-var _hoisted_40$1 = { class: "debug-status-item" };
-var _hoisted_41$1 = { class: "debug-status-item__value" };
-var _hoisted_42$1 = { class: "debug-status-item" };
-var _hoisted_43$1 = { class: "debug-status-item__value" };
-var _hoisted_44$1 = {
+var _hoisted_36$1 = { class: "cn-switch" };
+var _hoisted_37$1 = ["checked"];
+var _hoisted_38$1 = { class: "debug-status-actions" };
+var _hoisted_39$1 = { class: "cn-card" };
+var _hoisted_40$1 = { class: "cn-card__body" };
+var _hoisted_41$1 = { class: "debug-status-item" };
+var _hoisted_42$1 = { class: "debug-status-item__value" };
+var _hoisted_43$1 = { class: "debug-status-item" };
+var _hoisted_44$1 = { class: "debug-status-item__value" };
+var _hoisted_45$1 = {
 	key: 1,
 	class: "debug-status-empty"
 };
-var _hoisted_45$1 = { class: "cn-card" };
-var _hoisted_46$1 = { class: "cn-card__body" };
-var _hoisted_47$1 = { class: "debug-status-item" };
-var _hoisted_48$1 = { class: "debug-status-item__value" };
-var _hoisted_49$1 = { class: "debug-status-item" };
-var _hoisted_50$1 = { class: "debug-status-item__value" };
-var _hoisted_51$1 = { class: "debug-status-item" };
-var _hoisted_52$1 = { class: "debug-status-item__value" };
-var _hoisted_53$1 = { class: "debug-status-actions" };
-var _hoisted_54$1 = ["value"];
+var _hoisted_46$1 = { class: "cn-card" };
+var _hoisted_47$1 = { class: "cn-card__body" };
+var _hoisted_48$1 = { class: "debug-status-item" };
+var _hoisted_49$1 = { class: "debug-status-item__value" };
+var _hoisted_50$1 = { class: "debug-status-item" };
+var _hoisted_51$1 = { class: "debug-status-item__value" };
+var _hoisted_52$1 = { class: "debug-status-item" };
+var _hoisted_53$1 = { class: "debug-status-item__value" };
+var _hoisted_54$1 = { class: "debug-status-actions" };
 var _hoisted_55$1 = ["value"];
-var _hoisted_56$1 = {
+var _hoisted_56$1 = ["value"];
+var _hoisted_57$1 = {
 	key: 1,
 	class: "debug-status-empty"
 };
-var _hoisted_57$1 = { class: "cn-card" };
-var _hoisted_58$1 = { class: "cn-card__body" };
-var _hoisted_59$1 = { class: "debug-status-item" };
+var _hoisted_58$1 = { class: "cn-card" };
+var _hoisted_59$1 = { class: "cn-card__body" };
 var _hoisted_60$1 = { class: "debug-status-item" };
 var _hoisted_61$1 = { class: "debug-status-item" };
 var _hoisted_62$1 = { class: "debug-status-item" };
 var _hoisted_63$1 = { class: "debug-status-item" };
+var _hoisted_64$1 = { class: "debug-status-item" };
 //#endregion
 //#region src/ui/pages/Debug.vue
 var Debug_default = /* @__PURE__ */ defineComponent({
@@ -50226,25 +50781,29 @@ var Debug_default = /* @__PURE__ */ defineComponent({
 					}), 128))], 512)
 				])) : createCommentVNode("", true),
 				unref(store).activePanel === "status" ? (openBlock(), createElementBlock("div", _hoisted_27$1, [createBaseVNode("div", _hoisted_28$1, [
-					createBaseVNode("div", _hoisted_29$1, [_cache[28] || (_cache[28] = createBaseVNode("div", { class: "cn-card__head" }, "世界书", -1)), createBaseVNode("div", _hoisted_30$1, [
-						createBaseVNode("div", _hoisted_31$1, [_cache[22] || (_cache[22] = createBaseVNode("span", { class: "debug-status-item__label" }, "当前世界书", -1)), createBaseVNode("span", _hoisted_32$1, toDisplayString(unref(store).worldbookStatus.cnName), 1)]),
-						createBaseVNode("div", _hoisted_33$1, [_cache[23] || (_cache[23] = createBaseVNode("span", { class: "debug-status-item__label" }, "是否存在", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).worldbookStatus.cnExists ? "debug-ok" : "debug-err"]) }, toDisplayString(unref(store).worldbookStatus.cnExists ? "是" : "否"), 3)]),
-						createBaseVNode("div", _hoisted_34$1, [_cache[24] || (_cache[24] = createBaseVNode("span", { class: "debug-status-item__label" }, "残留旧书", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).worldbookStatus.staleCount > 0 ? "debug-err" : "debug-ok"]) }, toDisplayString(unref(store).worldbookStatus.staleCount) + " 本 ", 3)]),
-						createBaseVNode("div", _hoisted_35$1, [_cache[25] || (_cache[25] = createBaseVNode("span", { class: "debug-status-item__label" }, "世界书总数", -1)), createBaseVNode("span", _hoisted_36$1, toDisplayString(unref(store).worldbookStatus.totalBooks), 1)]),
-						createBaseVNode("div", _hoisted_37$1, [createBaseVNode("button", {
-							class: "cn-btn cn-btn--sm",
-							onClick: _cache[11] || (_cache[11] = (...args) => unref(store).forceCleanupBooks && unref(store).forceCleanupBooks(...args))
-						}, [..._cache[26] || (_cache[26] = [createBaseVNode("i", { class: "fa-solid fa-broom" }, null, -1), createTextVNode(" 强制清理 ", -1)])]), createBaseVNode("button", {
+					createBaseVNode("div", _hoisted_29$1, [_cache[27] || (_cache[27] = createBaseVNode("div", { class: "cn-card__head" }, "世界书", -1)), createBaseVNode("div", _hoisted_30$1, [
+						createBaseVNode("div", _hoisted_31$1, [_cache[22] || (_cache[22] = createBaseVNode("span", { class: "debug-status-item__label" }, "运行时条目数", -1)), createBaseVNode("span", _hoisted_32$1, toDisplayString(unref(store).worldbookStatus.runtimeEntries), 1)]),
+						createBaseVNode("div", _hoisted_33$1, [_cache[23] || (_cache[23] = createBaseVNode("span", { class: "debug-status-item__label" }, "世界书总数", -1)), createBaseVNode("span", _hoisted_34$1, toDisplayString(unref(store).worldbookStatus.totalBooks), 1)]),
+						createBaseVNode("div", _hoisted_35$1, [createBaseVNode("label", _hoisted_36$1, [
+							createBaseVNode("input", {
+								type: "checkbox",
+								checked: unref(store).worldbookVisible,
+								onChange: _cache[11] || (_cache[11] = (...args) => unref(store).toggleWorldbookVisible && unref(store).toggleWorldbookVisible(...args))
+							}, null, 40, _hoisted_37$1),
+							_cache[24] || (_cache[24] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1)),
+							_cache[25] || (_cache[25] = createBaseVNode("span", null, "世界书显形（Debug）", -1))
+						])]),
+						createBaseVNode("div", _hoisted_38$1, [createBaseVNode("button", {
 							class: "cn-btn cn-btn--sm",
 							onClick: _cache[12] || (_cache[12] = (...args) => unref(store).forceSyncBooks && unref(store).forceSyncBooks(...args))
-						}, [..._cache[27] || (_cache[27] = [createBaseVNode("i", { class: "fa-solid fa-rotate" }, null, -1), createTextVNode(" 强制同步 ", -1)])])])
+						}, [..._cache[26] || (_cache[26] = [createBaseVNode("i", { class: "fa-solid fa-rotate" }, null, -1), createTextVNode(" 强制刷新 ", -1)])])])
 					])]),
-					createBaseVNode("div", _hoisted_38$1, [_cache[31] || (_cache[31] = createBaseVNode("div", { class: "cn-card__head" }, "数据库", -1)), createBaseVNode("div", _hoisted_39$1, [unref(store).chatActive ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [createBaseVNode("div", _hoisted_40$1, [_cache[29] || (_cache[29] = createBaseVNode("span", { class: "debug-status-item__label" }, "数据表数", -1)), createBaseVNode("span", _hoisted_41$1, toDisplayString(unref(store).tableStatus.tableCount), 1)]), createBaseVNode("div", _hoisted_42$1, [_cache[30] || (_cache[30] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要条数", -1)), createBaseVNode("span", _hoisted_43$1, toDisplayString(unref(store).tableStatus.chronicleCount), 1)])], 64)) : (openBlock(), createElementBlock("div", _hoisted_44$1, "未载入聊天"))])]),
-					createBaseVNode("div", _hoisted_45$1, [_cache[37] || (_cache[37] = createBaseVNode("div", { class: "cn-card__head" }, "快照", -1)), createBaseVNode("div", _hoisted_46$1, [unref(store).chatActive ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-						createBaseVNode("div", _hoisted_47$1, [_cache[32] || (_cache[32] = createBaseVNode("span", { class: "debug-status-item__label" }, "可用快照数", -1)), createBaseVNode("span", _hoisted_48$1, toDisplayString(unref(store).snapshotStatus.snapshotCount), 1)]),
-						createBaseVNode("div", _hoisted_49$1, [_cache[33] || (_cache[33] = createBaseVNode("span", { class: "debug-status-item__label" }, "当前快照位置", -1)), createBaseVNode("span", _hoisted_50$1, toDisplayString(unref(store).snapshotStatus.snapshotIndex != null ? `第 ${unref(store).snapshotStatus.snapshotIndex + 1} 楼` : "无"), 1)]),
-						createBaseVNode("div", _hoisted_51$1, [_cache[34] || (_cache[34] = createBaseVNode("span", { class: "debug-status-item__label" }, "最近 AI 楼", -1)), createBaseVNode("span", _hoisted_52$1, toDisplayString(unref(store).snapshotStatus.lastAiIndex != null ? `第 ${unref(store).snapshotStatus.lastAiIndex + 1} 楼` : "无"), 1)]),
-						createBaseVNode("div", _hoisted_53$1, [
+					createBaseVNode("div", _hoisted_39$1, [_cache[30] || (_cache[30] = createBaseVNode("div", { class: "cn-card__head" }, "数据库", -1)), createBaseVNode("div", _hoisted_40$1, [unref(store).chatActive ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [createBaseVNode("div", _hoisted_41$1, [_cache[28] || (_cache[28] = createBaseVNode("span", { class: "debug-status-item__label" }, "数据表数", -1)), createBaseVNode("span", _hoisted_42$1, toDisplayString(unref(store).tableStatus.tableCount), 1)]), createBaseVNode("div", _hoisted_43$1, [_cache[29] || (_cache[29] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要条数", -1)), createBaseVNode("span", _hoisted_44$1, toDisplayString(unref(store).tableStatus.chronicleCount), 1)])], 64)) : (openBlock(), createElementBlock("div", _hoisted_45$1, "未载入聊天"))])]),
+					createBaseVNode("div", _hoisted_46$1, [_cache[36] || (_cache[36] = createBaseVNode("div", { class: "cn-card__head" }, "快照", -1)), createBaseVNode("div", _hoisted_47$1, [unref(store).chatActive ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+						createBaseVNode("div", _hoisted_48$1, [_cache[31] || (_cache[31] = createBaseVNode("span", { class: "debug-status-item__label" }, "可用快照数", -1)), createBaseVNode("span", _hoisted_49$1, toDisplayString(unref(store).snapshotStatus.snapshotCount), 1)]),
+						createBaseVNode("div", _hoisted_50$1, [_cache[32] || (_cache[32] = createBaseVNode("span", { class: "debug-status-item__label" }, "当前快照位置", -1)), createBaseVNode("span", _hoisted_51$1, toDisplayString(unref(store).snapshotStatus.snapshotIndex != null ? `第 ${unref(store).snapshotStatus.snapshotIndex + 1} 楼` : "无"), 1)]),
+						createBaseVNode("div", _hoisted_52$1, [_cache[33] || (_cache[33] = createBaseVNode("span", { class: "debug-status-item__label" }, "最近 AI 楼", -1)), createBaseVNode("span", _hoisted_53$1, toDisplayString(unref(store).snapshotStatus.lastAiIndex != null ? `第 ${unref(store).snapshotStatus.lastAiIndex + 1} 楼` : "无"), 1)]),
+						createBaseVNode("div", _hoisted_54$1, [
 							createBaseVNode("select", {
 								class: "cn-select",
 								id: "cn_snapshot_pick",
@@ -50253,24 +50812,24 @@ var Debug_default = /* @__PURE__ */ defineComponent({
 								return openBlock(), createElementBlock("option", {
 									key: idx,
 									value: idx
-								}, "第 " + toDisplayString(idx + 1) + " 楼", 9, _hoisted_55$1);
-							}), 128))], 8, _hoisted_54$1),
+								}, "第 " + toDisplayString(idx + 1) + " 楼", 9, _hoisted_56$1);
+							}), 128))], 8, _hoisted_55$1),
 							createBaseVNode("button", {
 								class: "cn-btn",
 								onClick: recoverSnapshot
-							}, [..._cache[35] || (_cache[35] = [createBaseVNode("i", { class: "fa-solid fa-clock-rotate-left" }, null, -1), createTextVNode(" 恢复到此快照 ", -1)])]),
+							}, [..._cache[34] || (_cache[34] = [createBaseVNode("i", { class: "fa-solid fa-clock-rotate-left" }, null, -1), createTextVNode(" 恢复到此快照 ", -1)])]),
 							createBaseVNode("button", {
 								class: "cn-btn cn-btn--danger",
 								onClick: resetChatData
-							}, [..._cache[36] || (_cache[36] = [createBaseVNode("i", { class: "fa-solid fa-broom" }, null, -1), createTextVNode(" 彻底清空 ", -1)])])
+							}, [..._cache[35] || (_cache[35] = [createBaseVNode("i", { class: "fa-solid fa-broom" }, null, -1), createTextVNode(" 彻底清空 ", -1)])])
 						])
-					], 64)) : (openBlock(), createElementBlock("div", _hoisted_56$1, "未载入聊天"))])]),
-					createBaseVNode("div", _hoisted_57$1, [_cache[43] || (_cache[43] = createBaseVNode("div", { class: "cn-card__head" }, "功能状态", -1)), createBaseVNode("div", _hoisted_58$1, [
-						createBaseVNode("div", _hoisted_59$1, [_cache[38] || (_cache[38] = createBaseVNode("span", { class: "debug-status-item__label" }, "AI 已配置", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.hasAI ? "debug-ok" : "debug-err"]) }, toDisplayString(unref(store).configStatus.hasAI ? "是" : "否"), 3)]),
-						createBaseVNode("div", _hoisted_60$1, [_cache[39] || (_cache[39] = createBaseVNode("span", { class: "debug-status-item__label" }, "自动填表", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.autoFill ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.autoFill ? "开" : "关"), 3)]),
-						createBaseVNode("div", _hoisted_61$1, [_cache[40] || (_cache[40] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要召回", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.recallEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.recallEnabled ? "开" : "关"), 3)]),
-						createBaseVNode("div", _hoisted_62$1, [_cache[41] || (_cache[41] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要生成", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.chronicleGenEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.chronicleGenEnabled ? "开" : "关"), 3)]),
-						createBaseVNode("div", _hoisted_63$1, [_cache[42] || (_cache[42] = createBaseVNode("span", { class: "debug-status-item__label" }, "向量检索", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.vectorEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.vectorEnabled ? "开" : "关"), 3)])
+					], 64)) : (openBlock(), createElementBlock("div", _hoisted_57$1, "未载入聊天"))])]),
+					createBaseVNode("div", _hoisted_58$1, [_cache[42] || (_cache[42] = createBaseVNode("div", { class: "cn-card__head" }, "功能状态", -1)), createBaseVNode("div", _hoisted_59$1, [
+						createBaseVNode("div", _hoisted_60$1, [_cache[37] || (_cache[37] = createBaseVNode("span", { class: "debug-status-item__label" }, "AI 已配置", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.hasAI ? "debug-ok" : "debug-err"]) }, toDisplayString(unref(store).configStatus.hasAI ? "是" : "否"), 3)]),
+						createBaseVNode("div", _hoisted_61$1, [_cache[38] || (_cache[38] = createBaseVNode("span", { class: "debug-status-item__label" }, "自动填表", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.autoFill ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.autoFill ? "开" : "关"), 3)]),
+						createBaseVNode("div", _hoisted_62$1, [_cache[39] || (_cache[39] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要召回", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.recallEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.recallEnabled ? "开" : "关"), 3)]),
+						createBaseVNode("div", _hoisted_63$1, [_cache[40] || (_cache[40] = createBaseVNode("span", { class: "debug-status-item__label" }, "纪要生成", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.chronicleGenEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.chronicleGenEnabled ? "开" : "关"), 3)]),
+						createBaseVNode("div", _hoisted_64$1, [_cache[41] || (_cache[41] = createBaseVNode("span", { class: "debug-status-item__label" }, "向量检索", -1)), createBaseVNode("span", { class: normalizeClass(["debug-status-item__value", unref(store).configStatus.vectorEnabled ? "debug-ok" : ""]) }, toDisplayString(unref(store).configStatus.vectorEnabled ? "开" : "关"), 3)])
 					])])
 				])])) : createCommentVNode("", true)
 			]);
@@ -50336,48 +50895,49 @@ var _hoisted_48 = { class: "strategy-row" };
 var _hoisted_49 = { class: "strategy-row" };
 var _hoisted_50 = { class: "strategy-row" };
 var _hoisted_51 = { class: "strategy-row" };
-var _hoisted_52 = { class: "cn-card strategy-section" };
-var _hoisted_53 = { class: "strategy-rows" };
-var _hoisted_54 = { class: "strategy-row" };
-var _hoisted_55 = { class: "strategy-row__text" };
-var _hoisted_56 = { class: "strategy-row__desc" };
-var _hoisted_57 = ["value"];
-var _hoisted_58 = { class: "strategy-row" };
-var _hoisted_59 = { class: "strategy-row__text" };
-var _hoisted_60 = { class: "strategy-row__desc" };
-var _hoisted_61 = ["value"];
-var _hoisted_62 = {
+var _hoisted_52 = { class: "strategy-row" };
+var _hoisted_53 = { class: "cn-card strategy-section" };
+var _hoisted_54 = { class: "strategy-rows" };
+var _hoisted_55 = { class: "strategy-row" };
+var _hoisted_56 = { class: "strategy-row__text" };
+var _hoisted_57 = { class: "strategy-row__desc" };
+var _hoisted_58 = ["value"];
+var _hoisted_59 = { class: "strategy-row" };
+var _hoisted_60 = { class: "strategy-row__text" };
+var _hoisted_61 = { class: "strategy-row__desc" };
+var _hoisted_62 = ["value"];
+var _hoisted_63 = {
 	key: 2,
 	class: "cn-card strategy-section"
 };
-var _hoisted_63 = { class: "strategy-rows" };
-var _hoisted_64 = { class: "strategy-row" };
-var _hoisted_65 = {
+var _hoisted_64 = { class: "strategy-rows" };
+var _hoisted_65 = { class: "strategy-row" };
+var _hoisted_66 = {
 	key: 0,
 	class: "strategy-warn"
 };
-var _hoisted_66 = {
+var _hoisted_67 = {
 	key: 1,
 	class: "strategy-warn"
 };
-var _hoisted_67 = {
-	key: 2,
-	class: "strategy-row"
-};
 var _hoisted_68 = {
-	key: 3,
+	key: 2,
 	class: "strategy-row"
 };
 var _hoisted_69 = {
 	key: 3,
+	class: "strategy-row"
+};
+var _hoisted_70 = {
+	key: 3,
 	class: "cn-card strategy-section"
 };
-var _hoisted_70 = { class: "strategy-rows" };
-var _hoisted_71 = { class: "strategy-row" };
-var _hoisted_72 = ["value"];
-var _hoisted_73 = { class: "strategy-row" };
+var _hoisted_71 = { class: "strategy-rows" };
+var _hoisted_72 = { class: "strategy-row" };
+var _hoisted_73 = ["value"];
 var _hoisted_74 = { class: "strategy-row" };
 var _hoisted_75 = { class: "strategy-row" };
+var _hoisted_76 = { class: "strategy-row" };
 //#endregion
 //#region src/ui/pages/Strategy.vue
 var Strategy_default = /* @__PURE__ */ defineComponent({
@@ -50548,27 +51108,27 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 				modelValue: activeTabValue.value,
 				"onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => activeTabValue.value = $event)
 			}, null, 8, ["modelValue"])]), createBaseVNode("div", _hoisted_3, [activeTab.value === "fill" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-				createBaseVNode("section", _hoisted_4, [_cache[66] || (_cache[66] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "自动化")], -1)), createBaseVNode("div", _hoisted_5, [
-					createBaseVNode("div", _hoisted_6, [_cache[60] || (_cache[60] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "自动填表"), createBaseVNode("span", { class: "strategy-row__desc" }, "选择触发时机。关闭=不自动填；AI生成后=生成完立即填本轮；输入发送后=下次发送时填上一轮（已定型，可先 review/编辑）。")], -1)), createVNode(CNTabs_default, {
+				createBaseVNode("section", _hoisted_4, [_cache[68] || (_cache[68] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "自动化")], -1)), createBaseVNode("div", _hoisted_5, [
+					createBaseVNode("div", _hoisted_6, [_cache[62] || (_cache[62] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "自动填表"), createBaseVNode("span", { class: "strategy-row__desc" }, "选择触发时机。关闭=不自动填；AI生成后=生成完立即填本轮；输入发送后=发送时先更新表格与纪要（包含刚发送的内容），更新完成后 AI 才回复。")], -1)), createVNode(CNTabs_default, {
 						level: "l2",
 						items: autoFillTabs,
 						modelValue: autoFillValue.value,
 						"onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => autoFillValue.value = $event)
 					}, null, 8, ["modelValue"])]),
 					createVNode(Transition, { name: "cn-fold" }, {
-						default: withCtx(() => [cfg.value.tableFill.autoFillTrigger === "after-ai" ? (openBlock(), createElementBlock("div", _hoisted_7, [_cache[62] || (_cache[62] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "重新生成时自动填表"), createBaseVNode("span", { class: "strategy-row__desc" }, "重新生成/swipe 产生新回复后是否自动填表。关闭则需手动填表。")], -1)), createBaseVNode("label", _hoisted_8, [withDirectives(createBaseVNode("input", {
+						default: withCtx(() => [cfg.value.tableFill.autoFillTrigger === "after-ai" ? (openBlock(), createElementBlock("div", _hoisted_7, [_cache[64] || (_cache[64] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "重新生成时自动填表"), createBaseVNode("span", { class: "strategy-row__desc" }, "重新生成/swipe 产生新回复后是否自动填表。关闭则需手动填表。")], -1)), createBaseVNode("label", _hoisted_8, [withDirectives(createBaseVNode("input", {
 							type: "checkbox",
 							"onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => cfg.value.tableFill.regenerateFill = $event),
 							onChange: saveCfg
-						}, null, 544), [[vModelCheckbox, cfg.value.tableFill.regenerateFill]]), _cache[61] || (_cache[61] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])])) : createCommentVNode("", true)]),
+						}, null, 544), [[vModelCheckbox, cfg.value.tableFill.regenerateFill]]), _cache[63] || (_cache[63] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])])) : createCommentVNode("", true)]),
 						_: 1
 					}),
-					createBaseVNode("div", _hoisted_9, [_cache[64] || (_cache[64] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "手动中止时仍触发"), createBaseVNode("span", { class: "strategy-row__desc" }, "用户手动中断 AI 生成时是否仍进行纪要总结与表格更新。关闭则手动中止时本轮一并跳过（默认）。")], -1)), createBaseVNode("label", _hoisted_10, [withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_9, [_cache[66] || (_cache[66] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "手动中止时仍触发"), createBaseVNode("span", { class: "strategy-row__desc" }, "用户手动中断 AI 生成时是否仍进行纪要总结与表格更新。关闭则手动中止时本轮一并跳过（默认）。")], -1)), createBaseVNode("label", _hoisted_10, [withDirectives(createBaseVNode("input", {
 						type: "checkbox",
 						"onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => cfg.value.pending.summarizeOnManualAbort = $event),
 						onChange: _cache[4] || (_cache[4] = ($event) => saveBoolean())
-					}, null, 544), [[vModelCheckbox, cfg.value.pending.summarizeOnManualAbort]]), _cache[63] || (_cache[63] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
-					createBaseVNode("div", _hoisted_11, [_cache[65] || (_cache[65] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最小回复字数"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 回复少于该字数时跳过本轮纪要总结与表格更新。0=不限制。默认 100。")], -1)), withDirectives(createBaseVNode("input", {
+					}, null, 544), [[vModelCheckbox, cfg.value.pending.summarizeOnManualAbort]]), _cache[65] || (_cache[65] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
+					createBaseVNode("div", _hoisted_11, [_cache[67] || (_cache[67] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最小回复字数"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 回复少于该字数时跳过本轮纪要总结与表格更新。0=不限制。默认 100。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50583,8 +51143,8 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						{ number: true }
 					]])])
 				])]),
-				createBaseVNode("section", _hoisted_12, [_cache[72] || (_cache[72] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "触发与批量（表格更新参数）")], -1)), createBaseVNode("div", _hoisted_13, [
-					createBaseVNode("div", _hoisted_14, [_cache[67] || (_cache[67] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "更新频率"), createBaseVNode("span", { class: "strategy-row__desc" }, "积累 N 条新 AI 回复后触发一次填表（仅「AI生成后」模式生效）。1=每条都触发。")], -1)), withDirectives(createBaseVNode("input", {
+				createBaseVNode("section", _hoisted_12, [_cache[74] || (_cache[74] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "触发与批量（表格更新参数）")], -1)), createBaseVNode("div", _hoisted_13, [
+					createBaseVNode("div", _hoisted_14, [_cache[69] || (_cache[69] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "更新频率"), createBaseVNode("span", { class: "strategy-row__desc" }, "积累 N 条新 AI 回复后触发一次填表（仅「AI生成后」模式生效）。1=每条都触发。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
@@ -50599,7 +51159,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_16, [_cache[68] || (_cache[68] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 填表往回看最近 N 条 AI 回复。0=不传上下文。越大越全但 token 消耗越多。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_16, [_cache[70] || (_cache[70] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 填表往回看最近 N 条 AI 回复。0=不传上下文。越大越全但 token 消耗越多。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50613,7 +51173,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_17, [_cache[69] || (_cache[69] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "批处理大小"), createBaseVNode("span", { class: "strategy-row__desc" }, "待处理消息过多时分多少条一组喂给 AI。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_17, [_cache[71] || (_cache[71] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "批处理大小"), createBaseVNode("span", { class: "strategy-row__desc" }, "待处理消息过多时分多少条一组喂给 AI。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
@@ -50627,7 +51187,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_18, [_cache[70] || (_cache[70] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "跳过楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "忽略最近 N 条 AI 回复不参与填表。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_18, [_cache[72] || (_cache[72] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "跳过楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "忽略最近 N 条 AI 回复不参与填表。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50641,7 +51201,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_19, [_cache[71] || (_cache[71] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大重试"), createBaseVNode("span", { class: "strategy-row__desc" }, "填表 SQL 执行失败后最多重试几次。0=不重试。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_19, [_cache[73] || (_cache[73] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大重试"), createBaseVNode("span", { class: "strategy-row__desc" }, "填表 SQL 执行失败后最多重试几次。0=不重试。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50656,43 +51216,43 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						{ number: true }
 					]])])
 				])]),
-				createBaseVNode("section", _hoisted_20, [_cache[75] || (_cache[75] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "模型")], -1)), createBaseVNode("div", _hoisted_21, [createBaseVNode("div", _hoisted_22, [createBaseVNode("div", _hoisted_23, [_cache[73] || (_cache[73] = createBaseVNode("span", { class: "strategy-row__label" }, "表格更新预设", -1)), createBaseVNode("span", _hoisted_24, "表格填表用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.tableFillPresetId)), 1)]), withDirectives(createBaseVNode("select", {
+				createBaseVNode("section", _hoisted_20, [_cache[77] || (_cache[77] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "模型")], -1)), createBaseVNode("div", _hoisted_21, [createBaseVNode("div", _hoisted_22, [createBaseVNode("div", _hoisted_23, [_cache[75] || (_cache[75] = createBaseVNode("span", { class: "strategy-row__label" }, "表格更新预设", -1)), createBaseVNode("span", _hoisted_24, "表格填表用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.tableFillPresetId)), 1)]), withDirectives(createBaseVNode("select", {
 					class: "cn-select strategy-select",
 					"onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => cfg.value.tableFillPresetId = $event),
 					onChange: saveCfg
-				}, [_cache[74] || (_cache[74] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
+				}, [_cache[76] || (_cache[76] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
 					return openBlock(), createElementBlock("option", {
 						key: p.id,
 						value: p.id
 					}, toDisplayString(p.name), 9, _hoisted_25);
 				}), 128))], 544), [[vModelSelect, cfg.value.tableFillPresetId]])])])])
 			], 64)) : activeTab.value === "recall" ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-				createBaseVNode("section", _hoisted_26, [_cache[84] || (_cache[84] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "自动化")], -1)), createBaseVNode("div", _hoisted_27, [
-					createBaseVNode("div", _hoisted_28, [_cache[76] || (_cache[76] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "自动生成纪要"), createBaseVNode("span", { class: "strategy-row__desc" }, "选择触发时机。关闭=不自动生成；AI生成后=生成完立即生成纪要；输入发送后=下次发送时生成上一轮纪要。")], -1)), createVNode(CNTabs_default, {
+				createBaseVNode("section", _hoisted_26, [_cache[86] || (_cache[86] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "自动化")], -1)), createBaseVNode("div", _hoisted_27, [
+					createBaseVNode("div", _hoisted_28, [_cache[78] || (_cache[78] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "自动生成纪要"), createBaseVNode("span", { class: "strategy-row__desc" }, "选择触发时机。关闭=不自动生成；AI生成后=生成完立即生成纪要；输入发送后=发送时先生成纪要（包含刚发送的内容），完成后 AI 才回复。")], -1)), createVNode(CNTabs_default, {
 						level: "l2",
 						items: autoFillTabs,
 						modelValue: chronicleAutoFillValue.value,
 						"onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => chronicleAutoFillValue.value = $event)
 					}, null, 8, ["modelValue"])]),
 					createVNode(Transition, { name: "cn-fold" }, {
-						default: withCtx(() => [cfg.value.chronicleFill.autoFillTrigger === "after-ai" ? (openBlock(), createElementBlock("div", _hoisted_29, [_cache[78] || (_cache[78] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "重新生成时自动生成纪要"), createBaseVNode("span", { class: "strategy-row__desc" }, "重新生成/swipe 产生新回复后是否自动生成纪要。关闭则需手动生成。")], -1)), createBaseVNode("label", _hoisted_30, [withDirectives(createBaseVNode("input", {
+						default: withCtx(() => [cfg.value.chronicleFill.autoFillTrigger === "after-ai" ? (openBlock(), createElementBlock("div", _hoisted_29, [_cache[80] || (_cache[80] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "重新生成时自动生成纪要"), createBaseVNode("span", { class: "strategy-row__desc" }, "重新生成/swipe 产生新回复后是否自动生成纪要。关闭则需手动生成。")], -1)), createBaseVNode("label", _hoisted_30, [withDirectives(createBaseVNode("input", {
 							type: "checkbox",
 							"onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => cfg.value.chronicleFill.regenerateFill = $event),
 							onChange: saveCfg
-						}, null, 544), [[vModelCheckbox, cfg.value.chronicleFill.regenerateFill]]), _cache[77] || (_cache[77] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])])) : createCommentVNode("", true)]),
+						}, null, 544), [[vModelCheckbox, cfg.value.chronicleFill.regenerateFill]]), _cache[79] || (_cache[79] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])])) : createCommentVNode("", true)]),
 						_: 1
 					}),
-					createBaseVNode("div", _hoisted_31, [_cache[80] || (_cache[80] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "纪要召回"), createBaseVNode("span", { class: "strategy-row__desc" }, "发消息时 AI 筛选相关历史纪要，关键词注入激活世界书条目。")], -1)), createBaseVNode("label", _hoisted_32, [withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_31, [_cache[82] || (_cache[82] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "纪要召回"), createBaseVNode("span", { class: "strategy-row__desc" }, "发消息时 AI 筛选相关历史纪要，关键词注入激活世界书条目。")], -1)), createBaseVNode("label", _hoisted_32, [withDirectives(createBaseVNode("input", {
 						type: "checkbox",
 						"onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => cfg.value.recallEnabled = $event),
 						onChange: onRecallChange
-					}, null, 544), [[vModelCheckbox, cfg.value.recallEnabled]]), _cache[79] || (_cache[79] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
-					createBaseVNode("div", _hoisted_33, [_cache[82] || (_cache[82] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "手动中止时仍触发"), createBaseVNode("span", { class: "strategy-row__desc" }, "与表格更新共用。用户手动中断 AI 生成时是否仍生成纪要/更新表格。")], -1)), createBaseVNode("label", _hoisted_34, [withDirectives(createBaseVNode("input", {
+					}, null, 544), [[vModelCheckbox, cfg.value.recallEnabled]]), _cache[81] || (_cache[81] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
+					createBaseVNode("div", _hoisted_33, [_cache[84] || (_cache[84] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "手动中止时仍触发"), createBaseVNode("span", { class: "strategy-row__desc" }, "与表格更新共用。用户手动中断 AI 生成时是否仍生成纪要/更新表格。")], -1)), createBaseVNode("label", _hoisted_34, [withDirectives(createBaseVNode("input", {
 						type: "checkbox",
 						"onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => cfg.value.pending.summarizeOnManualAbort = $event),
 						onChange: _cache[22] || (_cache[22] = ($event) => saveBoolean())
-					}, null, 544), [[vModelCheckbox, cfg.value.pending.summarizeOnManualAbort]]), _cache[81] || (_cache[81] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
-					createBaseVNode("div", _hoisted_35, [_cache[83] || (_cache[83] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最小回复字数"), createBaseVNode("span", { class: "strategy-row__desc" }, "与表格更新共用。AI 回复少于该字数时跳过本轮。0=不限制。默认 100。")], -1)), withDirectives(createBaseVNode("input", {
+					}, null, 544), [[vModelCheckbox, cfg.value.pending.summarizeOnManualAbort]]), _cache[83] || (_cache[83] = createBaseVNode("span", { class: "cn-switch__track" }, null, -1))])]),
+					createBaseVNode("div", _hoisted_35, [_cache[85] || (_cache[85] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最小回复字数"), createBaseVNode("span", { class: "strategy-row__desc" }, "与表格更新共用。AI 回复少于该字数时跳过本轮。0=不限制。默认 100。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50707,8 +51267,8 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						{ number: true }
 					]])])
 				])]),
-				createBaseVNode("section", _hoisted_36, [_cache[91] || (_cache[91] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "触发与批量（纪要生成参数）")], -1)), createBaseVNode("div", _hoisted_37, [
-					createBaseVNode("div", _hoisted_38, [_cache[85] || (_cache[85] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "更新频率"), createBaseVNode("span", { class: "strategy-row__desc" }, "积累 N 条新 AI 回复后触发一次纪要生成（仅「AI生成后」模式生效）。1=每条都触发。")], -1)), withDirectives(createBaseVNode("input", {
+				createBaseVNode("section", _hoisted_36, [_cache[93] || (_cache[93] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "触发与批量（纪要生成参数）")], -1)), createBaseVNode("div", _hoisted_37, [
+					createBaseVNode("div", _hoisted_38, [_cache[87] || (_cache[87] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "更新频率"), createBaseVNode("span", { class: "strategy-row__desc" }, "积累 N 条新 AI 回复后触发一次纪要生成（仅「AI生成后」模式生效）。1=每条都触发。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
@@ -50723,7 +51283,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_40, [_cache[86] || (_cache[86] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要生成 AI 往回看最近 N 条 AI 回复。0=不传上下文。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_40, [_cache[88] || (_cache[88] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要生成 AI 往回看最近 N 条 AI 回复。0=不传上下文。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50737,7 +51297,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_41, [_cache[87] || (_cache[87] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "批处理大小"), createBaseVNode("span", { class: "strategy-row__desc" }, "待处理消息过多时分多少条一组喂给 AI。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_41, [_cache[89] || (_cache[89] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "批处理大小"), createBaseVNode("span", { class: "strategy-row__desc" }, "待处理消息过多时分多少条一组喂给 AI。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
@@ -50751,7 +51311,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_42, [_cache[88] || (_cache[88] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "跳过楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "忽略最近 N 条 AI 回复不参与纪要生成。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_42, [_cache[90] || (_cache[90] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "跳过楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "忽略最近 N 条 AI 回复不参与纪要生成。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50765,7 +51325,7 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_43, [_cache[89] || (_cache[89] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大重试"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要 SQL 执行失败后最多重试几次。0=不重试。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_43, [_cache[91] || (_cache[91] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大重试"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要 SQL 执行失败后最多重试几次。0=不重试。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
@@ -50779,14 +51339,14 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_44, [_cache[90] || (_cache[90] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "发送最新行数"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要生成提示词里附带的最近几条纪要（AI 参考既有纪要风格）。0=不带。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_44, [_cache[92] || (_cache[92] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "发送最新行数"), createBaseVNode("span", { class: "strategy-row__desc" }, "纪要生成提示词里附带的最近几条纪要（AI 参考既有纪要风格）。0=不带。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
 						max: "50",
 						step: "1",
 						"onUpdate:modelValue": _cache[35] || (_cache[35] = ($event) => cfg.value.chronicleFill.chronicleSendLatestRows = $event),
-						onBlur: _cache[36] || (_cache[36] = ($event) => saveChronicleField("chronicleSendLatestRows", 0, 50, 10))
+						onBlur: _cache[36] || (_cache[36] = ($event) => saveChronicleField("chronicleSendLatestRows", 0, 50, 0))
 					}, null, 544), [[
 						vModelText,
 						cfg.value.chronicleFill.chronicleSendLatestRows,
@@ -50794,8 +51354,8 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						{ number: true }
 					]])])
 				])]),
-				createBaseVNode("section", _hoisted_45, [_cache[97] || (_cache[97] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "召回范围")], -1)), createBaseVNode("div", _hoisted_46, [
-					createBaseVNode("div", _hoisted_47, [_cache[92] || (_cache[92] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大召回条目"), createBaseVNode("span", { class: "strategy-row__desc" }, "每次召回最多注入几条历史纪要。范围 1-50。")], -1)), withDirectives(createBaseVNode("input", {
+				createBaseVNode("section", _hoisted_45, [_cache[100] || (_cache[100] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "召回范围")], -1)), createBaseVNode("div", _hoisted_46, [
+					createBaseVNode("div", _hoisted_47, [_cache[94] || (_cache[94] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最大召回条目"), createBaseVNode("span", { class: "strategy-row__desc" }, "每次召回最多注入几条历史纪要。范围 1-50。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
@@ -50809,56 +51369,70 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_48, [_cache[93] || (_cache[93] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "召回上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "召回 AI 筛选纪要时参考的最近对话轮数。范围 1-20。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_48, [_cache[95] || (_cache[95] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "召回候选数"), createBaseVNode("span", { class: "strategy-row__desc" }, "召回预筛（向量/BM25）后 AI 从多少条候选里筛选纪要。范围 10-100。")], -1)), withDirectives(createBaseVNode("input", {
+						class: "cn-input cn-input--nospin strategy-num",
+						type: "number",
+						min: "10",
+						max: "100",
+						step: "1",
+						"onUpdate:modelValue": _cache[39] || (_cache[39] = ($event) => cfg.value.recallCandidateCount = $event),
+						onBlur: _cache[40] || (_cache[40] = ($event) => saveRecallField("recallCandidateCount", 10, 100, 50))
+					}, null, 544), [[
+						vModelText,
+						cfg.value.recallCandidateCount,
+						void 0,
+						{ number: true }
+					]])]),
+					createBaseVNode("div", _hoisted_49, [_cache[96] || (_cache[96] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "召回上下文深度"), createBaseVNode("span", { class: "strategy-row__desc" }, "召回 AI 筛选纪要时参考的最近对话轮数。范围 1-20。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "1",
 						max: "20",
 						step: "1",
-						"onUpdate:modelValue": _cache[39] || (_cache[39] = ($event) => cfg.value.recallContextDepth = $event),
-						onBlur: _cache[40] || (_cache[40] = ($event) => saveRecallField("recallContextDepth", 1, 20, 5))
+						"onUpdate:modelValue": _cache[41] || (_cache[41] = ($event) => cfg.value.recallContextDepth = $event),
+						onBlur: _cache[42] || (_cache[42] = ($event) => saveRecallField("recallContextDepth", 1, 20, 5))
 					}, null, 544), [[
 						vModelText,
 						cfg.value.recallContextDepth,
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_49, [_cache[94] || (_cache[94] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "固定注入条数"), createBaseVNode("span", { class: "strategy-row__desc" }, "每次发消息固定注入最近 N 条纪要进 AI 上下文（不经过筛）。0=不固定注入。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_50, [_cache[97] || (_cache[97] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "固定注入条数"), createBaseVNode("span", { class: "strategy-row__desc" }, "每次发消息固定注入最近 N 条纪要进 AI 上下文（不经过筛）。0=不固定注入。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
 						max: "20",
 						step: "1",
-						"onUpdate:modelValue": _cache[41] || (_cache[41] = ($event) => cfg.value.recallRecentFixedInjectCount = $event),
-						onBlur: _cache[42] || (_cache[42] = ($event) => saveRecallField("recallRecentFixedInjectCount", 0, 20, 5))
+						"onUpdate:modelValue": _cache[43] || (_cache[43] = ($event) => cfg.value.recallRecentFixedInjectCount = $event),
+						onBlur: _cache[44] || (_cache[44] = ($event) => saveRecallField("recallRecentFixedInjectCount", 0, 20, 5))
 					}, null, 544), [[
 						vModelText,
 						cfg.value.recallRecentFixedInjectCount,
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_50, [_cache[95] || (_cache[95] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最低相关分"), createBaseVNode("span", { class: "strategy-row__desc" }, "向量召回得分低于该值的纪要不进候选。范围 0-1，0=不限制。")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_51, [_cache[98] || (_cache[98] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "最低相关分"), createBaseVNode("span", { class: "strategy-row__desc" }, "向量召回得分低于该值的纪要不进候选。范围 0-1，0=不限制。")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
 						max: "1",
 						step: "0.05",
-						"onUpdate:modelValue": _cache[43] || (_cache[43] = ($event) => cfg.value.recallMinScore = $event),
-						onBlur: _cache[44] || (_cache[44] = ($event) => saveRecallFloat("recallMinScore", 0, 1, .45))
+						"onUpdate:modelValue": _cache[45] || (_cache[45] = ($event) => cfg.value.recallMinScore = $event),
+						onBlur: _cache[46] || (_cache[46] = ($event) => saveRecallFloat("recallMinScore", 0, 1, .45))
 					}, null, 544), [[
 						vModelText,
 						cfg.value.recallMinScore,
 						void 0,
 						{ number: true }
 					]])]),
-					createBaseVNode("div", _hoisted_51, [_cache[96] || (_cache[96] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "记忆消逝阈值"), createBaseVNode("span", { class: "strategy-row__desc" }, "消息距当前超过 N 层后，召回卡片不再展示纪要、keys 不再注入 AI 上下文。0=永不消逝。默认 2")], -1)), withDirectives(createBaseVNode("input", {
+					createBaseVNode("div", _hoisted_52, [_cache[99] || (_cache[99] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "记忆消逝阈值"), createBaseVNode("span", { class: "strategy-row__desc" }, "消息距当前超过 N 层后，召回卡片不再展示纪要、keys 不再注入 AI 上下文。0=永不消逝。默认 2")], -1)), withDirectives(createBaseVNode("input", {
 						class: "cn-input cn-input--nospin strategy-num",
 						type: "number",
 						min: "0",
 						max: "50",
 						step: "1",
-						"onUpdate:modelValue": _cache[45] || (_cache[45] = ($event) => cfg.value.recallFadeMinDepth = $event),
-						onBlur: _cache[46] || (_cache[46] = ($event) => saveRecallField("recallFadeMinDepth", 0, 50, 2))
+						"onUpdate:modelValue": _cache[47] || (_cache[47] = ($event) => cfg.value.recallFadeMinDepth = $event),
+						onBlur: _cache[48] || (_cache[48] = ($event) => saveRecallField("recallFadeMinDepth", 0, 50, 2))
 					}, null, 544), [[
 						vModelText,
 						cfg.value.recallFadeMinDepth,
@@ -50866,107 +51440,107 @@ var Strategy_default = /* @__PURE__ */ defineComponent({
 						{ number: true }
 					]])])
 				])]),
-				createBaseVNode("section", _hoisted_52, [_cache[102] || (_cache[102] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "模型")], -1)), createBaseVNode("div", _hoisted_53, [createBaseVNode("div", _hoisted_54, [createBaseVNode("div", _hoisted_55, [_cache[98] || (_cache[98] = createBaseVNode("span", { class: "strategy-row__label" }, "纪要生成预设", -1)), createBaseVNode("span", _hoisted_56, "纪要生成用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.chronicleGenPresetId)), 1)]), withDirectives(createBaseVNode("select", {
+				createBaseVNode("section", _hoisted_53, [_cache[105] || (_cache[105] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "模型")], -1)), createBaseVNode("div", _hoisted_54, [createBaseVNode("div", _hoisted_55, [createBaseVNode("div", _hoisted_56, [_cache[101] || (_cache[101] = createBaseVNode("span", { class: "strategy-row__label" }, "纪要生成预设", -1)), createBaseVNode("span", _hoisted_57, "纪要生成用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.chronicleGenPresetId)), 1)]), withDirectives(createBaseVNode("select", {
 					class: "cn-select strategy-select",
-					"onUpdate:modelValue": _cache[47] || (_cache[47] = ($event) => cfg.value.chronicleGenPresetId = $event),
+					"onUpdate:modelValue": _cache[49] || (_cache[49] = ($event) => cfg.value.chronicleGenPresetId = $event),
 					onChange: saveCfg
-				}, [_cache[99] || (_cache[99] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
+				}, [_cache[102] || (_cache[102] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
 					return openBlock(), createElementBlock("option", {
 						key: p.id,
 						value: p.id
-					}, toDisplayString(p.name), 9, _hoisted_57);
-				}), 128))], 544), [[vModelSelect, cfg.value.chronicleGenPresetId]])]), createBaseVNode("div", _hoisted_58, [createBaseVNode("div", _hoisted_59, [_cache[100] || (_cache[100] = createBaseVNode("span", { class: "strategy-row__label" }, "纪要召回预设", -1)), createBaseVNode("span", _hoisted_60, "纪要召回用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.recallPresetId)), 1)]), withDirectives(createBaseVNode("select", {
+					}, toDisplayString(p.name), 9, _hoisted_58);
+				}), 128))], 544), [[vModelSelect, cfg.value.chronicleGenPresetId]])]), createBaseVNode("div", _hoisted_59, [createBaseVNode("div", _hoisted_60, [_cache[103] || (_cache[103] = createBaseVNode("span", { class: "strategy-row__label" }, "纪要召回预设", -1)), createBaseVNode("span", _hoisted_61, "纪要召回用哪组 AI 预设。" + toDisplayString(presetHint(cfg.value.recallPresetId)), 1)]), withDirectives(createBaseVNode("select", {
 					class: "cn-select strategy-select",
-					"onUpdate:modelValue": _cache[48] || (_cache[48] = ($event) => cfg.value.recallPresetId = $event),
+					"onUpdate:modelValue": _cache[50] || (_cache[50] = ($event) => cfg.value.recallPresetId = $event),
 					onChange: saveCfg
-				}, [_cache[101] || (_cache[101] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
+				}, [_cache[104] || (_cache[104] = createBaseVNode("option", { value: "" }, "跟随全局", -1)), (openBlock(true), createElementBlock(Fragment, null, renderList(presetList.value, (p) => {
 					return openBlock(), createElementBlock("option", {
 						key: p.id,
 						value: p.id
-					}, toDisplayString(p.name), 9, _hoisted_61);
+					}, toDisplayString(p.name), 9, _hoisted_62);
 				}), 128))], 544), [[vModelSelect, cfg.value.recallPresetId]])])])])
-			], 64)) : activeTab.value === "snapshot" ? (openBlock(), createElementBlock("section", _hoisted_62, [_cache[108] || (_cache[108] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "快照")], -1)), createBaseVNode("div", _hoisted_63, [
-				createBaseVNode("div", _hoisted_64, [_cache[103] || (_cache[103] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "快照策略"), createBaseVNode("span", { class: "strategy-row__desc" }, "每条消息都存可完整回溯；保留最近N层省空间且保基线；仅最新只留一份全量。")], -1)), createVNode(CNTabs_default, {
+			], 64)) : activeTab.value === "snapshot" ? (openBlock(), createElementBlock("section", _hoisted_63, [_cache[111] || (_cache[111] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "快照")], -1)), createBaseVNode("div", _hoisted_64, [
+				createBaseVNode("div", _hoisted_65, [_cache[106] || (_cache[106] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "快照策略"), createBaseVNode("span", { class: "strategy-row__desc" }, "每条消息都存可完整回溯；保留最近N层省空间且保基线；仅最新只留一份全量。")], -1)), createVNode(CNTabs_default, {
 					level: "l2",
 					items: snapshotTabs,
 					modelValue: snapshotValue.value,
-					"onUpdate:modelValue": _cache[49] || (_cache[49] = ($event) => snapshotValue.value = $event)
+					"onUpdate:modelValue": _cache[51] || (_cache[51] = ($event) => snapshotValue.value = $event)
 				}, null, 8, ["modelValue"])]),
-				cfg.value.snapshotStrategy === "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_65, [..._cache[104] || (_cache[104] = [createBaseVNode("i", { class: "fa-solid fa-triangle-exclamation" }, null, -1), createBaseVNode("span", null, "仅最新模式下，删除最后一条 AI 消息会导致全部表数据丢失！", -1)])])) : createCommentVNode("", true),
-				cfg.value.snapshotStrategy === "retain-recent" ? (openBlock(), createElementBlock("div", _hoisted_66, [..._cache[105] || (_cache[105] = [createBaseVNode("i", { class: "fa-solid fa-circle-info" }, null, -1), createBaseVNode("span", null, "保留最近N层：超出保留数的旧楼层快照会被丢弃，但始终保留一个基线快照供回放。", -1)])])) : createCommentVNode("", true),
-				cfg.value.snapshotStrategy !== "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_67, [_cache[106] || (_cache[106] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "定期全量间隔"), createBaseVNode("span", { class: "strategy-row__desc" }, "每 N 个 AI 楼层写一个全量快照基线，避免回放过长。0=只在首次写。默认 20。")], -1)), withDirectives(createBaseVNode("input", {
+				cfg.value.snapshotStrategy === "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_66, [..._cache[107] || (_cache[107] = [createBaseVNode("i", { class: "fa-solid fa-triangle-exclamation" }, null, -1), createBaseVNode("span", null, "仅最新模式下，删除最后一条 AI 消息会导致全部表数据丢失！", -1)])])) : createCommentVNode("", true),
+				cfg.value.snapshotStrategy === "retain-recent" ? (openBlock(), createElementBlock("div", _hoisted_67, [..._cache[108] || (_cache[108] = [createBaseVNode("i", { class: "fa-solid fa-circle-info" }, null, -1), createBaseVNode("span", null, "保留最近N层：超出保留数的旧楼层快照会被丢弃，但始终保留一个基线快照供回放。", -1)])])) : createCommentVNode("", true),
+				cfg.value.snapshotStrategy !== "latest-only" ? (openBlock(), createElementBlock("div", _hoisted_68, [_cache[109] || (_cache[109] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "定期全量间隔"), createBaseVNode("span", { class: "strategy-row__desc" }, "每 N 个 AI 楼层写一个全量快照基线，避免回放过长。0=只在首次写。默认 20。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "number",
 					min: "0",
 					max: "9999",
 					step: "1",
-					"onUpdate:modelValue": _cache[50] || (_cache[50] = ($event) => cfg.value.checkpointInterval = $event),
-					onBlur: _cache[51] || (_cache[51] = ($event) => saveRecallField("checkpointInterval", 0, 9999, 20))
+					"onUpdate:modelValue": _cache[52] || (_cache[52] = ($event) => cfg.value.checkpointInterval = $event),
+					onBlur: _cache[53] || (_cache[53] = ($event) => saveRecallField("checkpointInterval", 0, 9999, 20))
 				}, null, 544), [[
 					vModelText,
 					cfg.value.checkpointInterval,
 					void 0,
 					{ number: true }
 				]])])) : createCommentVNode("", true),
-				cfg.value.snapshotStrategy === "retain-recent" ? (openBlock(), createElementBlock("div", _hoisted_68, [_cache[107] || (_cache[107] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "保留楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "只保留最近 N 个 AI 楼层的快照，超出丢弃。0=全部保留不清理。")], -1)), withDirectives(createBaseVNode("input", {
+				cfg.value.snapshotStrategy === "retain-recent" ? (openBlock(), createElementBlock("div", _hoisted_69, [_cache[110] || (_cache[110] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "保留楼层"), createBaseVNode("span", { class: "strategy-row__desc" }, "只保留最近 N 个 AI 楼层的快照，超出丢弃。0=全部保留不清理。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "number",
 					min: "0",
 					max: "9999",
 					step: "1",
-					"onUpdate:modelValue": _cache[52] || (_cache[52] = ($event) => cfg.value.retainFloors = $event),
-					onBlur: _cache[53] || (_cache[53] = ($event) => saveRecallField("retainFloors", 0, 9999, 100))
+					"onUpdate:modelValue": _cache[54] || (_cache[54] = ($event) => cfg.value.retainFloors = $event),
+					onBlur: _cache[55] || (_cache[55] = ($event) => saveRecallField("retainFloors", 0, 9999, 100))
 				}, null, 544), [[
 					vModelText,
 					cfg.value.retainFloors,
 					void 0,
 					{ number: true }
 				]])])) : createCommentVNode("", true)
-			])])) : (openBlock(), createElementBlock("section", _hoisted_69, [_cache[113] || (_cache[113] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "超时与重试")], -1)), createBaseVNode("div", _hoisted_70, [
-				createBaseVNode("div", _hoisted_71, [_cache[109] || (_cache[109] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "AI 调用超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "单次 AI 请求最长等待时间。0=永不超时。默认 0。")], -1)), createBaseVNode("input", {
+			])])) : (openBlock(), createElementBlock("section", _hoisted_70, [_cache[116] || (_cache[116] = createBaseVNode("div", { class: "strategy-section__head" }, [createBaseVNode("span", { class: "strategy-section__title" }, "超时与重试")], -1)), createBaseVNode("div", _hoisted_71, [
+				createBaseVNode("div", _hoisted_72, [_cache[112] || (_cache[112] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "AI 调用超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "单次 AI 请求最长等待时间。0=永不超时。默认 0。")], -1)), createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "text",
 					inputmode: "numeric",
 					value: aiTimeoutText.value,
 					onInput: onAiTimeoutInput,
 					onBlur: onBlurAiTimeout
-				}, null, 40, _hoisted_72)]),
-				createBaseVNode("div", _hoisted_73, [_cache[110] || (_cache[110] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "超时后重试次数"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 调用超时后自动重试的次数。0=超时即失败不重试。默认 1。")], -1)), withDirectives(createBaseVNode("input", {
+				}, null, 40, _hoisted_73)]),
+				createBaseVNode("div", _hoisted_74, [_cache[113] || (_cache[113] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "超时后重试次数"), createBaseVNode("span", { class: "strategy-row__desc" }, "AI 调用超时后自动重试的次数。0=超时即失败不重试。默认 1。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "number",
 					min: "0",
 					max: "10",
 					step: "1",
-					"onUpdate:modelValue": _cache[54] || (_cache[54] = ($event) => cfg.value.pending.aiTimeoutRetries = $event),
-					onChange: _cache[55] || (_cache[55] = ($event) => saveField("aiTimeoutRetries", 0, 10, 1))
+					"onUpdate:modelValue": _cache[56] || (_cache[56] = ($event) => cfg.value.pending.aiTimeoutRetries = $event),
+					onChange: _cache[57] || (_cache[57] = ($event) => saveField("aiTimeoutRetries", 0, 10, 1))
 				}, null, 544), [[
 					vModelText,
 					cfg.value.pending.aiTimeoutRetries,
 					void 0,
 					{ number: true }
 				]])]),
-				createBaseVNode("div", _hoisted_74, [_cache[111] || (_cache[111] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "拉模型列表超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "配置 API 时拉取模型列表的最长等待时间。默认 10000（10 秒）。")], -1)), withDirectives(createBaseVNode("input", {
+				createBaseVNode("div", _hoisted_75, [_cache[114] || (_cache[114] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "拉模型列表超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "配置 API 时拉取模型列表的最长等待时间。默认 10000（10 秒）。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "number",
 					min: "1000",
 					max: "600000",
 					step: "1000",
-					"onUpdate:modelValue": _cache[56] || (_cache[56] = ($event) => cfg.value.pending.listModelsTimeoutMs = $event),
-					onChange: _cache[57] || (_cache[57] = ($event) => saveField("listModelsTimeoutMs", 1e3, 6e5, 1e4))
+					"onUpdate:modelValue": _cache[58] || (_cache[58] = ($event) => cfg.value.pending.listModelsTimeoutMs = $event),
+					onChange: _cache[59] || (_cache[59] = ($event) => saveField("listModelsTimeoutMs", 1e3, 6e5, 1e4))
 				}, null, 544), [[
 					vModelText,
 					cfg.value.pending.listModelsTimeoutMs,
 					void 0,
 					{ number: true }
 				]])]),
-				createBaseVNode("div", _hoisted_75, [_cache[112] || (_cache[112] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "写队列排空超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "切换聊天时等待写入队列排空的最长时间。默认 8000（8 秒）。")], -1)), withDirectives(createBaseVNode("input", {
+				createBaseVNode("div", _hoisted_76, [_cache[115] || (_cache[115] = createBaseVNode("div", { class: "strategy-row__text" }, [createBaseVNode("span", { class: "strategy-row__label" }, "写队列排空超时（毫秒）"), createBaseVNode("span", { class: "strategy-row__desc" }, "切换聊天时等待写入队列排空的最长时间。默认 8000（8 秒）。")], -1)), withDirectives(createBaseVNode("input", {
 					class: "cn-input cn-input--nospin strategy-num",
 					type: "number",
 					min: "1000",
 					max: "600000",
 					step: "1000",
-					"onUpdate:modelValue": _cache[58] || (_cache[58] = ($event) => cfg.value.pending.writeQueueDrainTimeoutMs = $event),
-					onChange: _cache[59] || (_cache[59] = ($event) => saveField("writeQueueDrainTimeoutMs", 1e3, 6e5, 8e3))
+					"onUpdate:modelValue": _cache[60] || (_cache[60] = ($event) => cfg.value.pending.writeQueueDrainTimeoutMs = $event),
+					onChange: _cache[61] || (_cache[61] = ($event) => saveField("writeQueueDrainTimeoutMs", 1e3, 6e5, 8e3))
 				}, null, 544), [[
 					vModelText,
 					cfg.value.pending.writeQueueDrainTimeoutMs,
@@ -51320,9 +51894,7 @@ async function init() {
 	if (Array.isArray(ctx.extensionSettings.regex)) ctx.extensionSettings.regex = removeCNRegexScripts(ctx.extensionSettings.regex);
 	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth);
 	window.addEventListener("beforeunload", () => {
-		try {
-			session.worldbook.detachFromChatSync();
-		} catch {}
+		unregisterRuntimeWorldbookInjection();
 		try {
 			session.chat.saveChat();
 		} catch {}

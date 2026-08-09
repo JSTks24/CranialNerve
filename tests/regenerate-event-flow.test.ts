@@ -87,9 +87,9 @@ interface SessionStub {
   realGenerationPending: boolean
 }
 
-function stubSession(session: CranialNerveSession, removeFrame: ReturnType<typeof vi.fn>) {
+function stubSession(session: CranialNerveSession, removeFrame: ReturnType<typeof vi.fn>, removeFramesFrom: ReturnType<typeof vi.fn>) {
   const stub = session as unknown as SessionStub
-  stub.syncBridge = { getRepo: () => ({ removeFrame }) }
+  stub.syncBridge = { getRepo: () => ({ removeFrame, removeFramesFrom }) }
   stub.reloadForChatChange = vi.fn().mockResolvedValue(undefined)
   stub.getAiPresetForScene = vi.fn(() => null)
   stub.bindCoreEvents()
@@ -117,8 +117,9 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
 
     const session = new CranialNerveSession()
     const removeFrame = vi.fn()
+    const removeFramesFrom = vi.fn()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, removeFrame)
+    const stub = stubSession(session, removeFrame, removeFramesFrom)
     stub.getAiPresetForScene = getAiPresetForScene
 
     eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
@@ -135,7 +136,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
     eventSource.emit(EVENT_GENERATION_ENDED, chat.length)
 
     await vi.waitFor(() => {
-      expect(removeFrame).toHaveBeenCalledWith(1)
+      expect(removeFramesFrom).toHaveBeenCalledWith(1)
     })
 
     await vi.waitFor(() => {
@@ -154,7 +155,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
     const session = new CranialNerveSession()
     const removeFrame = vi.fn()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, removeFrame)
+    const stub = stubSession(session, removeFrame, vi.fn())
     stub.getAiPresetForScene = getAiPresetForScene
 
     eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
@@ -183,7 +184,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
 
     const session = new CranialNerveSession()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, vi.fn())
+    const stub = stubSession(session, vi.fn(), vi.fn())
     stub.getAiPresetForScene = getAiPresetForScene
     stub.realGenerationPending = true
 
@@ -206,7 +207,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
     const session = new CranialNerveSession()
     const removeFrame = vi.fn()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, removeFrame)
+    const stub = stubSession(session, removeFrame, vi.fn())
     stub.getAiPresetForScene = getAiPresetForScene
 
     eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
@@ -234,7 +235,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
     const session = new CranialNerveSession()
     const removeFrame = vi.fn()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, removeFrame)
+    const stub = stubSession(session, removeFrame, vi.fn())
     stub.getAiPresetForScene = getAiPresetForScene
 
     eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
@@ -262,7 +263,7 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
     const session = new CranialNerveSession()
     const removeFrame = vi.fn()
     const getAiPresetForScene = vi.fn(() => null)
-    const stub = stubSession(session, removeFrame)
+    const stub = stubSession(session, removeFrame, vi.fn())
     stub.getAiPresetForScene = getAiPresetForScene
 
     eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
@@ -277,5 +278,145 @@ describe('regenerate 事件时序（模拟酒馆 Generate）', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(getAiPresetForScene).not.toHaveBeenCalled()
+  })
+})
+
+describe('regenerate/swipe 失败判定', () => {
+  afterEach(() => {
+    ;(globalThis as { SillyTavern?: unknown }).SillyTavern = undefined
+  })
+
+  interface HostCtx {
+    streamingProcessor?: { isStopped?: boolean; isFinished?: boolean }
+  }
+
+  function setStreamingProcessor(sp: { isStopped?: boolean; isFinished?: boolean } | undefined) {
+    ;(globalThis as { SillyTavern?: { getContext: () => HostCtx } }).SillyTavern = {
+      getContext: () => ({ streamingProcessor: sp }),
+    }
+  }
+
+  it('regenerate 流式失败：保留该楼数据，跳过重填', async () => {
+    const chat = [
+      { is_user: true, is_system: false, mes: 'hi', extra: {} },
+      { is_user: false, is_system: false, mes: 'old reply', extra: {} },
+    ]
+    const eventSource = makeEventSource()
+    setupHost({ chat, eventSource, frequency: 1 })
+    setStreamingProcessor({ isStopped: true, isFinished: false })
+
+    const session = new CranialNerveSession()
+    const removeFrame = vi.fn()
+    const removeFramesFrom = vi.fn()
+    const getAiPresetForScene = vi.fn(() => null)
+    const stub = stubSession(session, removeFrame, removeFramesFrom)
+    stub.getAiPresetForScene = getAiPresetForScene
+
+    eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
+    eventSource.emit(EVENT_GENERATION_AFTER_COMMANDS, 'regenerate', {}, false)
+
+    await vi.waitFor(() => {
+      expect(stub.regenerateFillPending).toBe(true)
+    })
+
+    ;(chat[1] as { mes: string }).mes = 'partial content'
+    eventSource.emit(EVENT_GENERATION_ENDED, chat.length)
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(removeFramesFrom).not.toHaveBeenCalled()
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+  })
+
+  it('regenerate 非流式失败（旧消息被删且无新消息）：保留该楼数据，跳过重填', async () => {
+    const chat = [
+      { is_user: true, is_system: false, mes: 'hi', extra: {} },
+      { is_user: false, is_system: false, mes: 'old reply', extra: {} },
+    ]
+    const eventSource = makeEventSource()
+    setupHost({ chat, eventSource, frequency: 1 })
+
+    const session = new CranialNerveSession()
+    const removeFrame = vi.fn()
+    const removeFramesFrom = vi.fn()
+    const getAiPresetForScene = vi.fn(() => null)
+    const stub = stubSession(session, removeFrame, removeFramesFrom)
+    stub.getAiPresetForScene = getAiPresetForScene
+
+    eventSource.emit(EVENT_GENERATION_STARTED, 'regenerate')
+    eventSource.emit(EVENT_GENERATION_AFTER_COMMANDS, 'regenerate', {}, false)
+
+    await vi.waitFor(() => {
+      expect(stub.regenerateFillPending).toBe(true)
+    })
+
+    chat.splice(1, 1)
+    eventSource.emit(EVENT_GENERATION_ENDED, chat.length)
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(removeFramesFrom).not.toHaveBeenCalled()
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+  })
+
+  it('swipe 失败（楼层内容未变）：保留该楼数据，跳过重填', async () => {
+    const chat = [
+      { is_user: true, is_system: false, mes: 'hi', extra: {} },
+      { is_user: false, is_system: false, mes: 'old reply', extra: {} },
+    ]
+    const eventSource = makeEventSource()
+    setupHost({ chat, eventSource, frequency: 1 })
+
+    const session = new CranialNerveSession()
+    const removeFrame = vi.fn()
+    const removeFramesFrom = vi.fn()
+    const getAiPresetForScene = vi.fn(() => null)
+    const stub = stubSession(session, removeFrame, removeFramesFrom)
+    stub.getAiPresetForScene = getAiPresetForScene
+
+    eventSource.emit(EVENT_GENERATION_STARTED, 'swipe')
+    eventSource.emit(EVENT_GENERATION_AFTER_COMMANDS, 'swipe', {}, false)
+
+    await vi.waitFor(() => {
+      expect(stub.regenerateFillPending).toBe(true)
+    })
+
+    eventSource.emit(EVENT_GENERATION_ENDED, chat.length)
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(removeFramesFrom).not.toHaveBeenCalled()
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+  })
+
+  it('swipe 成功（楼层内容更新）：回退旧帧并重填', async () => {
+    const chat = [
+      { is_user: true, is_system: false, mes: 'hi', extra: {} },
+      { is_user: false, is_system: false, mes: 'old reply', extra: {} },
+    ]
+    const eventSource = makeEventSource()
+    setupHost({ chat, eventSource, frequency: 1 })
+
+    const session = new CranialNerveSession()
+    const removeFrame = vi.fn()
+    const removeFramesFrom = vi.fn()
+    const getAiPresetForScene = vi.fn(() => null)
+    const stub = stubSession(session, removeFrame, removeFramesFrom)
+    stub.getAiPresetForScene = getAiPresetForScene
+
+    eventSource.emit(EVENT_GENERATION_STARTED, 'swipe')
+    eventSource.emit(EVENT_GENERATION_AFTER_COMMANDS, 'swipe', {}, false)
+
+    await vi.waitFor(() => {
+      expect(stub.regenerateFillPending).toBe(true)
+    })
+
+    ;(chat[1] as { mes: string }).mes = 'brand new swipe content'
+    eventSource.emit(EVENT_GENERATION_ENDED, chat.length)
+
+    await vi.waitFor(() => {
+      expect(removeFramesFrom).toHaveBeenCalledWith(1)
+    })
+
+    await vi.waitFor(() => {
+      expect(getAiPresetForScene).toHaveBeenCalled()
+    })
   })
 })

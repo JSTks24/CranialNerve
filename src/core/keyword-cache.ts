@@ -108,6 +108,9 @@ export function writeKeywordsCache(
   rowKeysList: string[][],
   tableFp: string
 ): void {
+  if (!rowKeysList.some((keys) => keys.length > 0)) {
+    return
+  }
   const rowsMap: Record<string, RowKeywordsEntry> = {}
   const def = session.getTableDef(tableName)
   for (let i = 0; i < rows.length; i++) {

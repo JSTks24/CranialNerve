@@ -5,7 +5,7 @@ export interface WorldInfoEntry {
   comment: string
   constant: boolean
   selective: boolean
-  position: number | string
+  position: number
   role: number
   depth: number
   order: number

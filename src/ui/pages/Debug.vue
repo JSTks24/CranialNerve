@@ -193,33 +193,24 @@ onActivated(() => {
 					<div class="cn-card__head">世界书</div>
 					<div class="cn-card__body">
 						<div class="debug-status-item">
-							<span class="debug-status-item__label">当前世界书</span>
-							<span class="debug-status-item__value">{{ store.worldbookStatus.cnName }}</span>
-						</div>
-						<div class="debug-status-item">
-							<span class="debug-status-item__label">是否存在</span>
-							<span class="debug-status-item__value" :class="store.worldbookStatus.cnExists ? 'debug-ok' : 'debug-err'">
-								{{ store.worldbookStatus.cnExists ? '是' : '否' }}
-							</span>
-						</div>
-						<div class="debug-status-item">
-							<span class="debug-status-item__label">残留旧书</span>
-							<span class="debug-status-item__value" :class="store.worldbookStatus.staleCount > 0 ? 'debug-err' : 'debug-ok'">
-								{{ store.worldbookStatus.staleCount }} 本
-							</span>
+							<span class="debug-status-item__label">运行时条目数</span>
+							<span class="debug-status-item__value">{{ store.worldbookStatus.runtimeEntries }}</span>
 						</div>
 						<div class="debug-status-item">
 							<span class="debug-status-item__label">世界书总数</span>
 							<span class="debug-status-item__value">{{ store.worldbookStatus.totalBooks }}</span>
 						</div>
+						<div class="debug-status-item">
+							<label class="cn-switch">
+								<input type="checkbox" :checked="store.worldbookVisible" @change="store.toggleWorldbookVisible" />
+								<span class="cn-switch__track"></span>
+								<span>世界书显形（Debug）</span>
+							</label>
+						</div>
 						<div class="debug-status-actions">
-							<button class="cn-btn cn-btn--sm" @click="store.forceCleanupBooks">
-								<i class="fa-solid fa-broom"></i>
-								强制清理
-							</button>
 							<button class="cn-btn cn-btn--sm" @click="store.forceSyncBooks">
 								<i class="fa-solid fa-rotate"></i>
-								强制同步
+								强制刷新
 							</button>
 						</div>
 					</div>

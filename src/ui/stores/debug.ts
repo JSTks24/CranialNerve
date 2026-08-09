@@ -5,9 +5,11 @@ import type { LogEntry, LogLevel } from '@shared/log-buffer'
 import { getAllPromptTraces } from '@shared/prompt-trace'
 import type { PromptTraceEntry } from '@shared/prompt-trace'
 import { getSession } from '@core/session'
-import { buildBookName } from '@core/worldbook-sync'
-import { cleanupStaleBooks, syncToWorldbook } from '@core/worldbook-sync'
+import { refreshRuntimeWorldbook, getRuntimeWorldbookController } from '@core/worldbook/runtime-worldbook'
+import type { WorldInfoEntry } from '@shared/types/worldbook'
 import { isFillInProgress } from '@core/table/fill-orchestrator'
+import { EVENT_CHAT_CHANGED, EVENT_WORLDINFO_UPDATED } from '@shared/constants/events'
+import { CN_DEBUG_BOOK_NAME } from '@shared/constants/worldbook'
 import toast from '@ui/toast'
 
 export type LogLevelFilter = LogLevel | 'all'
@@ -27,6 +29,7 @@ export const useDebugStore = defineStore('cn-debug', () => {
 	const debugMode = ref(false)
 	const expandedTraceId = ref<number | null>(null)
 	const activePanel = ref<DebugPanel>('logs')
+	const worldbookVisible = ref(false)
 	let unsubscribe: (() => void) | null = null
 
 	const tagOptions = computed(() => {
@@ -59,7 +62,7 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		return getAllPromptTraces().find((t) => t.id === traceId) ?? null
 	})
 
-	const worldbookStatus = ref({ cnName: '', cnExists: false, staleCount: 0, totalBooks: 0 })
+	const worldbookStatus = ref({ totalBooks: 0, runtimeEntries: 0 })
 	const tableStatus = ref({ tableCount: 0, chronicleCount: 0 })
 	const snapshotStatus = ref({ snapshotIndex: null as number | null, snapshotCount: 0, lastAiIndex: null as number | null, indices: [] as number[] })
 	const configStatus = ref({ hasAI: false, recallEnabled: false, chronicleGenEnabled: false, autoFill: false, vectorEnabled: false })
@@ -79,13 +82,10 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		logs.value = getAllLogs()
 		chatActive.value = session.isChatActive()
 		const wb = session.worldbook
-		const cnName = buildBookName(session.getChatToken())
 		const all = wb.listWorldbookNames()
 		worldbookStatus.value = {
-			cnName,
-			cnExists: all.includes(cnName),
-			staleCount: all.filter((n) => n.startsWith('CN_Data_') && n !== cnName).length,
 			totalBooks: all.length,
+			runtimeEntries: getRuntimeWorldbookController().getEntries().length,
 		}
 		const tables = session.listTables()
 		let chronicleCount = 0
@@ -146,21 +146,47 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		URL.revokeObjectURL(url)
 	}
 
-	async function forceCleanupBooks() {
+	async function exportDebugWorldbook(): Promise<void> {
+		const entries = await getRuntimeWorldbookController().build(session)
+		const entryMap: Record<string, WorldInfoEntry> = {}
+		for (const e of entries) {
+			entryMap[e.uid] = e
+		}
+		await session.worldbook.saveWorldbook(CN_DEBUG_BOOK_NAME, entryMap)
+	}
+
+	async function toggleWorldbookVisible() {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false
+			try {
+				await session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME)
+				pushLog('info', 'debug', '已关闭世界书显形，删除临时世界书')
+			} catch (e) {
+				pushLog('warn', 'debug', `删除显形世界书失败: ${e instanceof Error ? e.message : String(e)}`)
+			}
+			return
+		}
+		worldbookVisible.value = true
 		try {
-			await session.runWrite(() => cleanupStaleBooks(session))
-			pushLog('warn', 'debug', '已执行强制清理世界书')
+			await exportDebugWorldbook()
+			pushLog('info', 'debug', '已导出世界书显形')
+			toast.info('已导出世界书到酒馆，可在世界书列表中查看')
 		} catch (e) {
-			pushLog('error', 'debug', `强制清理失败: ${e instanceof Error ? e.message : String(e)}`)
+			worldbookVisible.value = false
+			pushLog('error', 'debug', `导出世界书失败: ${e instanceof Error ? e.message : String(e)}`)
+			toast.error(`导出世界书失败: ${e instanceof Error ? e.message : String(e)}`)
 		}
 	}
 
 	async function forceSyncBooks() {
 		try {
-			await session.runWrite(() => syncToWorldbook(session))
-			pushLog('warn', 'debug', '已执行强制同步世界书')
+			const count = await refreshRuntimeWorldbook(session)
+			if (worldbookVisible.value) {
+				await exportDebugWorldbook()
+			}
+			pushLog('warn', 'debug', `已执行强制刷新运行时世界书，条目数 ${count}`)
 		} catch (e) {
-			pushLog('error', 'debug', `强制同步失败: ${e instanceof Error ? e.message : String(e)}`)
+			pushLog('error', 'debug', `强制刷新失败: ${e instanceof Error ? e.message : String(e)}`)
 		}
 	}
 
@@ -190,6 +216,23 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		expandedTraceId.value = expandedTraceId.value === traceId ? null : traceId
 	}
 
+	async function onWorldInfoSaved() {
+		try {
+			await session.worldbook.refreshWorldInfoList()
+		} catch {
+			return
+		}
+		refresh()
+	}
+
+	function onChatChanged() {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false
+			session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => undefined)
+		}
+		refresh()
+	}
+
 	onMounted(() => {
 		debugMode.value = isDebugMode()
 		levelFilter.value = debugMode.value ? 'debug' : 'warn'
@@ -201,11 +244,15 @@ export const useDebugStore = defineStore('cn-debug', () => {
 			}
 			refresh()
 		})
+		session.event.on(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved)
+		session.event.on(EVENT_CHAT_CHANGED, onChatChanged)
 	})
 
 	onBeforeUnmount(() => {
 		unsubscribe?.()
 		unsubscribe = null
+		session.event.off(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved)
+		session.event.off(EVENT_CHAT_CHANGED, onChatChanged)
 	})
 
 	return {
@@ -231,11 +278,12 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		expandedTraceId,
 		expandedTrace,
 		activePanel,
+		worldbookVisible,
+		toggleWorldbookVisible,
 		refresh,
 		setPaused,
 		clearAll,
 		exportLogs,
-		forceCleanupBooks,
 		forceSyncBooks,
 		resetChatData,
 		toggleDebugMode,

@@ -7,7 +7,7 @@ function makeConfig(): CranialNerveConfig {
   return {
     aiPresets: [],
     activeAiPresetId: '',
-    vector: { embeddingEndpoint: '', embeddingApiKey: '', embeddingModel: '', rerankEndpoint: '', rerankApiKey: '', rerankModel: '' },
+    vector: { embeddingEndpoint: '', embeddingApiKey: '', embeddingModel: '', embeddingBatchSize: 50, rerankEndpoint: '', rerankApiKey: '', rerankModel: '' },
     vectorEnabled: false,
     snapshotStrategy: 'every-message',
     prompt: { tableEdit: { presets: [], activeId: '', defaultId: '' }, chronicleGen: { presets: [], activeId: '', defaultId: '' }, chronicleRecall: { presets: [], activeId: '', defaultId: '' } },
@@ -40,6 +40,7 @@ function makeConfig(): CranialNerveConfig {
     },
     maxRecallItems: 25,
     recallEnabled: true,
+    recallCandidateCount: 50,
     recallRecentFixedInjectCount: 5,
     recallMinScore: 0.45,
     recallFadeMinDepth: 2,

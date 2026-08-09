@@ -1,5 +1,7 @@
 import type { CranialNerveSession } from '@core/session'
-import { RECALL_FIELD_PREFIX, resolveFadeMinDepth } from '@shared/constants'
+import { resolveStoryNowTime } from '@core/time'
+import { RECALL_FIELD_PREFIX, OPENING_FIELD_PREFIX, resolveFadeMinDepth } from '@shared/constants'
+import { CHRONICLE_TABLE_NAME, CHRONICLE_COLUMNS } from '@shared/constants/chronicle'
 import {
   EVENT_CHAT_LOADED,
   EVENT_MESSAGE_DELETED,
@@ -12,7 +14,7 @@ import {
 import { parseRecallPayload, stripKeyLineFromMes } from '@shared/recall-payload'
 import { isFirstUserFloorAfterGreeting } from '@shared/chat-role'
 import recallCardCss from './recall-card.css?inline'
-import { buildRecallCardHtml, buildOpeningCardHtml } from './template'
+import { buildRecallCardHtml, buildOpeningCardHtml, recomputeTimeDeltas } from './template'
 
 const HOST_CLASS = 'cn-recall-host'
 const FLOOR_CLASS = 'cn-has-recall'
@@ -34,6 +36,22 @@ export function installRecallRenderer(session: CranialNerveSession): RecallRende
       return parseRecallPayload(session.chat.readMessageExtra(msgId, RECALL_FIELD_PREFIX))
     } catch {
       return null
+    }
+  }
+
+  const computeStoryNowTime = (): string => {
+    try {
+      const results = session.getTableRowsWithRowid(CHRONICLE_TABLE_NAME)
+      const rows = results[0]?.rows ?? []
+      const entries = rows.map((r) => ({
+        key: String(r[CHRONICLE_COLUMNS.key] ?? ''),
+        timeStart: r[CHRONICLE_COLUMNS.timeStart] != null ? String(r[CHRONICLE_COLUMNS.timeStart]) : undefined,
+        timeEnd: r[CHRONICLE_COLUMNS.timeEnd] != null ? String(r[CHRONICLE_COLUMNS.timeEnd]) : undefined,
+        content: {},
+      }))
+      return resolveStoryNowTime(entries) ?? new Date().toISOString()
+    } catch {
+      return new Date().toISOString()
     }
   }
 
@@ -94,7 +112,8 @@ export function installRecallRenderer(session: CranialNerveSession): RecallRende
       return
     }
     if (!payload) {
-      if (isFirstUserFloorAfterGreeting(chat, msgId)) {
+      const openingMarked = Boolean(session.chat.readMessageExtra(msgId, OPENING_FIELD_PREFIX))
+      if (openingMarked && isFirstUserFloorAfterGreeting(chat, msgId)) {
         removeHost(mesText)
         const userText = stripKeyLineFromMes(String(msg.mes ?? ''))
         mesEl.classList.add(FLOOR_CLASS)
@@ -109,7 +128,10 @@ export function installRecallRenderer(session: CranialNerveSession): RecallRende
     const faded = fadeMin > 0 && depth >= fadeMin
     removeHost(mesText)
     const userText = stripKeyLineFromMes(String(msg.mes ?? ''))
-    const innerHtml = buildRecallCardHtml(payload, userText, faded)
+    const refreshed = faded
+      ? payload
+      : recomputeTimeDeltas(payload, computeStoryNowTime(), session.getChatToken())
+    const innerHtml = buildRecallCardHtml(refreshed, userText, faded)
 
     mesEl.classList.add(FLOOR_CLASS)
     mesText.prepend(makeHost(innerHtml))

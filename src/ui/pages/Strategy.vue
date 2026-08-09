@@ -137,7 +137,7 @@ function saveChronicleField(field: 'contextDepth' | 'updateFrequency' | 'batchSi
 	saveCfg()
 }
 
-function saveRecallField(field: 'maxRecallItems' | 'recallContextDepth' | 'retainFloors' | 'checkpointInterval' | 'recallRecentFixedInjectCount' | 'recallFadeMinDepth', min: number, max: number, fallback: number) {
+function saveRecallField(field: 'maxRecallItems' | 'recallCandidateCount' | 'recallContextDepth' | 'retainFloors' | 'checkpointInterval' | 'recallRecentFixedInjectCount' | 'recallFadeMinDepth', min: number, max: number, fallback: number) {
 	const c = cfg.value as unknown as Record<string, unknown>
 	c[field] = clampInt(c[field] as number, min, max, fallback)
 	saveCfg()
@@ -168,7 +168,7 @@ onActivated(() => {
 						<div class="strategy-row">
 							<div class="strategy-row__text">
 								<span class="strategy-row__label">自动填表</span>
-								<span class="strategy-row__desc">选择触发时机。关闭=不自动填；AI生成后=生成完立即填本轮；输入发送后=下次发送时填上一轮（已定型，可先 review/编辑）。</span>
+								<span class="strategy-row__desc">选择触发时机。关闭=不自动填；AI生成后=生成完立即填本轮；输入发送后=发送时先更新表格与纪要（包含刚发送的内容），更新完成后 AI 才回复。</span>
 							</div>
 							<CNTabs level="l2" :items="autoFillTabs" v-model="autoFillValue" />
 						</div>
@@ -282,7 +282,7 @@ onActivated(() => {
 						<div class="strategy-row">
 							<div class="strategy-row__text">
 								<span class="strategy-row__label">自动生成纪要</span>
-								<span class="strategy-row__desc">选择触发时机。关闭=不自动生成；AI生成后=生成完立即生成纪要；输入发送后=下次发送时生成上一轮纪要。</span>
+								<span class="strategy-row__desc">选择触发时机。关闭=不自动生成；AI生成后=生成完立即生成纪要；输入发送后=发送时先生成纪要（包含刚发送的内容），完成后 AI 才回复。</span>
 							</div>
 							<CNTabs level="l2" :items="autoFillTabs" v-model="chronicleAutoFillValue" />
 						</div>
@@ -386,7 +386,7 @@ onActivated(() => {
 							</div>
 							<input class="cn-input cn-input--nospin strategy-num" type="number" min="0" max="50" step="1"
 								v-model.number="cfg.chronicleFill.chronicleSendLatestRows"
-								@blur="saveChronicleField('chronicleSendLatestRows', 0, 50, 10)" />
+								@blur="saveChronicleField('chronicleSendLatestRows', 0, 50, 0)" />
 						</div>
 					</div>
 				</section>
@@ -402,6 +402,15 @@ onActivated(() => {
 							<input class="cn-input cn-input--nospin strategy-num" type="number" min="1" max="50" step="1"
 								v-model.number="cfg.maxRecallItems"
 								@blur="saveRecallField('maxRecallItems', 1, 50, 25)" />
+						</div>
+						<div class="strategy-row">
+							<div class="strategy-row__text">
+								<span class="strategy-row__label">召回候选数</span>
+								<span class="strategy-row__desc">召回预筛（向量/BM25）后 AI 从多少条候选里筛选纪要。范围 10-100。</span>
+							</div>
+							<input class="cn-input cn-input--nospin strategy-num" type="number" min="10" max="100" step="1"
+								v-model.number="cfg.recallCandidateCount"
+								@blur="saveRecallField('recallCandidateCount', 10, 100, 50)" />
 						</div>
 						<div class="strategy-row">
 							<div class="strategy-row__text">

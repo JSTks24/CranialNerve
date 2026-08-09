@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onActivated } from 'vue'
 import { getSession } from '@core/session'
 import { CHRONICLE_TABLE_NAME } from '@shared/constants/chronicle'
-import { syncToWorldbook } from '@core/worldbook-sync'
+import { refreshRuntimeWorldbook } from '@core/worldbook/runtime-worldbook'
 import { scheduleChatSave } from '@core/chat-save'
 import { validateRowRequired } from '@shared/table-validation'
 import toast from '@ui/toast'
@@ -184,7 +184,7 @@ async function persistChanges() {
   if (lastMsgId >= 0) {
     session.saveToChat(lastMsgId)
   }
-  await syncToWorldbook(session)
+  await refreshRuntimeWorldbook(session)
   scheduleChatSave(session)
 }
 

@@ -47,7 +47,7 @@ export interface RunResult {
   attempts: number
   error?: string
   sqls?: string[]
-  errorCategory?: 'model' | 'infrastructure'
+  errorCategory?: 'model' | 'infrastructure' | 'config' | 'conflict'
 }
 
 export type ParseEditResult =

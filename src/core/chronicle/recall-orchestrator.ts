@@ -3,7 +3,8 @@ import type { RecallContext } from '../chronicle'
 import type { ProgressNotifier } from '@shared/types/config'
 import { pushLog } from '@shared/log-buffer'
 import { getPersonaDescription, getCharDescription, getUserName } from '@db/gateways/host-state'
-import { RECALL_FIELD_PREFIX } from '@shared/constants'
+import { RECALL_FIELD_PREFIX, OPENING_FIELD_PREFIX } from '@shared/constants'
+import { CHRONICLE_TABLE_NAME } from '@shared/constants/chronicle'
 import { serializeRecallPayload } from '@shared/recall-payload'
 import { combineSignals } from '../table/fill-orchestrator'
 
@@ -46,6 +47,23 @@ export async function onPromptReady(
 	}
 	pushLog('info', 'recall', `开始召回 lastUserIdx=${lastUserIdx}`)
 
+	let hasChronicleRows = false
+	try {
+		const rows = session.getTableRowsWithRowid(CHRONICLE_TABLE_NAME)
+		hasChronicleRows = (rows[0]?.rows?.length ?? 0) > 0
+	} catch {
+		pushLog('warn', 'recall', '读取纪要表失败，按无纪要处理')
+	}
+	if (!hasChronicleRows) {
+		session.chat.writeMessageExtra(lastUserIdx, OPENING_FIELD_PREFIX, true)
+		try {
+			await session.chat.saveChat()
+		} catch (e) {
+			pushLog('warn', 'recall', `无纪要标记保存失败: ${e instanceof Error ? e.message : String(e)}`)
+		}
+		return true
+	}
+
 	const userMessage = chat[lastUserIdx]!.mes
 
 	const userName = getUserName()
@@ -81,6 +99,7 @@ export async function onPromptReady(
 		vectorEnabled: config.vectorEnabled,
 		vectorConfig: config.vector,
 		chatToken: session.getChatToken(),
+		recallCandidateCount: config.recallCandidateCount,
 		recallRecentFixedInjectCount: config.recallRecentFixedInjectCount,
 		recallMinScore: config.recallMinScore,
 		signal: combineSignals(session.getTaskAbortSignal(), progress?.abortSignal),
@@ -95,6 +114,12 @@ export async function onPromptReady(
 		const items = await session.getWriteQueue().enqueue(() => recaller.recall(recallCtx))
 		pushLog('info', 'recall', `召回返回 items=${items.length}`)
 		if (items.length === 0) {
+			session.chat.writeMessageExtra(lastUserIdx, OPENING_FIELD_PREFIX, true)
+			try {
+				await session.chat.saveChat()
+			} catch (e) {
+				pushLog('warn', 'recall', `召回空结果后保存失败: ${e instanceof Error ? e.message : String(e)}`)
+			}
 			progress?.close()
 			return true
 		}

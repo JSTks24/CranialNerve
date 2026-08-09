@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import createFrameRepo from '../src/db/sqlite/storage-frame-repo'
+import createFrameRepo, { BROKEN_FRAME_KEY_PREFIX } from '../src/db/sqlite/storage-frame-repo'
 import { replayFrames } from '../src/db/sqlite/frame-replay'
 import { FRAME_FIELD_PREFIX } from '../src/shared/constants/msg-fields'
 import type { ChatGateway } from '../src/db/gateways/chat'
@@ -104,13 +104,56 @@ describe('删除消息后帧访问不崩溃（1.3 修复：loadFrame/saveFrame �
     expect(replay.snapshot).not.toBeNull()
   })
 
-  it('未知版本帧被忽略并返回 null（修复④：不再把旧格式当新格式误读）', () => {
+  it('结构合法的 v1 帧提升为 v2 返回，结构非法的未知版本帧返回 null（R1 修复）', () => {
+    const { gateway, chat } = makeChatGateway([
+      { is_user: true, mes: 'u0', extra: {} },
+      { is_user: false, mes: 'a1', extra: {} },
+      { is_user: false, mes: 'a2', extra: {} },
+    ])
+    chat[1]!.extra[FRAME_FIELD_PREFIX] = JSON.stringify({ version: 1, logEntries: [] })
+    const repo = createFrameRepo(gateway)
+    const lifted = repo.loadFrame(1)
+    expect(lifted).not.toBeNull()
+    expect(lifted!.version).toBe(2)
+    chat[2]!.extra[FRAME_FIELD_PREFIX] = JSON.stringify({ version: 99 })
+    expect(repo.loadFrame(2)).toBeNull()
+  })
+
+  it('v1 提升只发生在内存，原串保持 version 1 不写回（R1 修复）', () => {
     const { gateway, chat } = makeChatGateway([
       { is_user: true, mes: 'u0', extra: {} },
       { is_user: false, mes: 'a1', extra: {} },
     ])
     chat[1]!.extra[FRAME_FIELD_PREFIX] = JSON.stringify({ version: 1, logEntries: [] })
     const repo = createFrameRepo(gateway)
-    expect(repo.loadFrame(1)).toBeNull()
+    repo.loadFrame(1)
+    const raw = chat[1]!.extra[FRAME_FIELD_PREFIX] as string
+    expect(JSON.parse(raw).version).toBe(1)
+  })
+
+  it('损坏帧隔离后原键清除、BROKEN 键保留原文、findCorruptFrameIds 不再扫到（R1 修复）', () => {
+    const { gateway, chat } = makeChatGateway([
+      { is_user: true, mes: 'u0', extra: {} },
+      { is_user: false, mes: 'a1', extra: {} },
+    ])
+    chat[1]!.extra[FRAME_FIELD_PREFIX] = '{broken json'
+    const repo = createFrameRepo(gateway)
+    expect(repo.findCorruptFrameIds()).toEqual([1])
+    expect(repo.hasFrameRaw(1)).toBe(true)
+    expect(repo.quarantineFrame(1)).toBe(true)
+    expect(chat[1]!.extra[FRAME_FIELD_PREFIX]).toBeUndefined()
+    expect(chat[1]!.extra[BROKEN_FRAME_KEY_PREFIX + 1]).toBe('{broken json')
+    expect(repo.hasFrameRaw(1)).toBe(false)
+    expect(repo.findCorruptFrameIds()).toEqual([])
+  })
+
+  it('无帧槽位 quarantine 返回 false 不误报（R1 修复）', () => {
+    const { gateway } = makeChatGateway([
+      { is_user: true, mes: 'u0', extra: {} },
+      { is_user: false, mes: 'a1', extra: {} },
+    ])
+    const repo = createFrameRepo(gateway)
+    expect(repo.quarantineFrame(1)).toBe(false)
+    expect(repo.quarantineFrame(-1)).toBe(false)
   })
 })

@@ -7,6 +7,7 @@ import { applyDefaults } from '@shared/config-defaults'
 import toast from '@ui/toast'
 import { pushLog } from '@shared/log-buffer'
 import { useFillStatusStore } from '@ui/stores/fill-status'
+import { buildSnapshotWarnings } from '../snapshot-diag'
 
 const router = useRouter()
 const session = getSession()
@@ -96,13 +97,8 @@ function refresh() {
 
 function checkSnapshotRollback() {
 	const diag = session.getLoadDiagnostic()
-	if (diag.snapshotCount === 0) return
-	if (diag.snapshotIndex == null && diag.lastAiIndex != null) {
-		pushLog('warn', 'snapshot', '未找到数据库快照，表数据可能已随删除消息丢失')
-		return
-	}
-	if (diag.snapshotIndex != null && diag.lastAiIndex != null && diag.snapshotIndex < diag.lastAiIndex) {
-		pushLog('warn', 'snapshot', `数据库已回退到第 ${diag.snapshotIndex + 1} 楼的快照（最近 AI 消息在第 ${diag.lastAiIndex + 1} 楼），期间填表数据可能丢失`)
+	for (const w of buildSnapshotWarnings(diag)) {
+		pushLog('warn', 'snapshot', w)
 	}
 }
 

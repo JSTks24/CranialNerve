@@ -59,6 +59,7 @@ const DEFAULT_CONFIG: CranialNerveConfig = {
     embeddingEndpoint: '',
     embeddingApiKey: '',
     embeddingModel: '',
+    embeddingBatchSize: 50,
     rerankEndpoint: '',
     rerankApiKey: '',
     rerankModel: ''
@@ -87,12 +88,13 @@ const DEFAULT_CONFIG: CranialNerveConfig = {
     batchSize: 10,
     skipFloors: 0,
     maxRetries: 3,
-    chronicleSendLatestRows: 10,
+    chronicleSendLatestRows: 0,
     manualUpdateContextDepth: null,
     manualUpdateBatchSize: null
   },
   maxRecallItems: 25,
   recallEnabled: true,
+  recallCandidateCount: 50,
   recallRecentFixedInjectCount: 5,
   recallMinScore: 0.45,
   recallFadeMinDepth: 2,

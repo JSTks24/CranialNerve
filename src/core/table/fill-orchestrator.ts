@@ -1,7 +1,7 @@
 import type { CranialNerveSession } from '../session'
 import { buildTableEditPrompt, buildChronicleGenPrompt, buildMergedPrompt } from './prompt-builder'
 import type { PromptContext, RunResult, FillProgressFn } from './retry-loop'
-import { syncToWorldbook, buildBookName } from '../worldbook-sync'
+import { refreshRuntimeWorldbook, getRuntimeWorldbookEntries, CN_RUNTIME_WORLD } from '../worldbook/runtime-worldbook'
 import { CHRONICLE_TABLE_NAME } from '@shared/constants/chronicle'
 import { getDefaultChronicleTable } from '@db/gateways/template'
 import { getTimePromptDescription } from '../time'
@@ -161,7 +161,7 @@ async function executeFill(session: CranialNerveSession, opts?: ExecuteFillOptio
 async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOptions): Promise<RunResult> {
 	if (fillInProgress) {
 		pushLog('warn', 'fill', '已有填表进行中，跳过本次触发')
-		return { ok: false, attempts: 0, error: 'fill in progress' }
+		return { ok: false, attempts: 0, error: 'fill in progress', errorCategory: 'conflict' }
 	}
 	const cfg = session.getConfig()
 	const runMode = opts?.runMode ?? 'table'
@@ -174,14 +174,14 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 			: cfg.tableFillPresetId
 	const preset = session.getAiPresetForScene(presetId)
 	if (!preset) {
-		return { ok: false, attempts: 0, error: 'no active AI preset' }
+		return { ok: false, attempts: 0, error: 'no active AI preset', errorCategory: 'config' }
 	}
 
 	const template = session.getTemplate()
 	const activeTables = (template?.tables ?? []).filter((t) => t.enabled !== false)
 	const needsTables = runMode === 'table' || runMode === 'merged'
 	if (needsTables && activeTables.length === 0) {
-		return { ok: false, attempts: 0, error: 'no template loaded' }
+		return { ok: false, attempts: 0, error: 'no template loaded', errorCategory: 'config' }
 	}
 
 	const config = session.getConfig()
@@ -233,16 +233,20 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 		if (!messagesToProcess[i]!.is_user && !messagesToProcess[i]!.is_system && !isGreetingFloor(chatMessages, messagesToProcess[i]!)) aiIndices.push(i)
 	}
 	const buckets: typeof messagesToProcess[] = []
+	const bucketEndsWithUser: boolean[] = []
 	for (let i = 0; i < aiIndices.length; i += batchSize) {
 		const batchAi = aiIndices.slice(i, i + batchSize)
 		const firstAi = batchAi[0]!
 		const lastAi = batchAi[batchAi.length - 1]!
 		let start = firstAi
 		if (start > 0 && messagesToProcess[start - 1]!.is_user) start = start - 1
-		buckets.push(messagesToProcess.slice(start, lastAi + 1))
+		const isLastBatch = i + batchSize >= aiIndices.length
+		const endsWithUser = isLastBatch && messagesToProcess.length > lastAi + 1
+		buckets.push(messagesToProcess.slice(start, endsWithUser ? messagesToProcess.length : lastAi + 1))
+		bucketEndsWithUser.push(endsWithUser)
 	}
 	if (buckets.length === 0) {
-		return { ok: false, attempts: 0, error: 'no messages to fill' }
+		return { ok: false, attempts: 0, error: 'no messages to fill', errorCategory: 'conflict' }
 	}
 	const totalBuckets = buckets.length
 
@@ -449,7 +453,7 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 						if (ops.length === 0) continue
 						bucketOps.push(...ops)
 						if (session.chat.getChat() === chatRefAtBucket) {
-							session.persistAfterFill(floorId, ops)
+							session.persistAfterFill(bucketEndsWithUser[b] ? bucketFloor : floorId, ops)
 						} else {
 							pushLog('warn', 'fill', `聊天已切换，丢弃 bucket ${b + 1} 的落帧`)
 						}
@@ -503,9 +507,9 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 		if (runMode === 'table' || runMode === 'merged') tableCountSinceLastFill = 0
 		if (runMode === 'chronicle' || runMode === 'merged') chronicleCountSinceLastFill = 0
 		try {
-			await syncToWorldbook(session)
+			await refreshRuntimeWorldbook(session)
 		} catch (e) {
-			pushLog('error', 'worldbook', `世界书同步失败: ${e instanceof Error ? e.message : String(e)}`)
+			pushLog('error', 'worldbook', `刷新运行时世界书失败: ${e instanceof Error ? e.message : String(e)}`)
 		}
 		if (lastResult?.ok) {
 			try {
@@ -558,6 +562,13 @@ export async function onGenerationEnded(session: CranialNerveSession, opts?: { f
 	const lastAiLenNow = getLastAiLength(session)
 	if (!force && lastAiLenNow === lastAiLenAtStart) {
 		pushLog('info', 'fill', `AI输出无新增（生成错误/中断）len=${lastAiLenNow}，跳过`)
+		resetGenerationStopped()
+		return
+	}
+
+	const sp = SillyTavern?.getContext()?.streamingProcessor
+	if (!force && sp && sp.isStopped && !sp.isFinished) {
+		pushLog('info', 'fill', '生成错误中断（流式请求失败），跳过本轮纪要与表格更新')
 		resetGenerationStopped()
 		return
 	}
@@ -619,11 +630,11 @@ export async function onGenerationEnded(session: CranialNerveSession, opts?: { f
 	pushLog('info', 'fill', `未达触发条件 tableReady=${tableReady} chronicleReady=${chronicleReady}，跳过`)
 }
 
-export async function onMessageSentForFill(session: CranialNerveSession, userMsgId: number): Promise<void> {
+export async function onMessageSentForFill(session: CranialNerveSession, userMsgId: number): Promise<RunResult> {
 	const config = session.getConfig()
 	const tableActive = config.tableFill.autoFillTrigger === 'after-send'
 	const chronicleActive = config.chronicleFill.autoFillTrigger === 'after-send'
-	if (!tableActive && !chronicleActive) return
+	if (!tableActive && !chronicleActive) return { ok: true, attempts: 0 }
 
 	const chat = session.chat.getChat()
 	let lastAiId = -1
@@ -636,11 +647,11 @@ export async function onMessageSentForFill(session: CranialNerveSession, userMsg
 	}
 	if (lastAiId < 0) {
 		pushLog('info', 'fill', 'after-send：无上一轮 AI 回复，跳过')
-		return
+		return { ok: true, attempts: 0 }
 	}
 	const fillCfg = tableActive ? config.tableFill : config.chronicleFill
 	const sendContextDepth = fillCfg.contextDepth > 0 ? fillCfg.contextDepth : 10
-	const upToLastAi = chat.slice(0, lastAiId + 1)
+	const upToLastAi = chat.slice(0, userMsgId + 1)
 	const sendAiIdx: number[] = []
 	for (let i = 0; i < upToLastAi.length; i++) {
 		if (!upToLastAi[i]!.is_user && !upToLastAi[i]!.is_system && !isGreetingFloor(chat, upToLastAi[i]!)) sendAiIdx.push(i)
@@ -654,7 +665,7 @@ export async function onMessageSentForFill(session: CranialNerveSession, userMsg
 	const unfilledAiIdx = baseLast == null ? sendAiIdx : sendAiIdx.filter((idx) => idx > baseLast)
 	if (unfilledAiIdx.length === 0) {
 		pushLog('info', 'fill', `after-send：上一轮已填，跳过 lastAiId=${lastAiId}`)
-		return
+		return { ok: true, attempts: 0 }
 	}
 	const sendTake = Math.min(sendContextDepth, unfilledAiIdx.length)
 	let messages: typeof chat
@@ -671,20 +682,17 @@ export async function onMessageSentForFill(session: CranialNerveSession, userMsg
 		const template = session.getTemplate()
 		if (!template || (template.tables ?? []).filter((t) => t.enabled !== false).length === 0) {
 			pushLog('info', 'fill', `after-send：无启用普通表，合并退化为只生成纪要 lastAiId=${lastAiId}`)
-			await executeFill(session, { runMode: 'chronicle', messages, skipFloors: 0 })
-			return
+			return executeFill(session, { runMode: 'chronicle', messages, skipFloors: 0 })
 		}
-		pushLog('info', 'fill', `after-send：合并填上一轮 lastAiId=${lastAiId}`)
-		await executeFill(session, { runMode: 'merged', messages, skipFloors: 0 })
-		return
+		pushLog('info', 'fill', `after-send：合并填本轮 lastAiId=${lastAiId} userMsgId=${userMsgId}`)
+		return executeFill(session, { runMode: 'merged', messages, skipFloors: 0 })
 	}
 	if (tableActive) {
-		pushLog('info', 'fill', `after-send：填上一轮表 lastAiId=${lastAiId}`)
-		await executeFill(session, { runMode: 'table', messages, skipFloors: 0 })
-		return
+		pushLog('info', 'fill', `after-send：填本轮表 lastAiId=${lastAiId} userMsgId=${userMsgId}`)
+		return executeFill(session, { runMode: 'table', messages, skipFloors: 0 })
 	}
-	pushLog('info', 'fill', `after-send：生成上一轮纪要 lastAiId=${lastAiId}`)
-	await executeFill(session, { runMode: 'chronicle', messages, skipFloors: 0 })
+	pushLog('info', 'fill', `after-send：生成本轮纪要 lastAiId=${lastAiId} userMsgId=${userMsgId}`)
+	return executeFill(session, { runMode: 'chronicle', messages, skipFloors: 0 })
 }
 
 export async function runManualFill(session: CranialNerveSession, opts?: ExecuteFillOptions): Promise<RunResult> {
@@ -950,14 +958,13 @@ export async function buildWorldbookContext(session: CranialNerveSession, scanTe
 			pushLog('error', 'worldbook', `读取角色世界书失败: ${charBookName}`)
 		}
 	}
-	const cnBookName = buildBookName(session.getChatToken())
 	try {
-		const data = await session.worldbook.loadLorebook(cnBookName)
-		for (const entry of Object.values(data.entries)) {
-			scanEntriesList.push(worldInfoToScanEntry(entry, cnBookName))
+		const cnEntries = await getRuntimeWorldbookEntries(session)
+		for (const entry of cnEntries) {
+			scanEntriesList.push(worldInfoToScanEntry(entry, CN_RUNTIME_WORLD))
 		}
 	} catch (e) {
-		pushLog('warn', 'worldbook', `读取 CN 书 ${cnBookName} 失败: ${e instanceof Error ? e.message : String(e)}`)
+		pushLog('warn', 'worldbook', `读取 CN 运行时条目失败: ${e instanceof Error ? e.message : String(e)}`)
 	}
 
 	if (scanEntriesList.length === 0) {

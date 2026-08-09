@@ -25,7 +25,7 @@ export function buildTableEditPrompt(
 ): PromptSegment[] {
   const tableSection = options.tableDefs
     .filter((t) => !options.targetTables || options.targetTables.includes(t.name))
-    .map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 10))
+    .map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 0))
     .join('\n\n')
 
   const filled = cloneSegments(options.segments).map((s) => ({
@@ -106,7 +106,7 @@ function formatTableForAI(
 
 function resolveRowLimit(table: TableDef, chronicleSendLatestRows: number): number {
   if (table.name === CHRONICLE_TABLE_NAME) {
-    return chronicleSendLatestRows > 0 ? chronicleSendLatestRows : -1
+    return chronicleSendLatestRows
   }
   const configured = table.updateConfig?.sendLatestRows
   return typeof configured === 'number' ? configured : -1
@@ -116,6 +116,9 @@ function applyRowLimit(
   allRows: Record<string, unknown>[],
   limit: number
 ): { rows: Record<string, unknown>[]; note: string } {
+  if (limit === 0) {
+    return { rows: [], note: '' }
+  }
   if (limit > 0 && allRows.length > limit) {
     return {
       rows: allRows.slice(-limit),
@@ -232,7 +235,7 @@ export function buildMergedPrompt(
 ): PromptSegment[] {
   const tableSection = options.tableDefs
     .filter((t) => !options.targetTables || options.targetTables.includes(t.name))
-    .map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 10))
+    .map((t) => formatTableForAI(core, t, options.chronicleSendLatestRows ?? 0))
     .join('\n\n')
   const chronicleSection = formatTableForAI(core, options.chronicleTableDef, options.chronicleSendLatestRows)
   const vars = {

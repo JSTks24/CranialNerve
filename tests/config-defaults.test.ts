@@ -35,6 +35,22 @@ describe('config 默认值 null 语义', () => {
     expect(cfg.pending.aiCallTimeoutMs).toBe(0)
   })
 
+  it('embeddingBatchSize 默认 50，旧配置缺失时自动补齐', () => {
+    ;(globalThis as unknown as { window: unknown }).window = {
+      SillyTavern: {
+        getContext: () => ({
+          extensionSettings: {
+            cranialnerve: {
+              vector: { embeddingEndpoint: 'http://e', embeddingModel: 'm' },
+            },
+          },
+        }),
+      },
+    }
+    const cfg = createConfigGateway().read()
+    expect(cfg.vector.embeddingBatchSize).toBe(50)
+  })
+
   it('legacy 配置无 recallFadeMinDepth → 默认 2（向后兼容）', () => {
     ;(globalThis as unknown as { window: unknown }).window = {
       SillyTavern: {
@@ -51,6 +67,23 @@ describe('config 默认值 null 语义', () => {
     const cfg = createConfigGateway().read()
     expect(cfg.recallFadeMinDepth).toBe(2)
     expect(cfg.recallMinScore).toBe(0.45)
+  })
+
+  it('legacy 配置无 recallCandidateCount → 默认 50', () => {
+    ;(globalThis as unknown as { window: unknown }).window = {
+      SillyTavern: {
+        getContext: () => ({
+          extensionSettings: {
+            cranialnerve: {
+              recallEnabled: true,
+            },
+          },
+        }),
+      },
+    }
+    const cfg = createConfigGateway().read()
+    expect(cfg.recallCandidateCount).toBe(50)
+    expect(cfg.recallRecentFixedInjectCount).toBe(5)
   })
 
   it('seed 默认 null（emptyPreset 经 gateway 读取为 null）', () => {

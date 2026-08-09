@@ -67,6 +67,19 @@ export function extractSeqFromFrame(session: CranialNerveSession, floorIndex: nu
 	return null
 }
 
+/** 本楼层无帧时，紧邻下一楼（末批 user 楼层承载的帧）兜底读取。
+ *  after-send 末批 SQL 帧锚定在刚发 user 楼层（userMsgId），其前一 AI 楼层在此找回同 seq。 */
+function extractSeqFromFrameWithFallback(session: CranialNerveSession, floorIndex: number): number | null {
+	const direct = extractSeqFromFrame(session, floorIndex)
+	if (direct != null) return direct
+	const chat = session.chat.getChat()
+	const next = floorIndex + 1
+	if (next < chat.length && chat[next] && chat[next].is_user && !chat[next].is_system) {
+		return extractSeqFromFrame(session, next)
+	}
+	return null
+}
+
 /** 计算下一个未占用的序号（现有最大 + 1）。 */
 export function nextSeq(map: ChronicleKeymap): number {
 	let max = 0
@@ -87,7 +100,7 @@ export function findGlobalMaxSeq(session: CranialNerveSession, map: ChronicleKey
 	const chat = session.chat.getChat()
 	for (let i = 0; i < chat.length; i++) {
 		const msg = chat[i]
-		if (!msg || msg.is_user || msg.is_system) continue
+		if (!msg || msg.is_system) continue
 		const frame = repo.loadFrame(i)
 		if (!frame) continue
 		for (const entry of frame.logEntries) {
@@ -121,7 +134,7 @@ export function findGlobalMaxSeq(session: CranialNerveSession, map: ChronicleKey
 export function lookupFloorSeq(session: CranialNerveSession, floorIndex: number): number | null {
 	const map = readKeymap(session)
 	if (map[floorIndex] != null) return map[floorIndex]
-	return extractSeqFromFrame(session, floorIndex)
+	return extractSeqFromFrameWithFallback(session, floorIndex)
 }
 
 /** 把该层已确认的 CN 序号写入映射（key 漂移后更新，使下次重填复用新 key）。 */
@@ -141,7 +154,7 @@ export function resolveFloorSeq(session: CranialNerveSession, floorIndex: number
 	const map = readKeymap(session)
 	const existing = map[floorIndex]
 	if (existing != null) return existing
-	const fromFrame = extractSeqFromFrame(session, floorIndex)
+	const fromFrame = extractSeqFromFrameWithFallback(session, floorIndex)
 	if (fromFrame != null) {
 		map[floorIndex] = fromFrame
 		writeKeymap(session, map)

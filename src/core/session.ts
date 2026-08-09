@@ -54,7 +54,8 @@ import type { ChronicleEntry } from '@shared/types/worldbook'
 import createChronicleRecaller, { type ChronicleRecaller } from './chronicle'
 import createVectorIndexStore, { type VectorIndexStore } from './chronicle/vector-index-store'
 import createWriteQueue, { type WriteQueue } from './write-queue'
-import { buildBookName, cleanupStaleBooks, syncToWorldbook } from './worldbook-sync'
+import { cleanupLegacyWorldbooks, cleanupDebugWorldbook } from './worldbook-sync'
+import { registerRuntimeWorldbookInjection, refreshRuntimeWorldbook } from './worldbook/runtime-worldbook'
 import { resetFillScheduler, onGenerationEnded, onMessageSentForFill, isFillInProgress, markGenerationStopped, resetGenerationStopped, buildWorldbookContext, snapshotLastAiLength, rollbackFillProgress, runManualFill, runManualCatchUp, type ExecuteFillOptions, type ManualCatchUpOptions } from './table/fill-orchestrator'
 import { onPromptReady } from './chronicle/recall-orchestrator'
 import { getPersonaDescription, getCharDescription, getUserName } from '@db/gateways/host-state'
@@ -63,7 +64,7 @@ import { RECALL_FIELD_PREFIX } from '@shared/constants'
 import { exportCheckpoint, validateCheckpointFile } from './checkpoint-transfer'
 import { pushLog } from '@shared/log-buffer'
 import { notifyDataChanged } from './data-version'
-import { EVENT_GENERATION_ENDED, EVENT_GENERATION_AFTER_COMMANDS, EVENT_CHAT_RENAMED, EVENT_GENERATION_STARTED, EVENT_GENERATION_STOPPED, EVENT_MESSAGE_DELETED, EVENT_MESSAGE_SENT, EVENT_MESSAGE_EDITED } from '@shared/constants/events'
+import { EVENT_GENERATION_ENDED, EVENT_GENERATION_AFTER_COMMANDS, EVENT_CHAT_RENAMED, EVENT_GENERATION_STARTED, EVENT_GENERATION_STOPPED, EVENT_MESSAGE_DELETED, EVENT_MESSAGE_SENT, EVENT_MESSAGE_EDITED, EVENT_GENERATE_AFTER_COMBINE_PROMPTS } from '@shared/constants/events'
 
 function parseRowKeywords(raw: string, expectedRows: number): string[][] {
   const trimmed = raw.trim()
@@ -90,6 +91,10 @@ function parseRowKeywords(raw: string, expectedRows: number): string[][] {
   }
 }
 
+function stripChatFileSuffix(name: string): string {
+  return name.replace(/\.jsonl$/i, '')
+}
+
 export class CranialNerveSession {
   readonly core: SqliteCore
   readonly character: CharacterGateway
@@ -113,14 +118,16 @@ export class CranialNerveSession {
   private currentChatToken: string | null = null
   private autoSwitchHandler: ((...args: unknown[]) => unknown) | null = null
   private reloadSeq = 0
-  private lastSnapshotIndex: number | null = null
   private initFailed = false
   private lastRecalledUserSendDate: string | null = null
   private realGenerationPending = false
   private regenerateFillPending = false
-  private regenerateState: { lastAiId: number } | null = null
+  private fillFailedBeforeGeneration = false
+  private regenerateState: { lastAiId: number; lastAiMes: string } | null = null
   private taskAbortCtrl: AbortController = new AbortController()
   private configWriteWarned = false
+  private dbLoadOk = false
+  private persistBlockedWarned = false
 
   constructor() {
     this.core = new SqliteCore()
@@ -144,6 +151,8 @@ export class CranialNerveSession {
       this.tableEditor = new TableEditor(this.core, this.ai)
       this.startAutoSwitch()
       this.bindCoreEvents()
+      registerRuntimeWorldbookInjection(this)
+      await cleanupDebugWorldbook(this)
       await this.reloadForChatChange()
       this.initFailed = false
     } catch (e) {
@@ -167,10 +176,15 @@ export class CranialNerveSession {
         this.realGenerationPending = false
         if (this.regenerateState) {
           const lastAiId = this.regenerateState.lastAiId
+          const lastAiMes = this.regenerateState.lastAiMes
           this.regenerateState = null
+          if (this.regenerateHasNoOutput(lastAiId, lastAiMes)) {
+            pushLog('warn', 'session', 'regenerate/swipe 失败或未产出，保留该楼数据，跳过自动重填')
+            return
+          }
           try {
             if (lastAiId != null && this.syncBridge) {
-              this.syncBridge.getRepo().removeFrame(lastAiId)
+              this.syncBridge.getRepo().removeFramesFrom(lastAiId)
               rollbackFillProgress(this, lastAiId)
             }
             await this.reloadForChatChange()
@@ -210,17 +224,19 @@ export class CranialNerveSession {
       notifyDataChanged()
       const isRegenerate = type === 'regenerate' || type === 'swipe'
       if (isRegenerate) {
+        this.fillFailedBeforeGeneration = false
         pushLog('info', 'session', 'regenerate/swipe：延迟删除旧帧，生成成功后回退并填表，中止则保留数据')
         const lastAiId = this.getLastAiMessageId()
         if (lastAiId != null) {
-          this.regenerateState = { lastAiId }
+          const lastAiMes = this.chat.getChat()[lastAiId]?.mes ?? ''
+          this.regenerateState = { lastAiId, lastAiMes }
           this.regenerateFillPending = true
         }
         return undefined
       }
       return undefined
     })
-    this.event.makeLast(EVENT_MESSAGE_SENT, (...args: unknown[]) => {
+    this.event.makeLast(EVENT_MESSAGE_SENT, async (...args: unknown[]) => {
       const msgId = args[0]
       if (typeof msgId !== 'number') {
         return
@@ -241,14 +257,34 @@ export class CranialNerveSession {
         return
       }
       this.lastRecalledUserSendDate = sendDate ?? null
+      try {
+        const fillResult = await onMessageSentForFill(this, msgId)
+        if (fillResult && !fillResult.ok) {
+          const category = fillResult.errorCategory
+          const isAbort = fillResult.error === 'aborted'
+          if (!isAbort && category !== 'config' && category !== 'conflict') {
+            this.fillFailedBeforeGeneration = true
+            const failText = fillResult.error ?? '数据更新失败'
+            const notifier = this.progressNotifier
+            const progress = notifier?.(`CranialNerve ${failText}，本次发送已中止，请重新发送`)
+            progress?.fail(failText)
+            return
+          }
+        }
+      } catch (e) {
+        this.fillFailedBeforeGeneration = true
+        const failText = e instanceof Error ? e.message : String(e)
+        const notifier = this.progressNotifier
+        const progress = notifier?.('CranialNerve 数据更新失败，本次发送已中止，请重新发送')
+        progress?.fail(failText)
+        pushLog('error', 'session', `onMessageSentForFill error: ${failText}`)
+        return
+      }
       return onPromptReady(this, msgId).then((recalled) => {
         if (!recalled) {
           this.lastRecalledUserSendDate = null
           this.realGenerationPending = false
         }
-        onMessageSentForFill(this, msgId).catch((e) => {
-          pushLog('error', 'session', `onMessageSentForFill error: ${e instanceof Error ? e.message : String(e)}`)
-        })
       }).catch((e) => {
         pushLog('error', 'session', `onPromptReady error: ${e instanceof Error ? e.message : String(e)}`)
       })
@@ -256,6 +292,22 @@ export class CranialNerveSession {
     this.event.on(EVENT_GENERATION_STARTED, () => {
       resetGenerationStopped()
       snapshotLastAiLength(this)
+    })
+    this.event.makeLast(EVENT_GENERATE_AFTER_COMBINE_PROMPTS, (...args: unknown[]) => {
+      if (!this.fillFailedBeforeGeneration) {
+        return
+      }
+      this.fillFailedBeforeGeneration = false
+      const payload = args[0] as { dryRun?: boolean } | undefined
+      if (payload?.dryRun === true) {
+        return
+      }
+      pushLog('warn', 'session', '填表失败，中止本次 AI 生成')
+      try {
+        getHostContext().stopGeneration?.()
+      } catch (e) {
+        pushLog('error', 'session', `stopGeneration 调用失败: ${e instanceof Error ? e.message : String(e)}`)
+      }
     })
     this.event.on(EVENT_GENERATION_STOPPED, () => {
       markGenerationStopped()
@@ -285,13 +337,23 @@ export class CranialNerveSession {
     this.event.on(EVENT_CHAT_RENAMED, (...args: unknown[]) => {
       const payload = args[0] as { oldFileName?: string; newFileName?: string } | undefined
       if (payload?.oldFileName && payload?.newFileName) {
-        this.renameWorldbook(payload.oldFileName, payload.newFileName).catch((e) => {
-          pushLog('error', 'session', `世界书重命名失败: ${e instanceof Error ? e.message : String(e)}`)
+        const oldToken = stripChatFileSuffix(payload.oldFileName)
+        const newToken = stripChatFileSuffix(payload.newFileName)
+        this.vectorIndexStore.migrate(oldToken, newToken).catch((e) => {
+          pushLog('error', 'session', `向量索引迁移失败: ${e instanceof Error ? e.message : String(e)}`)
         })
       }
     })
-    this.event.on(EVENT_MESSAGE_DELETED, () => {
+    this.event.on(EVENT_MESSAGE_DELETED, (...args: unknown[]) => {
       pushLog('info', 'session', '消息删除，重建内存库以回退数据')
+      if (this.syncBridge) {
+        const newLength = typeof args[0] === 'number' ? args[0] : this.chat.getChat().length
+        if (newLength <= 0) {
+          this.syncBridge.getRepo().removeAllFrames()
+        } else if (this.dbLoadOk && this.syncBridge.countSnapshots() === 0) {
+          this.syncBridge.writeCheckpoint(newLength - 1, 'migration', this.currentTemplateId ?? undefined)
+        }
+      }
       this.reloadForChatChange().catch((e) => {
         pushLog('error', 'session', `删除消息后重建失败: ${e instanceof Error ? e.message : String(e)}`)
       })
@@ -443,8 +505,16 @@ export class CranialNerveSession {
   async reloadForChatChange(): Promise<void> {
     const mySeq = ++this.reloadSeq
     const prevToken = this.currentChatToken
+    try {
+      const ctx = getHostContext()
+      const chatId = ctx.chatId ?? ctx.getCurrentChatId?.()
+      if (chatId && typeof chatId === 'string') {
+        this.currentChatToken = chatId
+      }
+    } catch {}
     this.lastRecalledUserSendDate = null
     this.realGenerationPending = false
+    this.fillFailedBeforeGeneration = false
     this.abortCurrentTask()
     await flushChatSave(this)
     try {
@@ -458,7 +528,6 @@ export class CranialNerveSession {
     if (prevToken) {
       clearTimeRegistration(prevToken)
     }
-    this.currentChatToken = null
     this.core.dispose()
     try {
       await this.core.init()
@@ -555,36 +624,9 @@ export class CranialNerveSession {
       return
     }
     try {
-      await cleanupStaleBooks(this)
-      if (mySeq !== this.reloadSeq) {
-        return
-      }
-      if (!this.hasValidChatToken()) {
-        pushLog('info', 'session', '无有效 chatId，跳过世界书同步（仅清理残留）')
-        return
-      }
-      await syncToWorldbook(this)
+      await cleanupLegacyWorldbooks(this)
     } catch (e) {
       pushLog('error', 'session', `世界书初始化失败: ${e instanceof Error ? e.message : String(e)}`)
-    }
-  }
-
-  private async renameWorldbook(oldToken: string, newToken: string): Promise<void> {
-    if (oldToken === newToken) return
-    const wb = this.worldbook
-    const oldName = buildBookName(oldToken)
-    const newName = buildBookName(newToken)
-    const all = wb.listWorldbookNames()
-    if (!all.includes(oldName)) return
-    try {
-      const data = await wb.loadLorebook(oldName)
-      await wb.saveLorebook(newName, data)
-      await wb.deleteWorldbook(oldName)
-      this.currentChatToken = newToken
-      await wb.attachToChat(newName)
-      pushLog('warn', 'session', `世界书重命名: ${oldName} -> ${newName}`)
-    } catch (e) {
-      pushLog('error', 'session', `世界书重命名失败: ${e instanceof Error ? e.message : String(e)}`)
     }
   }
 
@@ -653,9 +695,9 @@ export class CranialNerveSession {
         this.syncBridge.writeCheckpoint(targetId, 'manual', this.currentTemplateId ?? undefined)
       }
       try {
-        await syncToWorldbook(this)
+        await refreshRuntimeWorldbook(this)
       } catch (e) {
-        pushLog('error', 'session', `reinitWithTemplate 同步世界书失败: ${e instanceof Error ? e.message : String(e)}`)
+        pushLog('error', 'session', `reinitWithTemplate 刷新世界书失败: ${e instanceof Error ? e.message : String(e)}`)
       }
       await this.chat.saveChat().catch((e) => {
         pushLog('warn', 'session', `reinitWithTemplate 保存聊天失败: ${e instanceof Error ? e.message : String(e)}`)
@@ -745,7 +787,7 @@ export class CranialNerveSession {
       throw new Error('session not initialized')
     }
     const result = this.syncBridge.load(this.template ?? undefined)
-    this.lastSnapshotIndex = result.snapshotIndex
+    this.dbLoadOk = result.ok
     if (!result.ok) {
       pushLog('warn', 'session', `数据库快照加载失败: ${result.warnings.join('; ')}`)
       return false
@@ -769,7 +811,7 @@ export class CranialNerveSession {
     return this.syncBridge?.lastLoadWarnings ?? []
   }
 
-  getLoadDiagnostic(): { snapshotIndex: number | null; snapshotCount: number; lastAiIndex: number | null } {
+  getLoadDiagnostic(): { snapshotIndex: number | null; snapshotCount: number; lastAiIndex: number | null; criticalWarnings: string[] } {
     const chat = this.chat.getChat()
     let lastAiIndex: number | null = null
     for (let i = chat.length - 1; i >= 0; i--) {
@@ -779,11 +821,29 @@ export class CranialNerveSession {
         break
       }
     }
-    return {
-      snapshotIndex: this.lastSnapshotIndex,
-      snapshotCount: this.syncBridge?.countSnapshots() ?? 0,
-      lastAiIndex
+    const warnings = this.syncBridge?.lastLoadWarnings ?? []
+    const criticalWarnings = warnings.filter((w) => (
+      w.includes('无 checkpoint') ||
+      w.includes('快照重建失败') ||
+      w.includes('帧数据损坏') ||
+      w.includes('回放 SQL 失败')
+    ))
+    let snapshotIndex: number | null = null
+    let snapshotCount = 0
+    if (this.syncBridge) {
+      const repo = this.syncBridge.getRepo()
+      snapshotCount = repo.countFrames()
+      const latest = repo.findLatestFrameMessageId()
+      if (latest != null) {
+        for (let i = latest; i >= 0; i--) {
+          if (repo.loadFrame(i)?.checkpoint?.data) {
+            snapshotIndex = i
+            break
+          }
+        }
+      }
     }
+    return { snapshotIndex, snapshotCount, lastAiIndex, criticalWarnings }
   }
 
   listSnapshotIndices(): number[] {
@@ -822,11 +882,11 @@ export class CranialNerveSession {
       throw new Error('session not initialized')
     }
     const result = this.syncBridge.loadSnapshotAt(index)
-    this.lastSnapshotIndex = result.snapshotIndex
     if (!result.ok) {
       pushLog('warn', 'session', `手动恢复快照失败: ${result.warnings.join('; ')}`)
       return false
     }
+    this.dbLoadOk = true
     const chat = this.chat.getChat()
     const lastMsgId = chat.length - 1
     if (lastMsgId >= 0) {
@@ -837,15 +897,28 @@ export class CranialNerveSession {
     return true
   }
 
+  private guardPersist(): boolean {
+    if (this.dbLoadOk) return true
+    if ((this.syncBridge?.countSnapshots() ?? 0) === 0) return true
+    pushLog('error', 'session', '数据库快照加载失败（无 checkpoint 基线），已拒绝写入，避免空库覆盖旧帧')
+    if (!this.persistBlockedWarned) {
+      this.persistBlockedWarned = true
+      this.toastNotifier?.warning('数据库加载失败，已暂停写入保护数据。请查看 Debug 页日志或导出快照备份。')
+    }
+    return false
+  }
+
   saveToChat(messageId: number): void {
     if (!this.syncBridge) {
       throw new Error('session not initialized')
     }
+    if (!this.guardPersist()) return
     const cfg = this.config.read()
     this.ensureBoundTemplate()
     this.syncBridge.persistManual(messageId, {
       strategy: cfg.snapshotStrategy,
       retainFloors: cfg.retainFloors,
+      interval: cfg.checkpointInterval,
       templateId: this.currentTemplateId ?? undefined
     })
     notifyDataChanged()
@@ -904,6 +977,7 @@ export class CranialNerveSession {
 
   persistAfterFill(messageId: number, operations: MutationOperation[]): void {
     if (!this.syncBridge) return
+    if (!this.guardPersist()) return
     const repo = this.getSyncBridgeRepo()
     if (!repo) return
     const cfg = this.config.read()
@@ -919,6 +993,7 @@ export class CranialNerveSession {
 
   finishFillBucket(lastFloor: number): void {
     if (!this.syncBridge) return
+    if (!this.guardPersist()) return
     const cfg = this.config.read()
     if (cfg.snapshotStrategy === 'latest-only') return
     const repo = this.getSyncBridgeRepo()
@@ -945,6 +1020,31 @@ export class CranialNerveSession {
     return null
   }
 
+  private regenerateHasNoOutput(lastAiId: number, lastAiMes: string): boolean {
+    const sp = SillyTavern?.getContext()?.streamingProcessor
+    if (sp && sp.isStopped && !sp.isFinished) {
+      return true
+    }
+    const chat = this.chat.getChat()
+    let curLastAiId = -1
+    let curLastAiMes = ''
+    for (let i = chat.length - 1; i >= 0; i--) {
+      const msg = chat[i]
+      if (msg && !msg.is_user && !msg.is_system) {
+        curLastAiId = i
+        curLastAiMes = msg.mes ?? ''
+        break
+      }
+    }
+    if (curLastAiId < lastAiId) {
+      return true
+    }
+    if (curLastAiId === lastAiId && curLastAiMes === lastAiMes) {
+      return true
+    }
+    return false
+  }
+
   getLastUserIdx(): number {
     const chat = this.chat.getChat()
     for (let i = chat.length - 1; i >= 0; i--) {
@@ -958,6 +1058,7 @@ export class CranialNerveSession {
 
   private appendManualLog(statements: string[], params?: (string | number | null)[][]): void {
     if (!this.syncBridge) return
+    if (!this.guardPersist()) return
     const targetId = this.getLastAiMessageId()
     if (targetId == null) return
     this.syncBridge.appendManualSqlLog(targetId, statements, params)
@@ -1168,14 +1269,15 @@ export class CranialNerveSession {
       this.saveConfig(cfg)
       const chat = this.chat.getChat()
       const lastMsgId = chat.length - 1
-      if (lastMsgId >= 0) {
-        this.saveToChat(lastMsgId)
+      if (lastMsgId >= 0 && this.syncBridge) {
+        this.ensureBoundTemplate()
+        this.syncBridge.writeCheckpoint(lastMsgId, 'manual', this.currentTemplateId ?? undefined)
       }
       try {
-        await syncToWorldbook(this)
+        await refreshRuntimeWorldbook(this)
         await this.chat.saveChat()
       } catch (e) {
-        pushLog('error', 'session', `applyChronicleTableDef 同步失败: ${e instanceof Error ? e.message : String(e)}`)
+        pushLog('error', 'session', `applyChronicleTableDef 刷新世界书失败: ${e instanceof Error ? e.message : String(e)}`)
       }
       notifyDataChanged()
     })

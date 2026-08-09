@@ -1,9 +1,14 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { runManualFill, buildWorldbookContext } from '../src/core/table/fill-orchestrator'
 import SqliteCore from '../src/db/sqlite/core'
 import SqliteSyncBridge from '../src/db/sqlite/sync-bridge'
 import type { ChatGateway } from '../src/db/gateways/chat'
 import type { CranialNerveSession } from '../src/core/session'
+import { getRuntimeWorldbookController } from '../src/core/worldbook/runtime-worldbook'
+
+beforeEach(() => {
+  getRuntimeWorldbookController().unregister()
+})
 
 vi.mock('@db/gateways/host-context', () => ({
   getHostContext: () => ({ characters: {}, characterId: 0, chatId: 'test' }),
@@ -63,6 +68,11 @@ function makeRunSession(core: SqliteCore, chat: FakeMessage[], editorRun: (ctx: 
     chat: { getChat: () => chat, readChatMetadata: (key: string) => meta[key], writeChatMetadata: (key: string, value: unknown) => { meta[key] = value } },
     getActiveSegments: () => [{ id: 's1', name: '正文', role: 'user' as const, content: '正文: {{conversation}}' }],
     worldbook: { getCurrentCharLorebookName: () => null, loadLorebook: async () => ({ entries: {} }) },
+    event: { on: () => {}, off: () => {} },
+    isChatActive: () => true,
+    listTables: () => ['cn_chronicle'],
+    getTableRowsWithRowid: () => [{ columns: ['key', 'chronicle_text', 'important_word'], rows: [] }],
+    getTableDef: () => null,
     getTableEditor: () => ({ run: editorRun }),
     getSyncBridgeRepo: () => syncBridge.getRepo(),
     applySnapshot: () => {},
@@ -149,5 +159,35 @@ describe('世界书扫描文本同步剥离', () => {
     const result = await buildWorldbookContext(session, '我今天去了咖啡馆')
     expect(result).not.toContain('纪要A全文')
     expect(result).toContain('条目B内容')
+  })
+})
+
+describe('CN 运行时条目参与 {{worldbook}} 扫描', () => {
+  it('keys 行存在时 CN 纪要条目激活，剥离后不激活；普通 keyword 条目始终激活', async () => {
+    const core = new SqliteCore()
+    await core.init()
+    core.run('CREATE TABLE cn_chronicle (key TEXT, chronicle_text TEXT, important_word TEXT)')
+    core.run("INSERT INTO cn_chronicle (key, chronicle_text, important_word) VALUES ('CN0001', '咖啡馆', '咖啡馆')")
+    core.run('CREATE TABLE t1 (name TEXT, desc TEXT)')
+    core.run("INSERT INTO t1 (name, desc) VALUES ('咖啡馆', '咖啡馆的老板是老熟人')")
+    const chat: FakeMessage[] = []
+    const session = makeRunSession(core, chat, vi.fn(async (_ctx: { segments: { content: string }[] }) => ({ ok: true, attempts: 1, sqls: [] })))
+    ;(session as unknown as { getTableRowsWithRowid: (t: string) => Array<{ columns: string[]; rows: Record<string, unknown>[] }> }).getTableRowsWithRowid = (t: string) =>
+      t === 'cn_chronicle'
+        ? [{ columns: ['key', 'chronicle_text', 'important_word'], rows: [{ key: 'CN0001', chronicle_text: '咖啡馆', important_word: '咖啡馆' }] }]
+        : [{ columns: ['name', 'desc'], rows: [{ name: '咖啡馆', desc: '咖啡馆的老板是老熟人' }] }]
+    ;(session as unknown as { listTables: () => string[] }).listTables = () => ['cn_chronicle', 't1']
+    ;(session as unknown as { getTableDef: (t: string) => unknown }).getTableDef = (t: string) =>
+      t === 'cn_chronicle'
+        ? null
+        : ({ name: 't1', exportConfig: { enabled: true, entryType: 'keyword', keywordMode: 'custom', keywordColumn: 'name' } } as unknown)
+    const withKeys = await buildWorldbookContext(session, 'CN0001 CN0002\n我今天去了咖啡馆')
+    expect(withKeys).toContain('咖啡馆的老板是老熟人')
+    expect(withKeys).toContain('"chronicle_text":"咖啡馆"')
+    const stripped = await buildWorldbookContext(session, '我今天去了咖啡馆')
+    expect(stripped).not.toContain('CN0001')
+    expect(stripped).not.toContain('"chronicle_text":"咖啡馆"')
+    expect(stripped).toContain('咖啡馆的老板是老熟人')
+    core.dispose()
   })
 })

@@ -8,7 +8,8 @@ import {
 	createPersistContext,
 	writeCheckpoint,
 	appendSqlLog,
-	retainRecentFrames
+	retainRecentFrames,
+	findLastCheckpointId
 } from './frame-persist'
 import type { SqlBatchOperation, CheckpointReason } from '@shared/types/storage-frame'
 import type { SnapshotStrategy } from '@shared/types/config'
@@ -23,6 +24,7 @@ export interface LoadResult {
 export interface PersistManualOpts {
 	strategy: SnapshotStrategy
 	retainFloors: number
+	interval?: number
 	templateId?: string
 }
 
@@ -43,7 +45,11 @@ export default class SqliteSyncBridge {
 			writeCheckpoint(ctx, messageId, 'manual', opts.templateId)
 			return
 		}
-		writeCheckpoint(ctx, messageId, 'manual', opts.templateId)
+		const lastCpId = findLastCheckpointId(ctx, messageId)
+		const interval = opts.interval ?? 0
+		if (lastCpId == null || (interval > 0 && messageId - lastCpId >= interval)) {
+			writeCheckpoint(ctx, messageId, 'manual', opts.templateId)
+		}
 		if (opts.strategy === 'retain-recent') {
 			retainRecentFrames(ctx, opts.retainFloors)
 		}

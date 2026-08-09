@@ -1,6 +1,7 @@
 import { getRequestHeaders } from './host-context'
 import { pushLog, isDebugMode } from '@shared/log-buffer'
 import { pushPromptTrace, appendTraceResponse } from '@shared/prompt-trace'
+import { mergeAbort } from '@shared/abort'
 
 export interface AiChatMessage {
     role: 'system' | 'user' | 'assistant'
@@ -153,22 +154,6 @@ async function doChatCompletion(
     } finally {
         cleanup()
     }
-}
-
-function mergeAbort(signal: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; cleanup: () => void } {
-    const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    if (timeoutMs > 0) {
-        timer = setTimeout(() => controller.abort(new DOMException('AI call timeout', 'AbortError')), timeoutMs)
-    }
-    if (signal) {
-        if (signal.aborted) {
-            controller.abort(signal.reason)
-        } else {
-            signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true })
-        }
-    }
-    return { signal: controller.signal, cleanup: () => { if (timer) clearTimeout(timer) } }
 }
 
 function buildCustomHeaders(config: AiClientConfig): string {

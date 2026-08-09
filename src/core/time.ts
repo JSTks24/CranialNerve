@@ -1,6 +1,68 @@
 import type { ChronicleEntry } from '@shared/types/worldbook'
+import { pushLog } from '@shared/log-buffer'
 
 const DEFAULT_TIME_PROMPT = 'ISO 8601 格式（YYYY-MM-DDTHH:MM）'
+
+const MINUTE_MS = 60_000
+const HOUR_MS = 3_600_000
+
+export function normalizeTimeString(raw: string | undefined): string | undefined {
+	if (!raw) {
+		return raw
+	}
+	const trimmed = raw.trim()
+	if (trimmed.length === 0) {
+		return raw
+	}
+	const withDash = trimmed.replace(/\//g, '-')
+	const m = withDash.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/)
+	if (!m) {
+		return withDash
+	}
+	const month = m[2]!.padStart(2, '0')
+	const day = m[3]!.padStart(2, '0')
+	const date = `${m[1]}-${month}-${day}`
+	const rest = m[4] ?? ''
+	if (rest.length === 0) {
+		return `${date}T00:00`
+	}
+	let tail = rest
+	if (tail[0] === ' ') {
+		tail = `T${tail.slice(1)}`
+	}
+	if (tail[0] !== 'T') {
+		return `${date}${tail}`
+	}
+	const tm = tail.match(/^T(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(.*)$/)
+	if (!tm) {
+		return `${date}${tail}`
+	}
+	const hh = tm[1]!.padStart(2, '0')
+	const mm = tm[2]!.padStart(2, '0')
+	const ss = tm[3] ? `:${tm[3].padStart(2, '0')}` : ''
+	return `${date}T${hh}:${mm}${ss}${tm[4] ?? ''}`
+}
+
+export function formatDisplayTime(raw: string | undefined): string | undefined {
+	if (!raw) {
+		return raw
+	}
+	const normalized = normalizeTimeString(raw)
+	if (!normalized) {
+		return normalized
+	}
+	const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}))?/)
+	if (!m) {
+		return normalized
+	}
+	const date = `${m[1]}年${Number(m[2])}月${Number(m[3])}日`
+	const hh = m[4]
+	const mm = m[5]
+	if (hh && mm && !(hh === '00' && mm === '00')) {
+		return `${date} ${Number(hh)}:${mm}`
+	}
+	return date
+}
 
 export type TimeCalculator = (entry: ChronicleEntry, currentTime: string) => string
 export type TimePromptGetter = () => string
@@ -50,9 +112,7 @@ export function validateTimeRegistration(token: string): void {
 	const hasCalculator = reg?.calculator !== null && reg?.calculator !== undefined
 	const hasPrompt = reg?.prompt !== null && reg?.prompt !== undefined
 	if (hasCalculator !== hasPrompt) {
-		throw new Error(
-			'registerTimeCalculator 和 registerTimePrompt 必须成对注册或都不注册'
-		)
+		pushLog('warn', 'time', 'registerTimeCalculator 和 registerTimePrompt 必须成对注册或都不注册')
 	}
 }
 
@@ -69,24 +129,34 @@ export function computeTimeDelta(token: string, entry: ChronicleEntry, currentTi
 }
 
 export function resolveStoryNowTime(entries: ChronicleEntry[]): string | undefined {
-	let bestMs = Number.NEGATIVE_INFINITY
-	let bestRaw: string | undefined
+	const candidates: { raw: string; ms: number }[] = []
 	for (const entry of entries) {
 		for (const raw of [entry.timeEnd, entry.timeStart]) {
 			if (!raw) {
 				continue
 			}
-			const ms = new Date(raw).getTime()
+			const normalized = normalizeTimeString(raw)
+			if (!normalized) {
+				continue
+			}
+			const ms = new Date(normalized).getTime()
 			if (Number.isNaN(ms)) {
 				continue
 			}
-			if (ms > bestMs) {
-				bestMs = ms
-				bestRaw = raw
-			}
+			candidates.push({ raw: normalized, ms })
 		}
 	}
-	return bestRaw
+	candidates.sort((a, b) => b.ms - a.ms)
+	while (candidates.length > 1) {
+		const max = candidates[0]!
+		const second = candidates[1]!
+		if (max.ms - second.ms > 366 * 86400000) {
+			candidates.shift()
+			continue
+		}
+		break
+	}
+	return candidates[0]?.raw
 }
 
 function defaultCompute(entry: ChronicleEntry, currentTime: string): string {
@@ -104,11 +174,14 @@ function defaultCompute(entry: ChronicleEntry, currentTime: string): string {
 	if (diffMs < 0) {
 		return '未来'
 	}
-	if (diffMs < 2 * 3600 * 1000) {
-		return '刚刚'
-	}
 	if (isSameDay(ref, target)) {
-		return '今天'
+		if (diffMs < MINUTE_MS) {
+			return '刚刚'
+		}
+		if (diffMs < HOUR_MS) {
+			return `${Math.floor(diffMs / MINUTE_MS)}分钟前`
+		}
+		return `${Math.floor(diffMs / HOUR_MS)}小时前`
 	}
 	const dayDiff = dayDifference(ref, target)
 	if (dayDiff === 1) {
@@ -117,6 +190,12 @@ function defaultCompute(entry: ChronicleEntry, currentTime: string): string {
 	if (dayDiff === 2) {
 		return '前天'
 	}
+	if (dayDiff >= 365) {
+		return `${Math.floor(dayDiff / 365)}年前`
+	}
+	if (dayDiff >= 30) {
+		return `${Math.floor(dayDiff / 30)}月前`
+	}
 	return `${dayDiff}天前`
 }
 
@@ -124,7 +203,8 @@ function parseTime(iso: string | undefined): Date | null {
 	if (!iso) {
 		return null
 	}
-	const d = new Date(iso)
+	const normalized = normalizeTimeString(iso)
+	const d = normalized ? new Date(normalized) : new Date(Number.NaN)
 	return Number.isNaN(d.getTime()) ? null : d
 }
 

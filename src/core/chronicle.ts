@@ -8,13 +8,11 @@ import type {
 import type { VectorGateway } from '@db/gateways/vector'
 import type { PromptSegment, VectorConfig } from '@shared/types/config'
 import { interpolate } from '@shared/prompts/interpolate'
-import { computeTimeDelta, resolveStoryNowTime } from './time'
+import { computeTimeDelta, resolveStoryNowTime, normalizeTimeString } from './time'
 import type { ChronicleEntry } from '@shared/types/worldbook'
 import type { VectorIndexStore, ChronicleVectorIndex } from './chronicle/vector-index-store'
 import { sparseSearchBm25, reciprocalRankFusion } from './chronicle/bm25'
 import { buildSearchableText } from './chronicle/searchable-text'
-
-const VECTOR_TOP_K = 20
 
 export interface RecallContext {
   clientConfig: AiClientConfig
@@ -28,6 +26,7 @@ export interface RecallContext {
   vectorEnabled: boolean
   vectorConfig: VectorConfig
   chatToken: string
+  recallCandidateCount: number
   recallRecentFixedInjectCount: number
   recallMinScore: number
   signal?: AbortSignal
@@ -56,13 +55,20 @@ export default function createChronicleRecaller(
       if (all.length === 0) {
         return []
       }
-      const index = ctx.vectorEnabled
-        ? await indexStore.ensureVectors(ctx.chatToken, all, vector, ctx.vectorConfig)
+      const vectorReady =
+        ctx.vectorEnabled &&
+        !!ctx.vectorConfig.embeddingEndpoint &&
+        !!ctx.vectorConfig.embeddingModel
+      const index = vectorReady
+        ? await indexStore.ensureVectors(ctx.chatToken, all, vector, ctx.vectorConfig, {
+            signal: ctx.signal,
+            timeoutMs: ctx.callOptions?.timeoutMs ?? 0
+          })
         : { version: 0, chatToken: ctx.chatToken, entries: [] }
       const candidates = await prefilterByVector(vector, ctx, all, index)
       const keys = await filterRelevantKeys(ai, ctx, candidates)
       const recentKeys = getRecentKeys(all, ctx.recallRecentFixedInjectCount)
-      const mergedKeys = [...new Set([...keys, ...recentKeys])]
+      const mergedKeys = [...new Set([...recentKeys, ...keys])]
       const referenceTime = resolveStoryNowTime(all) ?? ctx.currentTime
       const items: RecallItem[] = []
       for (const key of mergedKeys) {
@@ -81,22 +87,24 @@ export default function createChronicleRecaller(
   }
 }
 
-async function prefilterByVector(
+export async function prefilterByVector(
   vector: VectorGateway,
   ctx: RecallContext,
   all: ChronicleEntry[],
   index: ChronicleVectorIndex
 ): Promise<ChronicleEntry[]> {
+  const candidateLimit = Math.max(1, ctx.recallCandidateCount || 50)
   if (!ctx.vectorEnabled) {
-    return all
+    return bm25Prefilter(all, ctx.userMessage, candidateLimit)
   }
   if (!ctx.vectorConfig.embeddingEndpoint || !ctx.vectorConfig.embeddingModel) {
-    return all
+    return bm25Prefilter(all, ctx.userMessage, candidateLimit)
   }
   try {
-    const queryVec = (await vector.embed([ctx.userMessage], ctx.vectorConfig))[0]
+    const vectorOptions = { signal: ctx.signal, timeoutMs: ctx.callOptions?.timeoutMs ?? 0 }
+    const queryVec = (await vector.embed([ctx.userMessage], ctx.vectorConfig, vectorOptions))[0]
     if (!queryVec || queryVec.length === 0) {
-      return all
+      return bm25Prefilter(all, ctx.userMessage, candidateLimit)
     }
     const indexMap = new Map(index.entries.map((e) => [e.key, e.vector]))
     const denseScored = all
@@ -106,27 +114,53 @@ async function prefilterByVector(
       })
       .filter((s) => s.score >= ctx.recallMinScore)
       .sort((a, b) => b.score - a.score)
-      .slice(0, Math.min(VECTOR_TOP_K, all.length))
+      .slice(0, Math.min(candidateLimit, all.length))
     const docs = all.map((e) => ({ key: e.key, text: buildSearchableText(e) }))
-    const bm25Scored = sparseSearchBm25(ctx.userMessage, docs, Math.min(VECTOR_TOP_K, all.length))
+    const bm25Scored = sparseSearchBm25(ctx.userMessage, docs, Math.min(candidateLimit, all.length))
     const fused = reciprocalRankFusion(
       [denseScored, bm25Scored],
       60,
-      Math.min(VECTOR_TOP_K, all.length)
+      Math.min(candidateLimit, all.length)
     )
     const fusedKeys = new Set(fused.map((f) => f.key))
     const candidates = all.filter((e) => fusedKeys.has(e.key))
-    if (ctx.vectorConfig.rerankEndpoint && ctx.vectorConfig.rerankModel) {
+    if (candidates.length > 0 && ctx.vectorConfig.rerankEndpoint && ctx.vectorConfig.rerankModel) {
       const candidateDocs = candidates.map((e) => buildSearchableText(e))
-      const order = await vector.rerank(ctx.userMessage, candidateDocs, ctx.vectorConfig)
-      return order
+      const order = await vector.rerank(ctx.userMessage, candidateDocs, ctx.vectorConfig, vectorOptions)
+      const seen = new Set<number>()
+      const uniqueOrder: number[] = []
+      for (const idx of order) {
+        if (!Number.isInteger(idx) || idx < 0 || idx >= candidates.length) continue
+        if (seen.has(idx)) continue
+        seen.add(idx)
+        uniqueOrder.push(idx)
+      }
+      return uniqueOrder
         .map((idx) => candidates[idx])
         .filter((e): e is ChronicleEntry => e != null)
     }
     return candidates
-  } catch {
+  } catch (e) {
+    if (ctx.signal?.aborted) {
+      throw e
+    }
+    return bm25Prefilter(all, ctx.userMessage, candidateLimit)
+  }
+}
+
+function bm25Prefilter(all: ChronicleEntry[], query: string, limit: number): ChronicleEntry[] {
+  if (all.length <= limit) {
     return all
   }
+  const docs = all.map((e) => ({ key: e.key, text: buildSearchableText(e) }))
+  const sparse = sparseSearchBm25(query, docs, limit)
+  if (sparse.length === 0) {
+    return all.slice(-limit)
+  }
+  const byKey = new Map(all.map((e) => [e.key, e]))
+  return sparse
+    .map((r) => byKey.get(r.key))
+    .filter((e): e is ChronicleEntry => e != null)
 }
 
 function cosine(a: number[], b: number[]): number {
@@ -151,18 +185,25 @@ function cosine(a: number[], b: number[]): number {
 
 function parseTimeMs(iso: string | undefined): number | undefined {
   if (!iso) return undefined
-  const ms = new Date(iso).getTime()
+  const normalized = normalizeTimeString(iso)
+  const ms = normalized ? new Date(normalized).getTime() : Number.NaN
   return Number.isNaN(ms) ? undefined : ms
 }
 
-function getRecentKeys(entries: ChronicleEntry[], count: number): string[] {
+export function getRecentKeys(entries: ChronicleEntry[], count: number): string[] {
   if (count <= 0 || entries.length === 0) return []
-  const sorted = [...entries].sort((a, b) => {
-    const ta = parseTimeMs(a.timeStart) ?? 0
-    const tb = parseTimeMs(b.timeStart) ?? 0
-    return tb - ta
-  })
-  return sorted.slice(0, count).map((e) => e.key)
+  const withTime: { key: string; ms: number }[] = []
+  const withoutTime: string[] = []
+  for (const e of entries) {
+    const ms = parseTimeMs(e.timeStart)
+    if (ms === undefined) {
+      withoutTime.push(e.key)
+    } else {
+      withTime.push({ key: e.key, ms })
+    }
+  }
+  withTime.sort((a, b) => b.ms - a.ms)
+  return [...withTime.map((t) => t.key), ...withoutTime].slice(0, count)
 }
 
 async function filterRelevantKeys(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildRecallCardHtml } from '../src/ui/recall-card/template'
+import { buildRecallCardHtml, recomputeTimeDeltas } from '../src/ui/recall-card/template'
 import type { RecallCardPayload } from '../src/shared/types/recall-card'
 
 const payload: RecallCardPayload = {
@@ -66,12 +66,68 @@ describe('buildRecallCardHtml', () => {
     expect(html2).toContain('&lt;img src=x')
   })
 
+  it('ISO 时间渲染为中文全式而非原始字符串', () => {
+    const isoPayload: RecallCardPayload = {
+      v: 1,
+      items: [{ ...payload.items[0]!, timeStart: '2026-08-05T14:30', timeEnd: '2026-08-05T16:00' }],
+    }
+    const html = buildRecallCardHtml(isoPayload, 'x')
+    expect(html).toContain('2026年8月5日 14:30')
+    expect(html).toContain('2026年8月5日 16:00')
+    expect(html).not.toContain('2026-08-05T14:30')
+    expect(html).not.toContain('2026-08-05T16:00')
+  })
+
   it('radio group 带 uid 互不干扰', () => {
     const a = buildRecallCardHtml(payload, 'x')
     const b = buildRecallCardHtml(payload, 'x')
     const nameA = a.match(/name="(r-[^"]+)"/)![1]
     const nameB = b.match(/name="(r-[^"]+)"/)![1]
     expect(nameA).not.toBe(nameB)
+  })
+})
+
+describe('recomputeTimeDeltas', () => {
+  it('按基准重算 timeDeltaText，旧固化文案被覆盖', () => {
+    const p: RecallCardPayload = {
+      v: 1,
+      items: [
+        { key: 'CN0001', timeDeltaText: '刚刚', timeStart: '2024-03-15T09:30', timeEnd: '', location: '', summary: '' },
+        { key: 'CN0002', timeDeltaText: '刚刚', timeStart: '2024-03-15T10:00', timeEnd: '', location: '', summary: '' },
+      ],
+    }
+    const out = recomputeTimeDeltas(p, '2024-03-15T10:30', 't1')
+    expect(out.items[0]!.timeDeltaText).toBe('1小时前')
+    expect(out.items[1]!.timeDeltaText).toBe('30分钟前')
+  })
+
+  it('时间解析失败（时间不明）时保留原文案不劣化', () => {
+    const p: RecallCardPayload = {
+      v: 1,
+      items: [{ key: 'CN0001', timeDeltaText: '刚刚', timeStart: '7月28日', timeEnd: '', location: '', summary: '' }],
+    }
+    const out = recomputeTimeDeltas(p, '2024-03-15T10:30', 't1')
+    expect(out.items[0]!.timeDeltaText).toBe('刚刚')
+  })
+
+  it('不修改原 payload', () => {
+    const p: RecallCardPayload = {
+      v: 1,
+      items: [{ key: 'CN0001', timeDeltaText: '刚刚', timeStart: '2024-03-15T09:30', timeEnd: '', location: '', summary: '' }],
+    }
+    const out = recomputeTimeDeltas(p, '2024-03-15T10:30', 't1')
+    expect(out).not.toBe(p)
+    expect(out.items[0]).not.toBe(p.items[0])
+    expect(p.items[0]!.timeDeltaText).toBe('刚刚')
+  })
+
+  it('无时间条目重算为时间不明时保留原值', () => {
+    const p: RecallCardPayload = {
+      v: 1,
+      items: [{ key: 'CN0001', timeDeltaText: '昨天', timeStart: '', timeEnd: '', location: '', summary: '' }],
+    }
+    const out = recomputeTimeDeltas(p, '2024-03-15T10:30', 't1')
+    expect(out.items[0]!.timeDeltaText).toBe('昨天')
   })
 })
 
