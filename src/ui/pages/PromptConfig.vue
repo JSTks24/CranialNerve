@@ -1344,8 +1344,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
                           <option
                             value="ai_prompt"
                             :selected="table.exportConfig?.keywordMode === 'ai_prompt'"
+                            title="选择后，该表数据更新时会在下次生成前额外调用一次 AI 生成关键词（有缓存，同数据不重复调用）"
                           >
-                            AI 生成
+                            AI 生成（额外调用一次 AI）
                           </option>
                         </select>
                       </div>
@@ -1385,6 +1386,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
                           <i class="fa-solid fa-pen"></i>
                           编辑提示词
                         </button>
+                        <span class="prompt-editor__desc">该表数据更新后，下次生成前会额外调用一次 AI 生成关键词（缓存命中不重复调用）</span>
                       </div>
                       <div class="tpl-field" style="flex: 0 0 180px">
                         <label class="tpl-label" style="font-size: 12px">注入位置</label>

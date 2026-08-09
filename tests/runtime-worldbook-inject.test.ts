@@ -68,6 +68,7 @@ function makeSession(overrides: Record<string, unknown> = {}) {
     })),
     generateKeywordsForRows: vi.fn(async () => [['甲key']]),
     getChronicleTableDef: () => ({ name: 'cn_chronicle', columns: [] }),
+    getTaskAbortSignal: vi.fn(() => undefined),
     ...overrides
   }
   return { session, handlers }

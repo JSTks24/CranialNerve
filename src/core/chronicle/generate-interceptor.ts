@@ -8,14 +8,19 @@ interface InterceptorChatItem {
   mes?: unknown
 }
 
-export function registerGenerateInterceptor(getFadeDepth?: () => number): void {
+export function registerGenerateInterceptor(getFadeDepth?: () => number, isRecallEnabled?: () => boolean): void {
   ;(globalThis as Record<string, unknown>)[GLOBAL_KEY] = (chat: InterceptorChatItem[]): void => {
     let value: unknown
     try {
       value = getFadeDepth?.()
     } catch {}
     const fadeMin = resolveFadeMinDepth(value)
-    if (fadeMin <= 0) {
+    let enabled: unknown
+    try {
+      enabled = isRecallEnabled?.()
+    } catch {}
+    const stripAll = enabled === false
+    if (!stripAll && fadeMin <= 0) {
       return
     }
     for (let i = 0; i < chat.length; i++) {
@@ -24,7 +29,7 @@ export function registerGenerateInterceptor(getFadeDepth?: () => number): void {
         continue
       }
       const depth = chat.length - 1 - i
-      if (depth < fadeMin) {
+      if (!stripAll && depth < fadeMin) {
         continue
       }
       if (typeof item.mes !== 'string') {

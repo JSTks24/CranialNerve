@@ -138,6 +138,23 @@ describe('parseTableEditSql 多对象解析与数量校验', () => {
     })
     expect(parseTableEditSql(raw).ok).toBe(false)
   })
+
+  it('merged 模式数量不符时文案提示元素与楼层一一对应（M1 修复）', () => {
+    const raw = JSON.stringify({ format: SQL_EDIT_FORMAT, sql: 'INSERT INTO a VALUES (1)' })
+    const r = parseTableEditSql(raw, 2, 'merged')
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.reason).toContain('一一对应')
+    expect(r.reason).toContain('不得独立成元素')
+  })
+
+  it('非 merged 模式数量不符文案不带 merged 提示', () => {
+    const raw = JSON.stringify({ format: SQL_EDIT_FORMAT, sql: 'INSERT INTO a VALUES (1)' })
+    const r = parseTableEditSql(raw, 2)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.reason).not.toContain('一一对应')
+  })
 })
 
 describe('TableEditor.run 多对象与强校验', () => {
@@ -300,6 +317,71 @@ describe('TableEditor.run 多对象与强校验', () => {
     const feedback = messages[messages.length - 1]!.content
     expect(feedback).toContain('merged 模式')
     expect(feedback).toContain('同时包含')
+  })
+
+  it('解析失败重试等待期间 abort 立即返回 aborted（M8 修复）', async () => {
+    const ctrl = new AbortController()
+    const ai = { chatCompletion: vi.fn(async () => 'not json') }
+    const promise = editorWith(ai).run(makeCtx(), { maxRetries: 2, signal: ctrl.signal })
+    await vi.advanceTimersByTimeAsync(1)
+    ctrl.abort()
+    const result = await promise
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe('aborted')
+    expect(result.errorCategory).toBe('infrastructure')
+    expect(ai.chatCompletion).toHaveBeenCalledTimes(1)
+  })
+
+  it('merged 缺纪要重试等待期间 abort 同样立即返回（M8 修复）', async () => {
+    const ctrl = new AbortController()
+    const ai = {
+      chatCompletion: vi.fn(async () => JSON.stringify({ format: SQL_EDIT_FORMAT, sql: 'INSERT INTO t VALUES (1)' }))
+    }
+    const promise = editorWith(ai).run(makeCtx(), { maxRetries: 2, expectedSqlObjects: 1, requireChronicleInsert: true, runMode: 'merged', signal: ctrl.signal })
+    await vi.advanceTimersByTimeAsync(1)
+    ctrl.abort()
+    const result = await promise
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe('aborted')
+    expect(ai.chatCompletion).toHaveBeenCalledTimes(1)
+  })
+
+  it('未 abort 时等待 5 秒后进入下一次尝试', async () => {
+    const ai = { chatCompletion: vi.fn(async () => 'not json') }
+    const promise = editorWith(ai).run(makeCtx(), { maxRetries: 2 })
+    await vi.advanceTimersByTimeAsync(5000)
+    const result = await promise
+    expect(result.ok).toBe(false)
+    expect(ai.chatCompletion).toHaveBeenCalledTimes(2)
+  })
+
+  it('merged 缺纪要反馈含「禁止拆成单独元素」规则提示（M1 修复）', async () => {
+    const ai = {
+      chatCompletion: vi.fn(async () => JSON.stringify({ format: SQL_EDIT_FORMAT, sql: 'INSERT INTO t VALUES (1)' }))
+    }
+    const promise = editorWith(ai).run(makeCtx(), { maxRetries: 2, expectedSqlObjects: 1, requireChronicleInsert: true, runMode: 'merged' })
+    await vi.runAllTimersAsync()
+    const result = await promise
+    expect(result.ok).toBe(false)
+    const callArgs = ai.chatCompletion.mock.calls as unknown as Array<[import('../src/db/gateways/ai').AiChatMessage[]]>
+    const messages = callArgs[1]![0]
+    const feedback = messages[messages.length - 1]!.content
+    expect(feedback).toContain('同一元素')
+    expect(feedback).toContain('禁止拆成单独元素')
+  })
+
+  it('非 merged 模式缺纪要反馈不追加拆分规则提示', async () => {
+    const ai = {
+      chatCompletion: vi.fn(async () => JSON.stringify({ format: SQL_EDIT_FORMAT, sql: 'INSERT INTO t VALUES (1)' }))
+    }
+    const promise = editorWith(ai).run(makeCtx(), { maxRetries: 2, expectedSqlObjects: 1, requireChronicleInsert: true })
+    await vi.runAllTimersAsync()
+    const result = await promise
+    expect(result.ok).toBe(false)
+    const callArgs = ai.chatCompletion.mock.calls as unknown as Array<[import('../src/db/gateways/ai').AiChatMessage[]]>
+    const messages = callArgs[1]![0]
+    const feedback = messages[messages.length - 1]!.content
+    expect(feedback).not.toContain('禁止拆成单独元素')
   })
 
   it('成功路径发射 calling_ai/parsing/saving/complete', async () => {

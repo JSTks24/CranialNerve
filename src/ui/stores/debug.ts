@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
+import { ref, computed, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
 import { getAllLogs, clearLogs, subscribe, pushLog, isDebugMode, setDebugMode, LEVEL_ORDER } from '@shared/log-buffer'
 import type { LogEntry, LogLevel } from '@shared/log-buffer'
 import { getAllPromptTraces } from '@shared/prompt-trace'
@@ -253,6 +253,13 @@ export const useDebugStore = defineStore('cn-debug', () => {
 		unsubscribe = null
 		session.event.off(EVENT_WORLDINFO_UPDATED, onWorldInfoSaved)
 		session.event.off(EVENT_CHAT_CHANGED, onChatChanged)
+	})
+
+	onScopeDispose(() => {
+		if (worldbookVisible.value) {
+			worldbookVisible.value = false
+			void session.worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => {})
+		}
 	})
 
 	return {

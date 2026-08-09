@@ -59,6 +59,10 @@ export function splitStatements(sql: string): string[] {
 			current += ch
 			continue
 		}
+		if (!inSingle && ch === '-' && sql[i + 1] === '-') {
+			while (i < sql.length && sql[i] !== '\n') i++
+			continue
+		}
 		if (ch === ';' && !inSingle) {
 			const trimmed = current.trim()
 			if (trimmed.length > 0) out.push(trimmed)

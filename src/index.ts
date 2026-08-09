@@ -13,6 +13,7 @@ import { getCNApi } from '@core/api/registry'
 import { getHostContext } from '@db/gateways/host-context'
 import { registerGenerateInterceptor } from '@core/chronicle/generate-interceptor'
 import { unregisterRuntimeWorldbookInjection } from '@core/worldbook/runtime-worldbook'
+import { checkForUpdates } from '@ui/update-check'
 
 export async function init(): Promise<void> {
 	await uiInit()
@@ -21,7 +22,7 @@ export async function init(): Promise<void> {
 	if (Array.isArray(ctx.extensionSettings.regex)) {
 		ctx.extensionSettings.regex = removeCNRegexScripts(ctx.extensionSettings.regex as Record<string, unknown>[])
 	}
-	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth)
+	registerGenerateInterceptor(() => session.getConfig().recallFadeMinDepth, () => session.getConfig().recallEnabled)
 	window.addEventListener('beforeunload', () => {
 		unregisterRuntimeWorldbookInjection()
 		try {
@@ -33,4 +34,5 @@ export async function init(): Promise<void> {
 		}
 	})
 	;(window as unknown as Record<string, unknown>).CN_API = getCNApi()
+	void checkForUpdates()
 }

@@ -61,6 +61,7 @@ function makeSession(
     getTableRowsWithRowid: vi.fn(() => [{ columns: T1_COLUMNS, rows }]),
     getTableDef: vi.fn(() => T1_DEF),
     generateKeywordsForRows: vi.fn(async () => rows.map((r) => [`${String(r.name)}key`])),
+    getTaskAbortSignal: vi.fn(() => undefined),
     ...overrides
   }
   return { session, messages }

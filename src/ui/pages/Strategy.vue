@@ -491,7 +491,7 @@ onActivated(() => {
 						</div>
 						<div v-if="cfg.snapshotStrategy === 'latest-only'" class="strategy-warn">
 							<i class="fa-solid fa-triangle-exclamation"></i>
-							<span>仅最新模式下，删除最后一条 AI 消息会导致全部表数据丢失！</span>
+							<span>仅最新模式只保留一份全量快照：删除楼层后，剩余楼层若无快照，表格与纪要数据将全部清空，无法回退！</span>
 						</div>
 						<div v-if="cfg.snapshotStrategy === 'retain-recent'" class="strategy-warn">
 							<i class="fa-solid fa-circle-info"></i>

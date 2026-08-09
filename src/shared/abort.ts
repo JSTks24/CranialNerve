@@ -4,6 +4,7 @@ export function mergeAbort(
 ): { signal: AbortSignal; cleanup: () => void } {
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
+  let onAbort: (() => void) | undefined
   if (timeoutMs > 0) {
     timer = setTimeout(() => controller.abort(new DOMException('AI call timeout', 'AbortError')), timeoutMs)
   }
@@ -11,8 +12,15 @@ export function mergeAbort(
     if (signal.aborted) {
       controller.abort(signal.reason)
     } else {
-      signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true })
+      onAbort = () => controller.abort(signal.reason)
+      signal.addEventListener('abort', onAbort, { once: true })
     }
   }
-  return { signal: controller.signal, cleanup: () => { if (timer) clearTimeout(timer) } }
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      if (timer) clearTimeout(timer)
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort)
+    }
+  }
 }

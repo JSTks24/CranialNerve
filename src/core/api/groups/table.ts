@@ -24,26 +24,26 @@ export function createTableApi(ctx: ApiGroupContext): Record<string, Function> {
 		deleteRow(tableName: string, rowid: number): void {
 			ctx.getSession().deleteRow(tableName, rowid)
 		},
-		toEnglish(name: string): string {
+		toEnglish(name: string, col?: string): string {
 			const mapper = ctx.getSession().getNameMapper()
 			if (!mapper) {
 				throw new Error('NameMapper not initialized')
 			}
-			return mapper.toEnglish(name)
+			return col === undefined ? mapper.toEnglish(name) : mapper.toEnglish(name, col)
 		},
-		toChinese(name: string): string {
+		toChinese(name: string, col?: string): string {
 			const mapper = ctx.getSession().getNameMapper()
 			if (!mapper) {
 				throw new Error('NameMapper not initialized')
 			}
-			return mapper.toChinese(name)
+			return col === undefined ? mapper.toChinese(name) : mapper.toChinese(name, col)
 		},
-		isChinese(name: string): boolean {
+		isChinese(name: string, col?: string): boolean {
 			const mapper = ctx.getSession().getNameMapper()
 			if (!mapper) {
 				return false
 			}
-			return mapper.isChinese(name)
+			return col === undefined ? mapper.isChinese(name) : mapper.isChinese(name, col)
 		}
 	}
 }

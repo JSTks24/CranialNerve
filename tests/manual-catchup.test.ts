@@ -439,6 +439,33 @@ describe('runManualCatchUp 切片与 merged 范围', () => {
     core.dispose()
   })
 
+  it('重填时数据列含假 CN 编号不干扰 key 提取（H4 修复）', async () => {
+    const core = new SqliteCore()
+    await core.init()
+    core.run('CREATE TABLE t (c TEXT)')
+    core.run('CREATE TABLE cn_chronicle (key TEXT PRIMARY KEY, chronicle_text TEXT)')
+    const chat: FakeMessage[] = [
+      { is_user: true, is_system: false, mes: 'u0', extra: {} },
+      { is_user: false, is_system: false, mes: 'a1', extra: {} },
+    ]
+    let call = 0
+    const { session } = makeRunSession(core, chat, {}, vi.fn(async () => {
+      call++
+      const key = call === 1 ? 'CN0001' : 'CN0009'
+      const sql = `INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('${key}', '物品编号 CN1234 发放')`
+      const res = executeTableEditSql(core, [{ format: 'table_edit_sql_v1' as const, sql }])
+      return { ok: res.ok, attempts: 1, sqls: [sql] }
+    }))
+    const first = await runManualFill(session, { runMode: 'merged', targetTables: ['t'] })
+    expect(first.ok).toBe(true)
+    const second = await runManualFill(session, { runMode: 'merged', targetTables: ['t'] })
+    expect(second.ok).toBe(true)
+    const rows = core.exec('SELECT key FROM cn_chronicle')[0]?.rows ?? []
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!['key']).toBe('CN0009')
+    core.dispose()
+  })
+
   it('bucket 按 AI 楼切，每桶 batchSize 个 AI 楼', async () => {
     const core = new SqliteCore()
     await core.init()
@@ -786,6 +813,27 @@ describe('runManualCatchUp 切片与 merged 范围', () => {
     expect(maxActive).toBe(1)
     core.dispose()
   })
+
+  it('元数据丢失时追平不重填已填楼层（H7 端到端）', async () => {
+    const core = new SqliteCore()
+    await core.init()
+    core.run('CREATE TABLE t (c TEXT)')
+    core.run('CREATE TABLE cn_chronicle (key TEXT PRIMARY KEY, chronicle_text TEXT)')
+    const chat: FakeMessage[] = [
+      { is_user: true, is_system: false, mes: 'u0', extra: {} },
+      { is_user: false, is_system: false, mes: 'a1', extra: {} },
+      { is_user: true, is_system: false, mes: 'u2', extra: {} },
+      { is_user: false, is_system: false, mes: 'a3', extra: {} },
+      { is_user: true, is_system: false, mes: 'u4', extra: {} },
+    ]
+    const run = vi.fn(async () => ({ ok: true, attempts: 1, sqls: [] }))
+    const { session } = makeRunSession(core, chat, { 4: 'ai_fill_table' }, run)
+    const result = await runManualCatchUp(session, {})
+    expect(result.ok).toBe(false)
+    expect(result.error).toContain('已追平')
+    expect(run).not.toHaveBeenCalled()
+    core.dispose()
+  })
 })
 
 describe('detect 倒序遍历（命中即返）', () => {
@@ -822,6 +870,44 @@ describe('detect 倒序遍历（命中即返）', () => {
       { is_user: true, is_system: false, mes: 'u1', extra: {} },
     ]
     const session = makeSession(chat, { 1: 'ai_fill_table' })
+    expect(detectLastSummarizedAiFloor(session, 'table')).toBe(1)
+  })
+
+  it('末批帧锚在 user 楼层时返回其前最后一个 AI 楼层（H7 修复）', () => {
+    const chat: FakeMessage[] = [
+      { is_user: true, is_system: false, mes: 'u0', extra: {} },
+      { is_user: false, is_system: false, mes: 'a1', extra: {} },
+      { is_user: true, is_system: false, mes: 'u2', extra: {} },
+      { is_user: false, is_system: false, mes: 'a3', extra: {} },
+      { is_user: true, is_system: false, mes: 'u4', extra: {} },
+    ]
+    const session = makeSession(chat, { 4: 'ai_fill_table' })
+    expect(detectLastSummarizedAiFloor(session, 'table')).toBe(3)
+  })
+
+  it('user 锚帧前无 AI 楼层时返回 null（H7 修复）', () => {
+    const chat: FakeMessage[] = [
+      { is_user: true, is_system: false, mes: 'u0', extra: {} },
+      { is_user: true, is_system: false, mes: 'u1', extra: {} },
+    ]
+    const session = makeSession(chat, { 1: 'ai_fill_table' })
+    expect(detectLastSummarizedAiFloor(session, 'table')).toBeNull()
+  })
+
+  it('summarizedReasons 命中 user 锚帧同样返回前一个 AI 楼层（H7 修复）', () => {
+    const chat: FakeMessage[] = [
+      { is_user: true, is_system: false, mes: 'u0', extra: {} },
+      { is_user: false, is_system: false, mes: 'a1', extra: {} },
+      { is_user: true, is_system: false, mes: 'u2', extra: {} },
+    ]
+    const frame: StorageFrame = {
+      version: 2,
+      logEntries: [],
+      summarizedReasons: ['ai_fill_table'],
+      checkpoint: { kind: 'full', createdAt: 0, reason: 'init', data: { tables: [] } },
+    }
+    ;(chat[2] as FakeMessage).extra = { [FRAME_FIELD_PREFIX]: JSON.stringify(frame) }
+    const session = makeSession(chat, {})
     expect(detectLastSummarizedAiFloor(session, 'table')).toBe(1)
   })
 

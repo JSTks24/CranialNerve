@@ -14,15 +14,21 @@ const ctx: ApiGroupContext = {
 	getApi: () => apiRef ?? {}
 }
 
-const api = Object.assign(
-	{},
-	createSessionApi(ctx),
-	createTableApi(ctx),
-	createFillApi(ctx),
-	createChronicleApi(ctx),
-	createTimeApi(ctx),
-	createConfigApi(ctx)
-)
+const sessionApi = createSessionApi(ctx)
+const tableApi = createTableApi(ctx)
+const fillApi = createFillApi(ctx)
+const chronicleApi = createChronicleApi(ctx)
+const timeApi = createTimeApi(ctx)
+const configApi = createConfigApi(ctx)
+const api = Object.assign({}, sessionApi, tableApi, fillApi, chronicleApi, timeApi, configApi)
+Object.assign(api, {
+	session: sessionApi,
+	table: tableApi,
+	fill: fillApi,
+	chronicle: chronicleApi,
+	time: timeApi,
+	config: configApi
+})
 
 apiRef = api
 

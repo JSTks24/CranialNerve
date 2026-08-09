@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  extractChronicleSeq,
   formatChronicleKey,
   readKeymap,
   resolveFloorSeq,
   migrateChronicleKeymap,
 } from '../src/core/table/chronicle-keymap'
-import { rewriteChronicleInsert } from '../src/core/table/sql-executor'
+import { rewriteChronicleInsert, extractChronicleKeySeq } from '../src/core/table/sql-executor'
 import createFrameRepo from '../src/db/sqlite/storage-frame-repo'
 import { FRAME_FIELD_PREFIX } from '../src/shared/constants/msg-fields'
 import type { ChatGateway } from '../src/db/gateways/chat'
@@ -82,12 +81,12 @@ function makeSession(
   } as unknown as CranialNerveSession
 }
 
-describe('extractChronicleSeq / formatChronicleKey', () => {
+describe('extractChronicleKeySeq / formatChronicleKey', () => {
   it('提取 CN 序号', () => {
-    expect(extractChronicleSeq("INSERT INTO cn_chronicle (key) VALUES ('CN0005')")).toBe(5)
+    expect(extractChronicleKeySeq("INSERT INTO cn_chronicle (key) VALUES ('CN0005')")).toBe(5)
   })
   it('无匹配返回 null', () => {
-    expect(extractChronicleSeq('INSERT INTO t VALUES (1)')).toBeNull()
+    expect(extractChronicleKeySeq('INSERT INTO t VALUES (1)')).toBeNull()
   })
   it('格式化 key 4 位零填充', () => {
     expect(formatChronicleKey(5)).toBe('CN0005')

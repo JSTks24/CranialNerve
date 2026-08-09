@@ -55,4 +55,19 @@ describe('mergeAbort', () => {
     vi.advanceTimersByTime(100)
     expect(merged.signal.aborted).toBe(false)
   })
+
+  it('cleanup 后外部 signal abort 不再传播（H5 修复）', () => {
+    const controller = new AbortController()
+    const merged = mergeAbort(controller.signal, 0)
+    merged.cleanup()
+    controller.abort()
+    expect(merged.signal.aborted).toBe(false)
+  })
+
+  it('cleanup 幂等且不抛错', () => {
+    const controller = new AbortController()
+    const merged = mergeAbort(controller.signal, 0)
+    merged.cleanup()
+    expect(() => merged.cleanup()).not.toThrow()
+  })
 })

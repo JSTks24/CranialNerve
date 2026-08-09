@@ -12,10 +12,6 @@ function isAllowedSql(sql: string): boolean {
   return ALLOWED_SQL_START.test(sql)
 }
 
-/**
- * 按顶层逗号切分 VALUES 值列表（引号/转义/括号感知，可跨行）。
- * 值内部单引号转义（'' 与 \'）与括号均不参与切分。
- */
 function hasMultiRowValues(valuesStr: string): boolean {
 	let inSingle = false
 	let escape = false
@@ -93,33 +89,46 @@ function splitValues(valuesStr: string): string[] {
 	return out
 }
 
-/**
- * 把 AI 生成的纪要 INSERT 改写为「楼层绑定 key + REPLACE INTO」：
- * 解析列名与 VALUES，把 key 列的值强制替换为 formatChronicleKey(targetSeq)，
- * 语句转为 REPLACE INTO（覆盖同 key 旧行）。重填同楼层即覆盖、绝不堆积。
- *
- * 只处理 cn_chronicle 表的 INSERT/REPLACE；其余语句原样保留。
- * 无法可靠解析（缺列名/key 列/值数不匹配等）返回 null，调用方走删旧行兜底。
- */
+function parseChronicleInsert(sql: string): { rawCols: string; cols: string[]; vals: string[] } | null {
+	const m = /^\s*(?:INSERT|REPLACE)\s+(?:OR\s+(?:REPLACE|IGNORE)\s+)?INTO\s+["`]?cn_chronicle["`]?\s*\(([^)]*)\)\s*VALUES\s*\((.*)\)\s*;?\s*$/is.exec(sql)
+	if (!m) return null
+	if (hasMultiRowValues(m[2]!)) return null
+	const cols = m[1]!
+		.split(',')
+		.map((c) => c.trim().replace(/^["`\[]+|["`\]]+$/g, ''))
+		.map((c) => c.toLowerCase())
+	const vals = splitValues(m[2]!)
+	if (vals.length !== cols.length) return null
+	return { rawCols: m[1]!, cols, vals }
+}
+
+export function extractChronicleKeySeq(sql: string): number | null {
+	for (const stmt of splitStatements(sql)) {
+		const parsed = parseChronicleInsert(stmt)
+		if (!parsed) continue
+		const keyIdx = parsed.cols.indexOf('key')
+		if (keyIdx < 0) continue
+		const m = /^'?(CN(\d{4,}))'?$/i.exec(parsed.vals[keyIdx]!.trim())
+		if (m) {
+			const n = Number.parseInt(m[2]!, 10)
+			if (Number.isFinite(n)) return n
+		}
+	}
+	return null
+}
+
 export function rewriteChronicleInsert(sql: string, targetSeq: number): string | null {
 	const targetKey = formatChronicleKey(targetSeq)
 	const statements = splitStatements(sql)
 	let changed = false
 	const out = statements.map((stmt) => {
-		const m = /^\s*(?:INSERT|REPLACE)\s+(?:OR\s+REPLACE\s+)?INTO\s+["`]?cn_chronicle["`]?\s*\(([^)]*)\)\s*VALUES\s*\((.*)\)\s*;?\s*$/is.exec(stmt)
-		if (!m) return stmt
-		if (hasMultiRowValues(m[2]!)) return stmt
-		const cols = m[1]!
-			.split(',')
-			.map((c) => c.trim().replace(/^["`\[]+|["`\]]+$/g, ''))
-			.map((c) => c.toLowerCase())
-		const keyIdx = cols.indexOf('key')
+		const parsed = parseChronicleInsert(stmt)
+		if (!parsed) return stmt
+		const keyIdx = parsed.cols.indexOf('key')
 		if (keyIdx < 0) return stmt
-		const vals = splitValues(m[2]!)
-		if (keyIdx >= vals.length) return stmt
-		vals[keyIdx] = `'${targetKey}'`
+		parsed.vals[keyIdx] = `'${targetKey}'`
 		changed = true
-		return `REPLACE INTO cn_chronicle (${m[1]}) VALUES (${vals.join(', ')})`
+		return `REPLACE INTO cn_chronicle (${parsed.rawCols}) VALUES (${parsed.vals.join(', ')})`
 	})
 	if (!changed) return null
 	return out.join('; ')

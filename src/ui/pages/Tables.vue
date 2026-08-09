@@ -157,10 +157,35 @@ function saveEdit() {
         }
         session.insertRow(activeTable.value!.name, values)
       } else {
+        const currentRows = session.getTableRowsWithRowid(activeTable.value!.name)
+        const currentRow = currentRows[0]?.rows?.find((r) => r.__rowid__ === editingRowid.value)
+        if (!currentRow) {
+          toast.error('该行已被删除，已取消保存，请刷新后重试')
+          editingRowid.value = null
+          editSnapshot.value = {}
+          cellEditEls.clear()
+          refresh()
+          return
+        }
+        const changed: Array<[string, string]> = []
         for (const c of activeTable.value!.columns) {
           const newVal = String(collected[c] ?? '')
           if (newVal !== editSnapshot.value[c]) {
-            session.updateCell(activeTable.value!.name, editingRowid.value!, c, newVal)
+            changed.push([c, newVal])
+          }
+        }
+        for (const [c, newVal] of changed) {
+          if (String(currentRow[c] ?? '') !== String(editSnapshot.value[c] ?? '')) {
+            toast.error('该行已被并发更新，已取消保存，请刷新后重试')
+            refresh()
+            return
+          }
+        }
+        for (const [c, newVal] of changed) {
+          if (!session.updateCell(activeTable.value!.name, editingRowid.value!, c, newVal)) {
+            toast.error('该行已被删除，已取消保存，请刷新后重试')
+            refresh()
+            return
           }
         }
       }
@@ -242,7 +267,7 @@ function onImportSnapshot(e: Event) {
     void session.runWrite(async () => {
       try {
         const raw = JSON.parse(String(reader.result))
-        const r = session.importSnapshot(raw)
+        const r = await session.importSnapshot(raw)
         if (r.ok) {
           toast.success('快照已导入')
           refresh()

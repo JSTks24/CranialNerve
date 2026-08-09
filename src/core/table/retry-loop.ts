@@ -54,6 +54,25 @@ export type ParseEditResult =
   | { ok: true; objects: TableEditSqlV1[] }
   | { ok: false; reason: string }
 
+async function waitBeforeRetry(ms: number, signal?: AbortSignal): Promise<boolean> {
+  if (signal?.aborted) return false
+  if (!signal) {
+    await new Promise((resolve) => setTimeout(resolve, ms))
+    return true
+  }
+  return await new Promise<boolean>((resolve) => {
+    const onAbort = () => {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve(true)
+    }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 export default class TableEditor {
   private readonly core: SqliteCore
   private readonly ai: AiGateway
@@ -95,7 +114,7 @@ export default class TableEditor {
       }
       lastRaw = raw
       options.onProgress?.('parsing', { attempt, maxRetries: options.maxRetries })
-      const parsed = parseTableEditSql(raw, options.expectedSqlObjects)
+      const parsed = parseTableEditSql(raw, options.expectedSqlObjects, options.runMode)
 
       if (parsed.ok) {
         if (options.requireChronicleInsert) {
@@ -103,17 +122,22 @@ export default class TableEditor {
             .map((o, i) => (sqlMentionsTable(o.sql, CHRONICLE_TABLE_NAME) ? -1 : i))
             .filter((i) => i >= 0)
           if (missingIdx.length > 0) {
-            lastError = `第 ${missingIdx.map((i) => i + 1).join('、')} 个元素缺少对 ${CHRONICLE_TABLE_NAME} 表的 INSERT（每轮必写）`
+            const mergedHint = options.runMode === 'merged'
+              ? '；merged 模式下纪要 INSERT 必须与对应楼层的表格变更写在同一元素内，禁止拆成单独元素'
+              : ''
+            lastError = `第 ${missingIdx.map((i) => i + 1).join('、')} 个元素缺少对 ${CHRONICLE_TABLE_NAME} 表的 INSERT（每轮必写）${mergedHint}`
             lastCategory = 'model'
             if (attempt < options.maxRetries) {
-              await new Promise((resolve) => setTimeout(resolve, 5000))
+              if (!(await waitBeforeRetry(5000, options.signal))) {
+                options.onProgress?.('error', { maxRetries: options.maxRetries, error: 'aborted' })
+                return { ok: false, attempts: attempt, error: 'aborted', errorCategory: 'infrastructure' }
+              }
             }
             continue
           }
         }
         options.onProgress?.('saving', { attempt, maxRetries: options.maxRetries })
         const persistArg = persist ? { ctx: persist.ctx, messageId: persist.messageId } : undefined
-        // 纪要 key 系统改写：每层改用楼层绑定序号并转 REPLACE，重填覆盖不堆积。
         const edits = options.floorSeqs
           ? parsed.objects.map((o, k) => {
               const seq = options.floorSeqs![k]
@@ -136,7 +160,10 @@ export default class TableEditor {
       }
 
       if (attempt < options.maxRetries && lastCategory === 'model') {
-        await new Promise((resolve) => setTimeout(resolve, 5000))
+        if (!(await waitBeforeRetry(5000, options.signal))) {
+          options.onProgress?.('error', { maxRetries: options.maxRetries, error: 'aborted' })
+          return { ok: false, attempts: attempt, error: 'aborted', errorCategory: 'infrastructure' }
+        }
       }
     }
 
@@ -145,7 +172,7 @@ export default class TableEditor {
   }
 }
 
-export function parseTableEditSql(raw: string, expectedCount?: number): ParseEditResult {
+export function parseTableEditSql(raw: string, expectedCount?: number, runMode?: 'table' | 'chronicle' | 'merged'): ParseEditResult {
   const stripped = raw.replace(/<thought>[\s\S]*?<\/thought>/gi, '')
   const jsonStrs = extractJsons(stripped)
   if (jsonStrs.length === 0) {
@@ -181,7 +208,8 @@ export function parseTableEditSql(raw: string, expectedCount?: number): ParseEdi
     return { ok: false, reason: `存在无效的 JSON 对象或 format 不是 ${SQL_EDIT_FORMAT}` }
   }
   if (expectedCount != null && objects.length !== expectedCount) {
-    return { ok: false, reason: `需要 ${expectedCount} 个 JSON 对象（每轮正文一个），实际解析到 ${objects.length} 个` }
+    const mergedHint = runMode === 'merged' ? '（merged 模式下元素必须一一对应楼层，纪要 INSERT 不得独立成元素）' : ''
+    return { ok: false, reason: `需要 ${expectedCount} 个 JSON 对象（每轮正文一个），实际解析到 ${objects.length} 个${mergedHint}` }
   }
   return { ok: true, objects }
 }

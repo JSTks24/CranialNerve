@@ -17,7 +17,8 @@ import { buildSnapshotFromCore } from '@db/sqlite/snapshot-builder'
 import { quoteIdent } from '@shared/template-builder'
 import type { MutationOperation, SqlBatchOperation } from '@shared/types/storage-frame'
 import { sqlMentionsTable } from './sql-mentions'
-import { resolveFloorSeq, lookupFloorSeq, recordFloorSeq, extractChronicleSeq, formatChronicleKey } from './chronicle-keymap'
+import { resolveFloorSeq, lookupFloorSeq, recordFloorSeq, formatChronicleKey } from './chronicle-keymap'
+import { extractChronicleKeySeq } from './sql-executor'
 import { isGreetingFloor } from '@shared/chat-role'
 import { stripKeyLineFromMes } from '@shared/recall-payload'
 import { notifyDataChanged } from '../data-version'
@@ -107,21 +108,29 @@ function isAbortError(e: unknown, signal?: AbortSignal): boolean {
 	return false
 }
 
-export function combineSignals(...signals: (AbortSignal | undefined)[]): AbortSignal | undefined {
+export function combineSignals(...signals: (AbortSignal | undefined)[]): { signal?: AbortSignal; dispose(): void } {
 	const valid = signals.filter((s): s is AbortSignal => !!s)
-	if (valid.length === 0) return undefined
-	if (valid.length === 1) return valid[0]
+	if (valid.length === 0) return { dispose: () => {} }
+	if (valid.length === 1) return { signal: valid[0], dispose: () => {} }
 	const ctrl = new AbortController()
 	for (const s of valid) {
 		if (s.aborted) {
 			ctrl.abort(s.reason)
-			return ctrl.signal
+			return { signal: ctrl.signal, dispose: () => {} }
 		}
 	}
+	const handlers: Array<[AbortSignal, () => void]> = []
 	for (const s of valid) {
-		s.addEventListener('abort', () => ctrl.abort(s.reason), { once: true })
+		const handler = () => ctrl.abort(s.reason)
+		handlers.push([s, handler])
+		s.addEventListener('abort', handler, { once: true })
 	}
-	return ctrl.signal
+	return {
+		signal: ctrl.signal,
+		dispose: () => {
+			for (const [s, h] of handlers) s.removeEventListener('abort', h)
+		},
+	}
 }
 
 export type FillRunMode = 'table' | 'chronicle' | 'merged'
@@ -278,6 +287,7 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 				? '正在更新表格与生成纪要...'
 				: '正在更新表格...'
 	const progress = starter?.(progressText)
+	const fillAbort = combineSignals(session.getTaskAbortSignal(), opts?.signal ?? progress?.abortSignal)
 
 	fillInProgress = true
 	fillRunMode = runMode
@@ -406,7 +416,7 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 					: undefined
 				const r = await editor.run(promptCtx, {
 					maxRetries: fillCfg.maxRetries,
-					signal: combineSignals(session.getTaskAbortSignal(), opts?.signal ?? progress?.abortSignal),
+					signal: fillAbort.signal,
 					onProgress: opts?.onProgress ? (p, d) => opts.onProgress!(p, { ...d, currentBucket: b + 1, totalBuckets }) : undefined,
 					expectedSqlObjects: bucketAiFloors.length,
 					requireChronicleInsert: runMode === 'chronicle' || runMode === 'merged',
@@ -431,11 +441,8 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 						if (!sql.trim()) continue
 						const floorId = bucketAiFloors[k]
 						if (floorId == null || floorId < 0) continue
-						// 重填兜底：仅当本次写入的纪要 key ≠ 该层旧纪要 key 时删旧行，保证每层纪要不堆积。
-						// 旧 key 以映射表为准（logEntries 可能被 checkpoint 清空，帧推导不可靠）；
-						// 改写成功为同 key 时是 REPLACE 覆盖，不得再删；改写失败、AI 用了新 key 时旧行在此被清除并更新映射。
 						if (sqlMentionsTable(sql, CHRONICLE_TABLE_NAME)) {
-							const newSeq = extractChronicleSeq(sql)
+							const newSeq = extractChronicleKeySeq(sql)
 							const oldSeq = lookupFloorSeq(session, floorId)
 							if (oldSeq != null && oldSeq !== newSeq) {
 								try {
@@ -534,6 +541,7 @@ async function executeFillNow(session: CranialNerveSession, opts?: ExecuteFillOp
 		pushLog('error', 'fill', `填表异常: ${errMsg}`)
 		return { ok: false, attempts: 0, error: errMsg }
 	} finally {
+		fillAbort.dispose()
 		fillInProgress = false
 		fillRunMode = null
 		fillProgressState = null
@@ -581,6 +589,11 @@ export async function onGenerationEnded(session: CranialNerveSession, opts?: { f
 	}
 	resetGenerationStopped()
 
+	if (!force) {
+		if (tableActive) tableCountSinceLastFill++
+		if (chronicleActive) chronicleCountSinceLastFill++
+	}
+
 	const minLen = Math.max(0, config.pending.minSummaryLength ?? 0)
 	if (minLen > 0) {
 		const chat = session.chat.getChat()
@@ -596,11 +609,6 @@ export async function onGenerationEnded(session: CranialNerveSession, opts?: { f
 			pushLog('info', 'fill', `AI回复字数 ${lastAiLen} < ${minLen}，跳过本轮`)
 			return
 		}
-	}
-
-	if (!force) {
-		if (tableActive) tableCountSinceLastFill++
-		if (chronicleActive) chronicleCountSinceLastFill++
 	}
 	const tableReady = force ? tableRegen : (tableActive && tableCountSinceLastFill >= tableFreq)
 	const chronicleReady = force ? chronicleRegen : (chronicleActive && chronicleCountSinceLastFill >= chronicleFreq)
@@ -814,16 +822,25 @@ export function detectLastSummarizedAiFloor(session: CranialNerveSession, scene:
 	if (repo) {
 		for (let i = chat.length - 1; i >= 0; i--) {
 			const msg = chat[i]
-			if (!msg || msg.is_user || msg.is_system) continue
+			if (!msg || msg.is_system) continue
 			const frame = repo.loadFrame(i)
 			if (!frame) continue
 			const hasAiFill = frame.logEntries.some((entry) =>
 				entry.operations.some((op) => op.kind === 'sql_batch' && op.reason === targetReason)
 			) || (frame.summarizedReasons ?? []).includes(targetReason)
-			if (hasAiFill) {
+			if (!hasAiFill) continue
+			if (!msg.is_user) {
 				scanFloor = i
 				break
 			}
+			for (let j = i - 1; j >= 0; j--) {
+				const prev = chat[j]
+				if (prev && !prev.is_user && !prev.is_system) {
+					scanFloor = j
+					break
+				}
+			}
+			break
 		}
 	}
 	const progress = readFillProgress(session)
@@ -901,7 +918,6 @@ export async function runManualCatchUp(session: CranialNerveSession, opts?: Manu
 		? opts.toAiFloor
 		: aiFloors[aiFloors.length - 1]!
 	if (opts?.runMode === 'merged') {
-		// 单请求混合式：表格与纪要共用同一个请求、从共同起点（min 游标+1）一并追平。
 		const mergedLast = detectMergedLastFilled(session)
 		const fromIdx = opts?.fromAiFloor != null
 			? opts.fromAiFloor

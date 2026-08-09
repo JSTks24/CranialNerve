@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { clearChatData } from '../src/core/chat-reset'
+import { CN_ENTRY_COMMENT } from '../src/core/worldbook/runtime-worldbook'
 
 function makeSession(overrides: Record<string, unknown> = {}) {
   const messages = [
@@ -21,7 +22,8 @@ function makeSession(overrides: Record<string, unknown> = {}) {
   ]
   const worldbook = {
     listWorldbookNames: vi.fn(() => ['CN_Data_token1', 'CN_Data_old', 'custom']),
-    deleteWorldbook: vi.fn(async () => {})
+    deleteWorldbook: vi.fn(async () => {}),
+    loadLorebook: vi.fn(async () => ({ entries: { 1: { comment: CN_ENTRY_COMMENT } } }))
   }
   const chat = {
     getChat: vi.fn(() => messages),

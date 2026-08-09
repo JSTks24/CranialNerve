@@ -3,6 +3,7 @@ import { createPinia, type Pinia } from 'pinia'
 import themeCss from './theme.css?inline'
 import { getSession } from '@core/session'
 import { isFillInProgress } from '@core/table/fill-orchestrator'
+import { CN_DEBUG_BOOK_NAME } from '@shared/constants/worldbook'
 import toast from './toast'
 import { installRecallRenderer } from './recall-card'
 import App from './App.vue'
@@ -159,6 +160,12 @@ function openPanel(): void {
 }
 
 function closePanel(): void {
+  if (appPinia) {
+    const debugStore = (appPinia as unknown as { _s: Map<string, { worldbookVisible: boolean }> })._s.get('cn-debug')
+    if (debugStore?.worldbookVisible) {
+      void getSession().worldbook.deleteWorldbook(CN_DEBUG_BOOK_NAME).catch(() => {})
+    }
+  }
   appInstance?.unmount()
   appInstance = null
   if (appPinia) {

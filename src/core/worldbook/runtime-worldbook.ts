@@ -140,7 +140,8 @@ export async function computeRowKeysList(
   tableName: string,
   def: TableDef | null | undefined,
   columns: string[],
-  rows: Record<string, unknown>[]
+  rows: Record<string, unknown>[],
+  signal?: AbortSignal
 ): Promise<string[][] | null> {
   const exportCfg = def?.exportConfig
   if (exportCfg?.keywordMode === 'ai_prompt') {
@@ -149,10 +150,11 @@ export async function computeRowKeysList(
     const validCache = cache !== null && cache.tf === tableFp ? cache : null
     const hasMissing = validCache === null || rows.some((row) => !entryMatches(validCache, def, row))
     if (hasMissing) {
+      const tokenAtStart = session.getChatToken()
       try {
-        const generated = await session.generateKeywordsForRows(tableName)
+        const generated = await session.generateKeywordsForRows(tableName, signal)
         const rowKeysList = generated.some((keys) => keys.length > 0) ? generated : null
-        if (rowKeysList !== null) {
+        if (rowKeysList !== null && session.getChatToken() === tokenAtStart) {
           writeKeywordsCache(session, tableName, rows, rowKeysList, tableFp)
         }
         return rowKeysList
@@ -222,6 +224,9 @@ export function createRuntimeWorldbookController(): RuntimeWorldbookController {
         continue
       }
       const isChronicle = tableName === CHRONICLE_TABLE_NAME
+      if (isChronicle && !target.getConfig().recallEnabled) {
+        continue
+      }
       const def = target.getTableDef(tableName)
       let rowKeysList: string[][] | null = null
       if (!isChronicle) {
@@ -230,7 +235,7 @@ export function createRuntimeWorldbookController(): RuntimeWorldbookController {
           continue
         }
         if (exportCfg && exportCfg.entryType === 'keyword') {
-          rowKeysList = await computeRowKeysList(target, tableName, def, result.columns, rows)
+          rowKeysList = await computeRowKeysList(target, tableName, def, result.columns, rows, target.getTaskAbortSignal())
           if (rowKeysList === null && buildTableMarkdown(tableName, result.columns, rows)) {
             pushLog('warn', 'worldbook', `表 ${tableName} 无可用行关键词，整表降级为常量条目`)
           }

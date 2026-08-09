@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import SqliteCore from '../src/db/sqlite/core'
 import createFrameRepo from '../src/db/sqlite/storage-frame-repo'
 import { createPersistContext } from '../src/db/sqlite/frame-persist'
-import executeTableEditSql, { rewriteChronicleInsert } from '../src/core/table/sql-executor'
+import executeTableEditSql, { rewriteChronicleInsert, extractChronicleKeySeq } from '../src/core/table/sql-executor'
+import { sqlMentionsTable } from '../src/core/table/sql-mentions'
 import { SQL_EDIT_FORMAT } from '../src/shared/constants/sql-json'
 import type { ChatGateway } from '../src/db/gateways/chat'
 import type { TableEditSqlV1 } from '../src/shared/types/ai'
@@ -114,6 +115,70 @@ describe('executeTableEditSql 落帧失败处理（1.5 修复：SQL 已执行但
   })
 })
 
+describe('sqlMentionsTable 识别 INSERT OR REPLACE/IGNORE INTO（H1 修复）', () => {
+  it('INSERT OR REPLACE INTO 命中目标表', () => {
+    expect(sqlMentionsTable("INSERT OR REPLACE INTO cn_chronicle (key) VALUES ('CN0001')", 'cn_chronicle')).toBe(true)
+  })
+
+  it('INSERT OR IGNORE INTO 命中目标表', () => {
+    expect(sqlMentionsTable("INSERT OR IGNORE INTO cn_chronicle (key) VALUES ('CN0001')", 'cn_chronicle')).toBe(true)
+  })
+
+  it('普通 INSERT INTO / UPDATE / DELETE FROM / REPLACE INTO 仍命中', () => {
+    expect(sqlMentionsTable("INSERT INTO cn_chronicle (key) VALUES ('CN0001')", 'cn_chronicle')).toBe(true)
+    expect(sqlMentionsTable('UPDATE cn_chronicle SET chronicle_text = 1', 'cn_chronicle')).toBe(true)
+    expect(sqlMentionsTable('DELETE FROM cn_chronicle WHERE key = 1', 'cn_chronicle')).toBe(true)
+    expect(sqlMentionsTable("REPLACE INTO cn_chronicle (key) VALUES ('CN0001')", 'cn_chronicle')).toBe(true)
+  })
+
+  it('同名前缀表不误命中', () => {
+    expect(sqlMentionsTable('INSERT INTO cn_chronicle_extra (key) VALUES (1)', 'cn_chronicle')).toBe(false)
+    expect(sqlMentionsTable('INSERT INTO cn_chronicle2 (key) VALUES (1)', 'cn_chronicle')).toBe(false)
+  })
+})
+
+describe('extractChronicleKeySeq 只从 key 列取值（H4 修复）', () => {
+  it('key 列位于第一列时取到序号', () => {
+    const sql = "INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('CN0005', '剧情')"
+    expect(extractChronicleKeySeq(sql)).toBe(5)
+  })
+
+  it('数据列含假 CN 编号不误取（key 列在后）', () => {
+    const sql = "INSERT INTO cn_chronicle (chronicle_text, important_word, key) VALUES ('物品编号 CN1234 已发放', '剑', 'CN0005')"
+    expect(extractChronicleKeySeq(sql)).toBe(5)
+  })
+
+  it('key 值不是 CN 格式时返回 null', () => {
+    const sql = "INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('foo', '剧情')"
+    expect(extractChronicleKeySeq(sql)).toBeNull()
+  })
+
+  it('非 cn_chronicle 表的 INSERT 返回 null', () => {
+    const sql = "INSERT INTO hero VALUES ('CN1234')"
+    expect(extractChronicleKeySeq(sql)).toBeNull()
+  })
+
+  it('无 key 列的 INSERT 返回 null', () => {
+    const sql = "INSERT INTO cn_chronicle (chronicle_text) VALUES ('剧情')"
+    expect(extractChronicleKeySeq(sql)).toBeNull()
+  })
+
+  it('多行 VALUES 无法定位 key 返回 null', () => {
+    const sql = "INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('CN0005', 'a'), ('CN0006', 'b')"
+    expect(extractChronicleKeySeq(sql)).toBeNull()
+  })
+
+  it('INSERT OR REPLACE INTO 可提取', () => {
+    const sql = "INSERT OR REPLACE INTO cn_chronicle (key, chronicle_text) VALUES ('CN0007', '剧情')"
+    expect(extractChronicleKeySeq(sql)).toBe(7)
+  })
+
+  it('多语句混合时只取 cn_chronicle 表的 key', () => {
+    const sql = "UPDATE hero SET hp = 1; INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('CN0008', '剧情')"
+    expect(extractChronicleKeySeq(sql)).toBe(8)
+  })
+})
+
 describe('rewriteChronicleInsert 楼层 key 改写', () => {
   it('单行 VALUES 改写为 REPLACE 与楼层 key', () => {
     const sql = "INSERT INTO cn_chronicle (key, chronicle_text) VALUES ('CN0099', '剧情')"
@@ -136,5 +201,14 @@ describe('rewriteChronicleInsert 楼层 key 改写', () => {
   it('非 cn_chronicle 语句不改写返回 null', () => {
     const sql = "UPDATE hero SET hp = 50 WHERE name = '勇者'"
     expect(rewriteChronicleInsert(sql, 5)).toBeNull()
+  })
+
+  it('INSERT OR REPLACE INTO 与 INSERT OR IGNORE INTO 均改写为楼层 key（H1 修复）', () => {
+    const replaceSql = "INSERT OR REPLACE INTO cn_chronicle (key, chronicle_text) VALUES ('CN0099', '剧情')"
+    const r1 = rewriteChronicleInsert(replaceSql, 5)
+    expect(r1).toContain("'CN0005'")
+    const ignoreSql = "INSERT OR IGNORE INTO cn_chronicle (key, chronicle_text) VALUES ('CN0099', '剧情')"
+    const r2 = rewriteChronicleInsert(ignoreSql, 5)
+    expect(r2).toContain("'CN0005'")
   })
 })

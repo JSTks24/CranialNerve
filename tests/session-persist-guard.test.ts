@@ -92,7 +92,7 @@ describe('R2 空库拒写守卫（有帧但加载失败时拒绝覆盖）', () =
   it('dbLoadOk=false 且有帧 → updateCell（appendManualLog）拒绝写入', () => {
     const { session, loose, appendManualSqlLog } = setupSession()
     loose.dbLoadOk = false
-    loose.core = { run: vi.fn() }
+    loose.core = { run: vi.fn(), getRowsModified: vi.fn(() => 0) }
     session.updateCell('t', 1, 'c', 'v')
     expect(appendManualSqlLog).not.toHaveBeenCalled()
   })
@@ -106,12 +106,12 @@ describe('R2 空库拒写守卫（有帧但加载失败时拒绝覆盖）', () =
 })
 
 describe('R3 删除消息（payload=删除后 chat.length，删除=连续尾部删除）', () => {
-  it('删除后帧链为空（latest-only）且库完好 → 锚定 checkpoint 于 newLength-1 保数据', () => {
+  it('删除后帧链为空（latest-only）→ 不锚定，严格回退（剩余楼层无帧即空表）', () => {
     const { eventSource, writeCheckpoint, loose } = setupSession()
     loose.dbLoadOk = true
     ;(loose.syncBridge as { countSnapshots: () => number }).countSnapshots = () => 0
     eventSource.emit(EVENT_MESSAGE_DELETED, 2)
-    expect(writeCheckpoint).toHaveBeenCalledWith(1, 'migration', undefined)
+    expect(writeCheckpoint).not.toHaveBeenCalled()
   })
 
   it('删除后仍有帧（every-message 帧链自然回退）→ 不锚定，保持逐楼粒度', () => {
@@ -121,13 +121,13 @@ describe('R3 删除消息（payload=删除后 chat.length，删除=连续尾部�
     expect(writeCheckpoint).not.toHaveBeenCalled()
   })
 
-  it('payload 非数字 → 用 chat.length 兜底，帧链空时同样锚定', () => {
+  it('payload 非数字 → 用 chat.length 兜底，同样不锚定', () => {
     const { eventSource, writeCheckpoint, loose, chat } = setupSession()
     loose.dbLoadOk = true
     ;(loose.syncBridge as { countSnapshots: () => number }).countSnapshots = () => 0
     expect(chat).toHaveLength(3)
     eventSource.emit(EVENT_MESSAGE_DELETED)
-    expect(writeCheckpoint).toHaveBeenCalledWith(2, 'migration', undefined)
+    expect(writeCheckpoint).not.toHaveBeenCalled()
   })
 
   it('chat 清空（newLength=0）→ removeAllFrames 且不写 checkpoint', () => {

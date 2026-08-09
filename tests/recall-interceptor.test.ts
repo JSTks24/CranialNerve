@@ -165,4 +165,40 @@ describe('cnGenerateInterceptor', () => {
     expect(chat[0]).toBe(originalRef)
     expect(chat[0]!.mes).toBe('老消息')
   })
+
+  it('recallEnabled=false 时所有楼层用户消息都剥离 keys（含 depth<2，M5 修复）', () => {
+    registerGenerateInterceptor(() => 2, () => false)
+    const fn = (globalThis as Record<string, unknown>)[GLOBAL_KEY] as (chat: ChatItem[]) => void
+    const chat: ChatItem[] = [
+      { is_user: true, mes: 'CN0001\ndepth1' },
+      { is_user: false, mes: 'AI1' },
+      { is_user: true, mes: 'CN0002 CN0003\ndepth0' },
+    ]
+    fn(chat)
+    expect(chat[0]!.mes).toBe('depth1')
+    expect(chat[2]!.mes).toBe('depth0')
+  })
+
+  it('recallEnabled=true 时只剥离 depth >= fadeMin（原有行为不变）', () => {
+    registerGenerateInterceptor(() => 2, () => true)
+    const fn = (globalThis as Record<string, unknown>)[GLOBAL_KEY] as (chat: ChatItem[]) => void
+    const chat: ChatItem[] = [
+      { is_user: true, mes: 'CN0001\ndepth2' },
+      { is_user: false, mes: 'AI1' },
+      { is_user: true, mes: 'CN0002\ndepth0' },
+    ]
+    fn(chat)
+    expect(chat[0]!.mes).toBe('depth2')
+    expect(chat[2]!.mes).toBe('CN0002\ndepth0')
+  })
+
+  it('recallEnabled getter 抛异常时回退原 depth 逻辑（depth0 保留）', () => {
+    registerGenerateInterceptor(() => 2, () => {
+      throw new Error('boom')
+    })
+    const fn = (globalThis as Record<string, unknown>)[GLOBAL_KEY] as (chat: ChatItem[]) => void
+    const chat: ChatItem[] = [{ is_user: true, mes: 'CN0001\n用户' }]
+    expect(() => fn(chat)).not.toThrow()
+    expect(chat[0]!.mes).toBe('CN0001\n用户')
+  })
 })

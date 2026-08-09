@@ -351,8 +351,6 @@ export class CranialNerveSession {
         const newLength = typeof args[0] === 'number' ? args[0] : this.chat.getChat().length
         if (newLength <= 0) {
           this.syncBridge.getRepo().removeAllFrames()
-        } else if (this.dbLoadOk && this.syncBridge.countSnapshots() === 0) {
-          this.syncBridge.writeCheckpoint(newLength - 1, 'migration', this.currentTemplateId ?? undefined)
         }
       }
       this.reloadForChatChange().catch((e) => {
@@ -438,7 +436,7 @@ export class CranialNerveSession {
     return chat[idx]?.mes ?? ''
   }
 
-  async generateKeywordsForRows(tableName: string): Promise<string[][]> {
+  async generateKeywordsForRows(tableName: string, signal?: AbortSignal): Promise<string[][]> {
     const cfg = this.getConfig()
     const preset = this.getAiPresetForScene(cfg.tableFillPresetId)
     if (!preset) {
@@ -465,7 +463,7 @@ export class CranialNerveSession {
       messages,
       { baseURL: preset.baseURL, apiKey: preset.apiKey, customIncludeBody: preset.customIncludeBody, customExcludeBody: preset.customExcludeBody, customIncludeHeaders: preset.customIncludeHeaders, responseFormat: preset.responseFormat },
       { model: preset.model, max_tokens: preset.maxTokens, temperature: preset.temperature, top_p: preset.topP, frequency_penalty: preset.frequencyPenalty, presence_penalty: preset.presencePenalty, seed: preset.seed ?? undefined, stream: preset.stream },
-      undefined,
+      signal,
       { timeoutMs: cfg.pending.aiCallTimeoutMs, timeoutRetries: cfg.pending.aiTimeoutRetries, scene: 'keyword-gen' }
     )
     return parseRowKeywords(raw, rows.length)
@@ -855,7 +853,7 @@ export class CranialNerveSession {
     return exportCheckpoint(this)
   }
 
-  importSnapshot(file: import('@shared/types/checkpoint-file').TableCheckpointFileV1): { ok: boolean; error?: string } {
+  async importSnapshot(file: import('@shared/types/checkpoint-file').TableCheckpointFileV1): Promise<{ ok: boolean; error?: string }> {
     const valid = validateCheckpointFile(file)
     if (!valid.ok) return valid
     const repo = this.getSyncBridgeRepo()
@@ -873,6 +871,11 @@ export class CranialNerveSession {
     this.nameMapper = new NameMapper(file.templateSnapshot.tables)
     const targetId = this.getLastAiMessageId() ?? 0
     this.syncBridge.writeCheckpoint(targetId, 'import', this.currentTemplateId ?? undefined)
+    try {
+      await this.chat.saveChat()
+    } catch (e) {
+      pushLog('warn', 'session', `快照导入后保存失败: ${e instanceof Error ? e.message : String(e)}`)
+    }
     notifyDataChanged()
     this.toastNotifier?.info('表格数据与模板已随快照导入')
     return { ok: true }
@@ -1118,20 +1121,24 @@ export class CranialNerveSession {
   }
 
   getTableData(tableName: string): QueryResult[] {
+    if (!this.core.isReady) return []
     return this.core.exec(`SELECT * FROM "${tableName.replace(/"/g, '""')}"`)
   }
 
   getTableRowsWithRowid(tableName: string): QueryResult[] {
+    if (!this.core.isReady) return []
     const safe = tableName.replace(/"/g, '""')
     return this.core.exec(`SELECT rowid AS __rowid__, * FROM "${safe}"`)
   }
 
-  updateCell(tableName: string, rowid: number, column: string, value: string): void {
+  updateCell(tableName: string, rowid: number, column: string, value: string): boolean {
     const safeTable = tableName.replace(/"/g, '""')
     const safeCol = column.replace(/"/g, '""')
     const sql = `UPDATE "${safeTable}" SET "${safeCol}" = ? WHERE rowid = ?`
     this.core.run(sql, [value, rowid])
+    const modified = this.core.getRowsModified() > 0
     this.appendManualLog([sql], [[value, rowid]])
+    return modified
   }
 
   deleteRow(tableName: string, rowid: number): void {
@@ -1154,6 +1161,7 @@ export class CranialNerveSession {
   }
 
   listTables(): string[] {
+    if (!this.core.isReady) return []
     return this.core.listTables()
   }
 

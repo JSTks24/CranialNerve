@@ -172,6 +172,25 @@ describe('onGenerationEnded force 参数', () => {
     expect(getAiPresetForScene).not.toHaveBeenCalled()
   })
 
+  it('短回复跳过但计数仍累计，字数达标且累计达标后触发 executeFill（M9 修复）', async () => {
+    const { session, getAiPresetForScene, setAiMes } = makeMockSession({
+      trigger: 'after-ai',
+      frequency: 2,
+      startAiMes: 'long-old',
+      minSummaryLength: 1000,
+    })
+    snapshotLastAiLength(session)
+    setAiMes('s1')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+    setAiMes('s2')
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).not.toHaveBeenCalled()
+    setAiMes('very long content '.repeat(100))
+    await onGenerationEnded(session)
+    expect(getAiPresetForScene).toHaveBeenCalled()
+  })
+
   it('force=true 但 minSummaryLength 不足仍跳过', async () => {
     const { session, getAiPresetForScene, setAiMes } = makeMockSession({
       trigger: 'after-ai',

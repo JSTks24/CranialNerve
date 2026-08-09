@@ -71,6 +71,7 @@ function show(type: ToastType, text: string): void {
       <span>${escapeHtml(text)}</span>
     </div>
   `
+  if (vp.children.length >= 6) vp.firstElementChild?.remove()
   vp.appendChild(item)
   const closeBtn = item.querySelector('.cn-toast__close') as HTMLButtonElement
   const autoCloseTimer = setTimeout(() => {
@@ -113,9 +114,11 @@ function progress(text: string): {
       <button class="cn-toast__term">终止</button>
     </div>
   `
+  if (vp.children.length >= 6) vp.firstElementChild?.remove()
   vp.appendChild(item)
   const closeBtn = item.querySelector('.cn-toast__close') as HTMLButtonElement
   closeBtn.addEventListener('click', () => {
+    ctrl.abort()
     item.classList.remove('cn-toast--show')
     setTimeout(() => item.remove(), 300)
   })

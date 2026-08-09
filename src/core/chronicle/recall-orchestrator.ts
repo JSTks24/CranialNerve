@@ -77,6 +77,7 @@ export async function onPromptReady(
 
 	const starter = session.getProgressNotifier()
 	const progress: ProgressNotifier | undefined = starter?.('正在召回数据...')
+	const recallAbort = combineSignals(session.getTaskAbortSignal(), progress?.abortSignal)
 
 	const recallCtx: RecallContext = {
 		clientConfig: { baseURL: preset.baseURL, apiKey: preset.apiKey, customIncludeBody: preset.customIncludeBody, customExcludeBody: preset.customExcludeBody, customIncludeHeaders: preset.customIncludeHeaders, responseFormat: preset.responseFormat },
@@ -102,7 +103,7 @@ export async function onPromptReady(
 		recallCandidateCount: config.recallCandidateCount,
 		recallRecentFixedInjectCount: config.recallRecentFixedInjectCount,
 		recallMinScore: config.recallMinScore,
-		signal: combineSignals(session.getTaskAbortSignal(), progress?.abortSignal),
+		signal: recallAbort.signal,
 		callOptions: {
 			timeoutMs: config.pending.aiCallTimeoutMs,
 			timeoutRetries: config.pending.aiTimeoutRetries,
@@ -146,5 +147,7 @@ export async function onPromptReady(
 		progress?.fail(e instanceof Error ? e.message : String(e))
 		pushLog('error', 'recall', `召回失败: ${e instanceof Error ? e.message : String(e)}`)
 		return true
+	} finally {
+		recallAbort.dispose()
 	}
 }

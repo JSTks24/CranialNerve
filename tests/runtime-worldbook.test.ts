@@ -54,6 +54,8 @@ function makeSession(overrides: Record<string, unknown> = {}) {
     })),
     generateKeywordsForRows: vi.fn(async () => [['甲key'], ['乙key']]),
     getChronicleTableDef: () => ({ name: 'cn_chronicle', columns: [] }),
+    getTaskAbortSignal: vi.fn(() => undefined),
+    getConfig: () => ({ recallEnabled: true }),
     ...overrides
   }
   return { session, messages }
@@ -294,7 +296,7 @@ describe('computeRowKeysList ai_prompt', () => {
       { __rowid__: 2, name: '乙', desc: 'd2' }
     ]
     const keys = await computeRowKeysList(session as never, 't1', T1_DEF, T1_COLUMNS, rows)
-    expect(session.generateKeywordsForRows).toHaveBeenCalledWith('t1')
+    expect(session.generateKeywordsForRows).toHaveBeenCalledWith('t1', undefined)
     expect(session.generateKeywordsForRows).toHaveBeenCalledTimes(1)
     expect(keys).toEqual([['甲key'], ['乙key']])
     expect(messages[0]!.extra![keywordsFieldName('t1')]).toBeTruthy()
@@ -455,5 +457,80 @@ describe('controller build 指纹缓存', () => {
     expect(entries[0]!.key).toEqual(['CN0001'])
     expect(entries[0]!.order).toBe(99987)
     expect(entries[0]!.uid).toBe(CN_ENTRY_UID_BASE)
+  })
+})
+
+describe('computeRowKeysList ai_prompt 关键词生成（H6 修复）', () => {
+  const ROWS_ONE = [{ __rowid__: 1, name: '甲', desc: 'd1' }]
+
+  it('signal 透传给 generateKeywordsForRows', async () => {
+    const ctrl = new AbortController()
+    const { session } = makeSession({
+      getTableDef: () => T1_DEF,
+      getTableRowsWithRowid: () => [{ columns: T1_COLUMNS, rows: ROWS_ONE }],
+    })
+    const gen = session.generateKeywordsForRows as ReturnType<typeof vi.fn>
+    const result = await computeRowKeysList(session as never, 't1', T1_DEF, T1_COLUMNS, ROWS_ONE, ctrl.signal)
+    expect(result).toEqual([['甲key'], ['乙key']])
+    expect(gen).toHaveBeenCalledWith('t1', ctrl.signal)
+  })
+
+  it('聊天切换（token 变更）后生成结果不写入缓存', async () => {
+    let tokenCalls = 0
+    const { session } = makeSession({
+      getChatToken: () => (tokenCalls++ === 0 ? 'token1' : 'token2'),
+      getTableDef: () => T1_DEF,
+      getTableRowsWithRowid: () => [{ columns: T1_COLUMNS, rows: ROWS_ONE }],
+    })
+    const result = await computeRowKeysList(session as never, 't1', T1_DEF, T1_COLUMNS, ROWS_ONE)
+    expect(result).toEqual([['甲key'], ['乙key']])
+    expect(session.chat.readMessageExtra(0, keywordsFieldName('t1'))).toBeUndefined()
+  })
+
+  it('token 未变时生成结果写入缓存', async () => {
+    const { session } = makeSession({
+      getTableDef: () => T1_DEF,
+      getTableRowsWithRowid: () => [{ columns: T1_COLUMNS, rows: ROWS_ONE }],
+    })
+    const result = await computeRowKeysList(session as never, 't1', T1_DEF, T1_COLUMNS, ROWS_ONE)
+    expect(result).toEqual([['甲key'], ['乙key']])
+    expect(session.chat.readMessageExtra(0, keywordsFieldName('t1'))).toBeTruthy()
+  })
+})
+
+describe('doBuild 关闭召回时不建纪要投影（M5 修复）', () => {
+  it('recallEnabled=false 时 build 不含 cn_chronicle 条目', async () => {
+    const { session } = makeSession({
+      listTables: vi.fn(() => ['cn_chronicle']),
+      getTableRowsWithRowid: vi.fn(() => [
+        {
+          columns: ['__rowid__', 'key', 'chronicle_text', 'important_word'],
+          rows: [{ __rowid__: 1, key: 'CN0001', chronicle_text: '纪要', important_word: '词' }]
+        }
+      ]),
+      getTableDef: vi.fn(() => null),
+      getConfig: () => ({ recallEnabled: false }),
+    })
+    const controller = createRuntimeWorldbookController()
+    const entries = await controller.build(session as never)
+    expect(entries).toHaveLength(0)
+  })
+
+  it('recallEnabled=true 时纪要投影正常生成', async () => {
+    const { session } = makeSession({
+      listTables: vi.fn(() => ['cn_chronicle']),
+      getTableRowsWithRowid: vi.fn(() => [
+        {
+          columns: ['__rowid__', 'key', 'chronicle_text', 'important_word'],
+          rows: [{ __rowid__: 1, key: 'CN0001', chronicle_text: '纪要', important_word: '词' }]
+        }
+      ]),
+      getTableDef: vi.fn(() => null),
+      getConfig: () => ({ recallEnabled: true }),
+    })
+    const controller = createRuntimeWorldbookController()
+    const entries = await controller.build(session as never)
+    expect(entries).toHaveLength(1)
+    expect(entries[0]!.key).toEqual(['CN0001'])
   })
 })
